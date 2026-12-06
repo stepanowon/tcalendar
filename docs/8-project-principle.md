@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | v0.4 (초안) |
+| 문서 버전 | v0.5 (초안) |
 | 작성일 | 2026-12-06 |
 | 최종 수정일 | 2026-12-06 |
 | 변경 이력 | 아래 "변경 이력" 표 참조 |
@@ -19,6 +19,7 @@
 | v0.2 | 2026-12-06 | 사용자 확정 반영. (1) 최상위 원칙 접두사를 P-xx → PR-xx로 바꾸고 문서 안 참조를 모두 교체(번호 유지). (2) 가정 A-111~A-119를 제안대로 확정(A-111→Q-243, A-112→Q-244, A-113→Q-245, A-114→Q-246, A-115→Q-247, A-116→Q-248, A-117→Q-249, A-118→Q-250, A-119→Q-251)하고 본문 참조를 Q로 교체, [가정] 목록을 비움. (3) 미결 #2 해결: 로컬 개발도 Caddy가 Next.js 개발 서버와 Go 앞에서 같은 출처를 제공(아키텍처 v0.4 Q-252, 4.3절 문구 수정). OPS-02, 7.1절 `deploy/` 구성 보완. (4) 미결 #3 해결: 저장소 GitHub, CI GitHub Actions([결정] Q-253). TEST-08·TEST-09, 5.3절 워크플로 구성 신설, 최상위 트리에 `.github/` 추가. Go 모듈 경로는 `tcalendar/backend` 유지(Q-248). (5) 미결 #4 해결: 정합성 점검 전용 읽기 패키지 `internal/consistency`를 DEP-04의 문서화된 예외로 둠([결정] Q-254). DEP-04·DEP-06, 3.1절 허용표, 7.2절 트리, 8.4절 보완. (6) 미결 #1(RevokeReason)은 도메인 정의서 v0.11에서 영문 값을 정하고 데이터 모델·API 설계를 맞추는 것으로 해결 표시(다른 문서에서 처리). 입력 문서를 도메인 정의서 v0.10 이상, 아키텍처 v0.4로 갱신 | PR-01~PR-08, DEP-04, DEP-06, DEP-11, CODE-01, CODE-04, TEST-04~TEST-09, OPS-02, OPS-05, Q-243~Q-254, A-111~A-119, 3.1, 5.3, 7.1, 7.2, 8.1~8.4 |
 | v0.3 | 2026-12-06 | 구현 단계 결정 4건 확정: 정합성 점검 C4 위치(Q-255), Go 모듈 경로 유지(Q-256), 스크립트 언어 Go(Q-257), Dependabot으로 의존성 자동 갱신(Q-258). 디렉터리 트리와 표에 `.github/dependabot.yml` 추가, 8.4절에서 확정된 2행 삭제 | Q-255~Q-258 |
 | v0.4 | 2026-12-06 | 커버리지 기준을 변경 코드 90% 이상으로 바꿈(Q-273, Q-245 대체, TEST-07). 로그 출력 위치 변경 반영(아키텍처 Q-272, OPS-06: 백엔드 운영은 파일 날짜 롤링, 프론트엔드 운영은 로깅 안 함). 디렉터리 트리에 `internal/platform/logging/` 추가 | Q-272, Q-273 |
+| v0.5 | 2026-12-06 | 프론트엔드 트리에 `shared/ui/tokens/`·`shared/ui/fonts/` 추가, CODE-10(시각 표현 값은 의미 토큰만, 색 하드코딩 금지 린트) 추가(Q-299, 스타일 가이드 제안 확정) | Q-299, CODE-10 |
 
 ---
 
@@ -147,6 +148,7 @@
 | CODE-07 | **프론트엔드 오류 처리.** API 클라이언트는 Problem Details를 `ApiError`(status, code, errors, requestId, 확장 필드)로 바꾼다. 화면 문구는 `code`로 `shared/messages`에서 고르고 서버 `title`·`detail`은 표시하지 않는다. 모르는 코드는 일반 오류로 처리한다. 필드 오류는 `errors[].field` 점 경로로 폼 필드에 붙인다. 변경 요청과 `429`는 자동 재시도하지 않는다 | Q-202, Q-215, Q-224, API 설계 2.1절, 와이어프레임 6.5·6.7절 | 단위 시험(코드 → 문구 매핑이 API 설계 7장의 코드를 모두 덮음), ESLint(`title`·`detail` 필드 렌더링 금지 규칙은 리뷰) |
 | CODE-08 | **로깅 작성.** 로그는 `log/slog`로만 쓰고, 요청 범위 로거를 `context`에서 꺼내 쓴다. 메시지는 상수 문자열, 키는 snake_case이며 허용 키 목록(OPS-06)에 있는 것만 쓴다. 수준: ERROR는 500과 작업 최종 실패, WARN은 재시도한 실패와 정합성 점검 불일치, INFO는 접근 로그와 작업 완료, DEBUG는 로컬 전용 | 아키텍처 7.11절, NFR-21, NFR-28 | `sloglint`(키 형식·상수 메시지), `forbidigo`(`log.`·`fmt.Print`·`slog.Default` 금지), 로그 키 허용 목록 단위 시험 |
 | CODE-09 | **시간·식별자 코드.** 현재 시각은 주입된 시계로만 얻는다(`time.Now`, `time.Since`, `time.Until`은 `platform/clock` 밖에서 금지). 절대 시각은 `time.Time`(UTC), 종일 일정·조회 기간·회차 시작 일자는 날짜 값 타입으로 다루고 섞지 않는다. 현지 시각 → 절대 시각 변환은 `schedule/domain/localtime`만 한다. ID는 `uuid.NewV7()`로 애플리케이션이 만든다. 프론트엔드는 `@date-fns/tz`를 `shared/lib/date`에서만 쓰고 표시 보조("오늘" 계산, 날짜 이동)에만 쓴다 | PR-03, PR-07, ADR-05, ADR-06, Q-185, [결정] Q-241 | `forbidigo`, ESLint `no-restricted-imports`(`@date-fns/tz`를 `shared/lib/date` 밖에서 금지) |
+| CODE-10 | **시각 표현 값.** 프론트엔드의 색·글꼴·간격·반경·그림자는 스타일 가이드(`docs/10-style-guide.md`)의 의미 토큰만 쓴다. HEX·`rgb()`·`hsl()` 색 값과 Tailwind 임의 색 값(`bg-[#...]`)은 `src/shared/ui/tokens/` 밖에서 쓰지 않는다([결정] Q-299). 와이어프레임에 없는 화면 요소를 새로 만들지 않는다 | 스타일 가이드, 와이어프레임, Q-299 | ESLint `no-restricted-syntax`(문자열·템플릿의 색 값 패턴), Tailwind 테마에 의미 토큰만 등록 |
 
 **금지 동의어**(CODE-02)
 
@@ -450,7 +452,9 @@ frontend/
 │     ├─ lib/                # 코드 포인트 길이, 날짜 표시 형식(YYYY-MM-DD, 24시간제), logger(개발 빌드만 콘솔, Q-272)
 │     │  └─ date/            # @date-fns/tz 사용 유일 위치(표시 보조)
 │     ├─ messages/           # 고정 문구(와이어프레임 6.7절), 오류 코드 → 문구 매핑
-│     └─ ui/                 # 공통 컴포넌트, 디자인 토큰(CSS 변수)
+│     └─ ui/                 # 공통 컴포넌트
+│        ├─ tokens/          # 디자인 토큰(팔레트·의미 토큰 CSS 변수, Tailwind @theme), 스타일 가이드(Q-299)
+│        └─ fonts/           # 자체 호스팅 글꼴(Pretendard)과 @font-face
 └─ tests/
    ├─ e2e/                   # Playwright 시나리오(SC-xx, AC-xx 태그), axe 점검
    └─ support/               # Mailpit 링크 조회, 시험 데이터 준비, 시계 고정
@@ -464,7 +468,7 @@ frontend/
 | `src/shared/api` | 서버 통신과 세션 | 클라이언트, 세션 Context, 생성 타입 | 기능별 화면 로직 |
 | `src/shared/lib` | 순수 유틸리티 | 길이·날짜 표시 함수, 로거(`console.*`을 쓰는 유일한 곳, OPS-06), 시험 | React 컴포넌트, 서버 호출 |
 | `src/shared/messages` | 화면 문구 원본 | 고정 문구, 오류 코드 → 문구 | 서버 `title`·`detail` 사용 |
-| `src/shared/ui` | 공통 UI | 공통 컴포넌트, 디자인 토큰 | 기능별 상태, 서버 호출 |
+| `src/shared/ui` | 공통 UI | 공통 컴포넌트, 디자인 토큰(`tokens/`), 글꼴(`fonts/`). 색·간격 값(HEX, `rgb()`, Tailwind 임의 값 `[#...]`)은 `tokens/`에만 둔다(Q-299) | 기능별 상태, 서버 호출 |
 | `tests/e2e`, `tests/support` | E2E·접근성 시험 | 시나리오, 도우미 | 단위 시험(대상 옆에 둔다) |
 
 ---
@@ -502,6 +506,7 @@ frontend/
 | Q-257 | `scripts/`의 저장소 점검 스크립트 언어는? (v0.3, 사용자 확인) | Go로 쓴다(`go run ./scripts/...`). 백엔드 툴체인 하나로 CI 실행 환경을 단순하게 유지하고, Node.js 의존을 프론트엔드 안으로 한정한다 | Q-249, DEP-12 |
 | Q-258 | 의존성 자동 갱신은 어떻게 하는가? (v0.3, 사용자 확인) | Dependabot을 쓴다. `.github/dependabot.yml`에서 Go 모듈(`backend/`), npm(`frontend/`), GitHub Actions(커밋 SHA 고정 포함)를 매주 갱신 PR로 받는다. 갱신 PR도 일반 PR과 같은 필수 검사와 리뷰(TEST-08)를 거치며 자동 병합하지 않는다 | DEP-12, OPS-05, Q-253 |
 | Q-273 | 커버리지 기준은? (v0.4, 사용자 결정, Q-245 대체) | 문장 기준으로 Task나 PR이 만들거나 바꾼 코드의 커버리지가 90% 이상이어야 한다. 생성 코드와 실행 로직이 없는 조립 코드는 집계에서 빼고, 뺀 대상을 PR에 적는다. 마이그레이션 SQL·설정처럼 잴 수 없는 산출물은 완료 조건 검증으로 판정한다. `schedule/domain/localtime`은 DST·시간대 계산이 몰려 있어 95% 이상을 유지한다. 근거: develop-task 스킬의 Task 단위 검증 기준과 맞춘다 | TEST-07, Q-245, .claude/skills/develop-task |
+| Q-299 | 디자인 토큰을 어디에 두고 어떻게 강제하는가? (v0.5, 스타일 가이드 v0.1 제안을 사용자 확정) | 토큰은 `src/shared/ui/tokens/`, 자체 호스팅 글꼴은 `src/shared/ui/fonts/`에 둔다. 색 값은 토큰 폴더 밖에서 쓰지 않고 ESLint로 막는다(CODE-10). 컴포넌트는 의미 토큰만 쓴다 | CODE-10, 스타일 가이드 8장 |
 
 ### 8.2 [가정] 목록 (A-xx)
 
