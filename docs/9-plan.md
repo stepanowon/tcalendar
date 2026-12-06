@@ -2,11 +2,11 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | v0.1 (초안) |
+| 문서 버전 | v0.2 (초안) |
 | 작성일 | 2026-12-06 |
 | 최종 수정일 | 2026-12-06 |
 | 변경 이력 | 아래 "변경 이력" 표 참조 |
-| 입력 문서 | [도메인 정의서](1-domain-definition.md) v0.11 · [PRD](2-prd.md) v0.7 · [사용자 시나리오](3-user-scenario.md) v0.2 · [와이어프레임](4-wireframe.md) v0.5 · [아키텍처](5-architecture.md) v0.4 · [데이터 모델](6-erd.md) v0.3 · [API 설계](7-api-design.md) v0.3 · [프로젝트 구조 원칙](8-project-principle.md) v0.3 |
+| 입력 문서 | [도메인 정의서](1-domain-definition.md) v0.11 · [PRD](2-prd.md) v0.7 · [사용자 시나리오](3-user-scenario.md) v0.2 · [와이어프레임](4-wireframe.md) v0.5 · [아키텍처](5-architecture.md) v0.5 · [데이터 모델](6-erd.md) v0.3 · [API 설계](7-api-design.md) v0.3 · [프로젝트 구조 원칙](8-project-principle.md) v0.4 |
 | 범위 안내 | MVP(Q-60)를 구현하는 데이터베이스·백엔드·프론트엔드 작업을 1~3일 단위 Task로 나누고, 수행 작업·완료 조건·선행 관계·마일스톤을 정한다. 테스트 코드와 테스트 환경, CI 워크플로, 배포·호스팅·인프라, 모니터링·경보·로그 수집, 운영 점검 작업은 다루지 않고 7.4절에 별도 계획으로 넘긴다. 규칙과 요구사항은 다시 쓰지 않고 ID로 참조한다. |
 | 표기 | **[결정]** 입력 문서에 없던 정책으로 이해관계자가 확정한 것(7.1절 Q-xx, v0.1 기준 없음). **[가정]** 입력 문서에 없어 계획 수립에 필요해 직접 정한 값이나 해석(7.2절 A-xx). 확정이 필요하다. 모든 Task의 "예상 규모(일)"는 [가정] A-121이다. 표기가 없는 항목은 입력 문서의 규칙·요구사항·결정이다. |
 | ID 체계 | 이 문서에서 정의: **DB-xx** 데이터베이스 Task, **BE-xx** 백엔드 Task, **FE-xx** 프론트엔드 Task(번호는 대체로 진행 순서). 참조: **BR-xx**, **UC-xx**(도메인 정의서) · **FR-xx**, **AC-xx**, **NFR-xx**, 마일스톤 **M1~M4**(PRD) · **SC-xx**(사용자 시나리오) · **SCR-xx**(와이어프레임) · **ADR-xx**(아키텍처) · **EP-xx**와 오류 코드(API 설계) · **PR-xx**, **DEP-xx**, **CODE-xx**, **OPS-xx**(프로젝트 구조 원칙) · **Q-xx** 결정, **A-xx** 가정(모든 문서에 걸친 하나의 순번). 번호: docs/ 전체에서 마지막으로 쓴 결정은 Q-271(도메인 정의서 v0.11, 예약 범위 Q-243~Q-269 포함), 가정은 예약 범위 끝 A-120(프로젝트 구조 원칙 A-111~A-120)이므로 이 문서는 Q-272, A-121부터 매긴다. |
@@ -16,6 +16,7 @@
 | 버전 | 날짜 | 변경 내용 | 관련 ID |
 |---|---|---|---|
 | v0.1 | 2026-12-06 | 최초 작성(입력 문서 8개 기준). Task 74개(DB 9, BE 40, FE 25), 마일스톤별 진행 순서와 주 경로, 추적표(테이블 13개, EP 44개, SCR 17개, MVP FR 44개). 새 결정 없음, 새 가정 11건 | DB-01~DB-09, BE-01~BE-40, FE-01~FE-25, A-121~A-131 |
+| v0.2 | 2026-12-06 | 로그 출력 위치 변경(아키텍처 Q-272) 반영: BE-01에 `internal/platform/logging`(개발 콘솔, 운영 파일 날짜 롤링·보존 정리), FE-06에 `shared/lib/logger`(운영 빌드 로깅 안 함)와 완료 조건 추가. 입력 문서를 아키텍처 v0.5, 구조 원칙 v0.4로 갱신 | Q-272, BE-01, FE-06 |
 
 ---
 
@@ -478,8 +479,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - 컨텍스트·계층 디렉터리(`internal/{member,schedule,sharing}/{domain,app,adapter,api}`, `internal/platform/*`) 생성
   - `internal/platform/config`: `TC_` 환경 변수 읽기·형식 검증, 빠지면 기동 실패. `.env.example`(키만)
   - `internal/platform/clock`: 실제 시계와 고정 시계
+  - `internal/platform/logging`: `log/slog` JSON 로거 구성. `TC_ENV=development`는 콘솔(표준 출력), `production`은 `TC_LOG_DIR`의 `tcalendar-YYYY-MM-DD.log`에 쓰고 날짜(UTC)가 바뀌면 새 파일로 롤링, 보존 기간(기본 30일, 설정 `TC_LOG_RETENTION_DAYS`)이 지난 파일 삭제 (아키텍처 Q-272, OPS-06)
 - 완료 조건:
   - [ ] `go build ./...`와 `go vet ./...`가 통과한다 (CODE-01)
+  - [ ] `TC_ENV=development`에서는 로그가 콘솔에, `production`에서는 `TC_LOG_DIR`의 날짜별 파일에 남고, 날짜가 바뀌면 새 파일로 롤링되며 보존 기간이 지난 파일이 지워진다 (Q-272, OPS-06)
   - [ ] 필수 설정이 빠지면 `tcalendar serve`가 빠진 키 이름을 로그로 남기고 0이 아닌 코드로 끝난다 (OPS-01)
   - [ ] `go tool sqlc version`, `go tool goose -version`이 `go.mod`에 고정된 버전으로 실행된다 (DEP-12)
 
@@ -1048,8 +1051,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
 - 선행 Task: FE-03
 - 수행 작업:
   - `src/shared/messages`: 고정 문구(6.7절), 최상위·필드 오류 코드 → 문구 매핑(모르는 코드는 일반 오류, 서버 `title`·`detail` 미사용)
+  - `src/shared/lib/logger`: 개발 빌드에서만 콘솔에 남기고 운영 빌드에서는 아무것도 하지 않는 로거. ESLint `no-console`로 이 파일 밖의 `console.*` 직접 호출 금지 (Q-272, OPS-06)
   - `src/shared/lib`: 코드 포인트 길이, 날짜 `YYYY-MM-DD`·24시간제 표시. `src/shared/lib/date`: 회원 시간대 기준 "오늘"과 날짜 이동(@date-fns/tz)
 - 완료 조건:
+  - [ ] 개발 빌드에서는 로거 호출이 콘솔에 남고, 운영 빌드(`next build`)에서는 아무것도 남지 않으며, 로거 밖의 `console.*` 호출이 린트에서 거부된다 (Q-272, OPS-06)
   - [ ] API 설계 7.1·7.2절의 모든 코드에 문구가 있다 (CODE-07)
   - [ ] 이모지·결합 문자를 포함한 입력의 길이가 코드 포인트로 계산된다 (Q-85, NFR-43)
   - [ ] `@date-fns/tz`가 `shared/lib/date` 밖에서 쓰이지 않는다(린트 통과) (CODE-09)
