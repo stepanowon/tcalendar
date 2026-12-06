@@ -447,7 +447,7 @@ frontend/
 │  └─ shared/
 │     ├─ api/                # fetch 클라이언트, 세션 Context, 토큰 갱신·Web Locks, ApiError 변환
 │     │  └─ generated/       # OpenAPI 생성 타입(손으로 고치지 않음)
-│     ├─ lib/                # 코드 포인트 길이, 날짜 표시 형식(YYYY-MM-DD, 24시간제)
+│     ├─ lib/                # 코드 포인트 길이, 날짜 표시 형식(YYYY-MM-DD, 24시간제), logger(개발 빌드만 콘솔, Q-272)
 │     │  └─ date/            # @date-fns/tz 사용 유일 위치(표시 보조)
 │     ├─ messages/           # 고정 문구(와이어프레임 6.7절), 오류 코드 → 문구 매핑
 │     └─ ui/                 # 공통 컴포넌트, 디자인 토큰(CSS 변수)
@@ -462,7 +462,7 @@ frontend/
 | `src/app/(member)` | 로그인 후 라우트, 인증 확인 레이아웃 | 위와 같음, 검색 파라미터 → 기능 props 전달 | 위와 같음, 토큰 직접 처리 |
 | `src/features/<기능>` | 화면 기능 단위 | 컴포넌트, Query 훅, 엔드포인트 함수, Zod 스키마, 단위 시험 | 다른 기능의 깊은 경로 가져오기, 직접 `fetch`, 시간대 계산 |
 | `src/shared/api` | 서버 통신과 세션 | 클라이언트, 세션 Context, 생성 타입 | 기능별 화면 로직 |
-| `src/shared/lib` | 순수 유틸리티 | 길이·날짜 표시 함수와 시험 | React 컴포넌트, 서버 호출 |
+| `src/shared/lib` | 순수 유틸리티 | 길이·날짜 표시 함수, 로거(`console.*`을 쓰는 유일한 곳, OPS-06), 시험 | React 컴포넌트, 서버 호출 |
 | `src/shared/messages` | 화면 문구 원본 | 고정 문구, 오류 코드 → 문구 | 서버 `title`·`detail` 사용 |
 | `src/shared/ui` | 공통 UI | 공통 컴포넌트, 디자인 토큰 | 기능별 상태, 서버 호출 |
 | `tests/e2e`, `tests/support` | E2E·접근성 시험 | 시나리오, 도우미 | 단위 시험(대상 옆에 둔다) |

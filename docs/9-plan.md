@@ -34,10 +34,10 @@
 | PRD v0.7 | MVP FR-xx(전부 MVP, Q-60), AC-xx, NFR-xx, 마일스톤 M1~M4와 진행 순서(9.1절, Q-96) |
 | 사용자 시나리오 v0.2 | 화면 흐름 확인용(SC-xx). Task 근거로는 직접 쓰지 않음 |
 | 와이어프레임 v0.5 | 화면 SCR-01~SCR-17, 공통 레이아웃(4장), 공통 컴포넌트(6장), 고정 문구·메일 문구(6.7절) |
-| 아키텍처 v0.4 | 백엔드 구조(5장), 프론트엔드 구조(6장), 횡단 관심사(7장), 기술 스택(8장), ADR-01~ADR-12 |
+| 아키텍처 v0.5 | 백엔드 구조(5장), 프론트엔드 구조(6장), 횡단 관심사(7장), 기술 스택(8장), ADR-01~ADR-12 |
 | 데이터 모델 v0.3 | 테이블 13개, 제약(4장), 조회와 인덱스(8장), 잠금 순서(9장), 마이그레이션 구성(10.1절), 부록 A DDL |
 | API 설계 v0.3 | 엔드포인트 EP-01~EP-72(44개), 공통 규칙(2장), 오류 코드(7장) |
-| 프로젝트 구조 원칙 v0.3 | 디렉터리 구조(7장, 수행 작업의 경로 기준), PR-xx, DEP-xx, CODE-xx, OPS-xx |
+| 프로젝트 구조 원칙 v0.4 | 디렉터리 구조(7장, 수행 작업의 경로 기준), PR-xx, DEP-xx, CODE-xx, OPS-xx |
 
 ### 1.3 범위와 제외 범위
 
@@ -1513,7 +1513,7 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
 
 ### 7.1 결정 사항 (Q-xx)
 
-v0.1에서 새로 정한 결정은 없다. 계획 수립에 필요해 직접 정한 것은 모두 7.2절의 [가정]으로 두었다. 확정되면 Q-272부터 번호를 매긴다.
+이 문서에서 새로 정한 결정은 없다. 계획 수립에 필요해 직접 정한 것은 모두 7.2절의 [가정]으로 두었다. v0.2의 로거 작업은 아키텍처의 결정(Q-272)을 반영한 것이다. 가정이 확정되면 그때 쓰인 마지막 번호 다음부터 매긴다.
 
 ### 7.2 [가정] 목록 (A-xx)
 
@@ -1556,7 +1556,7 @@ v0.1에서 새로 정한 결정은 없다. 계획 수립에 필요해 직접 정
 | 계획 | 작업 | 근거 |
 |---|---|---|
 | 테스트 계획 | 백엔드 단위 시험(`domain`, `localtime` 표 기반, `app`), DB 통합 시험(제약 → 오류 매핑, NFR-14 동시 요청 100건, 마이그레이션 Up/Down/Up), 계약 시험(kin-openapi), 프론트 단위 시험(Vitest·Testing Library), E2E·접근성(Playwright, axe, SC-01~SC-03), AC 연결(TEST-02, 각 Task "근거"의 AC 목록이 입력) | TEST-01~TEST-07, Q-240, Q-243, Q-244, Q-247 |
-| 테스트 환경 | `internal/testkit`, `contract/test-vectors/`(NFR-43 공통 벡터), `vitest.config.ts`, `playwright.config.ts`, `frontend/tests/`, Compose `e2e` 프로필, 커버리지 하한(Q-245) | TEST-04~TEST-07, Q-250 |
+| 테스트 환경 | `internal/testkit`, `contract/test-vectors/`(NFR-43 공통 벡터), `vitest.config.ts`, `playwright.config.ts`, `frontend/tests/`, Compose `e2e` 프로필, 커버리지 하한(Q-273, 변경 코드 90%) | TEST-04~TEST-07, Q-250 |
 | CI | `.github/workflows/pr.yml`, `main-nightly.yml`, PR 템플릿, `dependabot.yml`, 브랜치 보호 규칙, 생성물 최신성 점검 단계, `scripts/` 점검의 CI 연결과 AC 추적 점검 | TEST-08, TEST-09, Q-251, Q-253, Q-258 |
 | 배포·인프라 | `deploy/docker/backend.Dockerfile`, `proxy.Dockerfile`, 운영·스테이징 `deploy/caddy/Caddyfile`, 이미지 등록, 배포 워크플로(마이그레이션 → Go 순차 교체 → 프록시), 비밀 저장소 주입, JWT 키 교체 절차, 호스팅·메일 사업자·도메인 결정 | OPS-09, 아키텍처 4장·10.5절, Q-137 |
 | 모니터링 | Prometheus 지표(경로별 지연, 오류율, DB 풀, 작업 큐 지연, 메일 성공·실패), 경보 3종, 생존·준비 확인 엔드포인트(내부 포트), 로그 수집·30일 보존 | OPS-07, 아키텍처 7.11절, Q-135, [가정] A-129 |
