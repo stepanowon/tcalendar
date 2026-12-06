@@ -2,14 +2,14 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | v0.2 |
+| 문서 버전 | v0.3 |
 | 작성일 | 2026-12-06 |
 | 최종 수정일 | 2026-12-06 |
 | 변경 이력 | 아래 "변경 이력" 표 참조 |
-| 입력 문서 | [도메인 정의서](1-domain-definition.md) v0.9 · [PRD](2-prd.md) v0.7 · [사용자 시나리오](3-user-scenario.md) v0.2 · [와이어프레임](4-wireframe.md) v0.3 · [아키텍처](5-architecture.md) v0.3. 데이터 모델(6-data-model.md)은 같은 단계에서 따로 작성 중이라 입력으로 쓰지 않았다. |
+| 입력 문서 | [도메인 정의서](1-domain-definition.md) v0.11(4.4절·Q-270·Q-271 열거형 영문 값. v0.10의 Q-225 입력 기준 일시, Q-226 탈퇴 요청자 메시지 삭제는 API 계약을 바꾸지 않음: 입력 기준 일시는 응답에 내보내지 않고, 메시지가 지워진 요청은 보낸 회원이 탈퇴했고 받은 쪽에는 대기 요청만 보이므로 응답에 나타나지 않는다) · [PRD](2-prd.md) v0.7 · [사용자 시나리오](3-user-scenario.md) v0.2 · [와이어프레임](4-wireframe.md) v0.3 · [아키텍처](5-architecture.md) v0.3. 데이터 모델(6-erd.md)은 같은 단계에서 따로 작성 중이라 입력으로 쓰지 않았다. |
 | 범위 안내 | 웹 앱이 쓰는 HTTP API의 계약(경로, 메서드, 요청·응답 필드, 상태 코드, 오류 코드, 인증·쿠키, 페이지 나눔, 존재 여부 비노출)만 다룬다. 테이블·컬럼은 데이터 모델 단계, 화면 문구와 배치는 와이어프레임, 구현 방식(라이브러리, 트랜잭션)은 아키텍처 문서가 원본이다. 규칙은 다시 쓰지 않고 ID로 참조한다. OpenAPI 파일은 구현 단계에서 이 문서로 만든다. |
 | 표기 | **[결정]** 입력 문서가 "API 설계 단계에서 정한다"고 넘긴 사항이나, 이 문서의 가정·미결을 확정한 것(9.1절 Q-xx). **[가정]** 입력 문서에 없어 설계상 필요해 직접 정한 값이나 방식(9.2절 A-xx). 확정이 필요하다(v0.2 기준 없음). 결정이 필요한 사항은 9.3절 미결 사항에 둔다. 표기가 없는 항목은 입력 문서의 규칙·요구사항·결정이다. |
-| ID 체계 | 이 문서에서 정의: **EP-xx** 엔드포인트(인증·세션 EP-0x, 가입·인증 메일·재설정 EP-1x, 내 정보 EP-2x, 카테고리 EP-3x, 일정 EP-4x, 캘린더·필터 EP-5x, 공유 요청 EP-6x, 공유 관계 EP-7x) · **오류 코드** 영문 대문자와 밑줄(UPPER_SNAKE_CASE). 응답의 최상위 `code`와 필드 오류의 `errors[].code` 두 층이 있다(2.10절, 7장). 참조: **BR-xx**, **UC-xx**(도메인 정의서) · **FR-xx**, **AC-xx**, **NFR-xx**(PRD) · **SC-xx**(사용자 시나리오) · **SCR-xx**(와이어프레임) · **ADR-xx**(아키텍처) · **Q-xx** 결정, **A-xx** 가정(모든 문서에 걸친 하나의 순번). **번호 예약: 다른 문서와 번호가 겹치지 않도록 이 문서의 새 결정은 Q-201부터, 새 가정은 A-101부터 매긴다(v0.2 기준 다음 결정은 Q-225, 다음 가정은 A-110).** |
+| ID 체계 | 이 문서에서 정의: **EP-xx** 엔드포인트(인증·세션 EP-0x, 가입·인증 메일·재설정 EP-1x, 내 정보 EP-2x, 카테고리 EP-3x, 일정 EP-4x, 캘린더·필터 EP-5x, 공유 요청 EP-6x, 공유 관계 EP-7x) · **오류 코드** 영문 대문자와 밑줄(UPPER_SNAKE_CASE). 응답의 최상위 `code`와 필드 오류의 `errors[].code` 두 층이 있다(2.10절, 7장). 참조: **BR-xx**, **UC-xx**(도메인 정의서) · **FR-xx**, **AC-xx**, **NFR-xx**(PRD) · **SC-xx**(사용자 시나리오) · **SCR-xx**(와이어프레임) · **ADR-xx**(아키텍처) · **Q-xx** 결정, **A-xx** 가정(모든 문서에 걸친 하나의 순번). **번호 예약: 다른 문서와 번호가 겹치지 않도록 이 문서의 새 결정은 Q-201부터, 새 가정은 A-101부터 매긴다(v0.2는 Q-224, A-109까지 썼다).** Q-225~Q-226은 그 뒤 도메인 정의서 v0.10이 썼으므로, 이 문서의 새 번호는 쓰기 전에 문서 전체의 마지막 번호를 확인한다. v0.3은 새 번호를 쓰지 않았다(열거형 영문 값의 결정은 도메인 정의서 Q-270, Q-271). |
 
 ### 변경 이력
 
@@ -17,6 +17,7 @@
 |---|---|---|---|
 | v0.1 | 2026-12-06 | 최초 작성(도메인 정의서 v0.9, PRD v0.7, 사용자 시나리오 v0.2, 와이어프레임 v0.3, 아키텍처 v0.3 기준). 엔드포인트 44개, 공통 규칙, 인증·계정 흐름, 일정 조회 모델, 오류 코드, 추적표. PRD 8.4절, 아키텍처 10.1절, 와이어프레임 8.4절이 넘긴 사항을 Q-201~Q-213으로 정하고, 직접 정한 값은 A-101~A-109로 둠 | EP-01~EP-72, Q-201~Q-213, A-101~A-109 |
 | v0.2 | 2026-12-06 | 가정 A-101~A-109를 모두 문서의 제안대로 확정해 Q-214~Q-222로 옮김(내용 변경 없음, 본문 참조를 Q로 바꿈). 미결 #1을 Q-223(현재 비밀번호 재확인 실패 제한: 회원당 연속 5회, 마지막 실패 후 15분, 로그인 잠금과 별도 계수, 새 오류 코드 `429 CURRENT_PASSWORD_LOCKED`)으로, 미결 #2를 Q-224(로그인 후 회원당 요청 제한: 전체 1분 300회, 공유 대상 찾기·공유 요청 합산 1분 10회, `429 RATE_LIMITED` 의미 확장)로 결정. 2.9절, 2.11절, EP-22~EP-24, EP-60, EP-61, 5.5·5.7·5.8절, 7.1절 반영. 미결 #3(서비스 도메인 이름)은 배포 전 결정으로 남김. [가정] 없음 | Q-214~Q-224, A-101~A-109, EP-22~EP-24, EP-60, EP-61 |
+| v0.3 | 2026-12-06 | 도메인 정의서 v0.11의 열거형 영문 값(4.4절)에 맞춤. RevokeReason을 도메인 Q-270의 값으로 바꿈: `CANCELED_BY_SHARER` → `SHARER_CANCELED`, `RELEASED_BY_REQUESTER` → `REQUESTER_RELEASED`(`SCOPE_EMPTIED`, `MEMBER_WITHDRAWN`은 그대로). 2.4절 열거 값 표, EP-70 응답 예시, EP-71·EP-72 설명 반영. 2.1절·2.4절의 열거 값 원본을 도메인 4.4절로 적고, Recurrence의 `weekdays`(Weekday)와 `end.type`(RecurrenceEnd) 값이 도메인 값과 같음을 확인해 참조 추가(Q-271). 입력 문서를 도메인 정의서 v0.11로 갱신(v0.10 변경은 API 계약 영향 없음). 오류 코드 변경 없음 | Q-270, Q-271, 2.1, 2.4, EP-70, EP-71, EP-72 |
 
 ---
 
@@ -31,7 +32,7 @@
 
 | 입력 | 이 문서에서 쓰는 것 |
 |---|---|
-| 도메인 정의서 v0.9 | 리소스와 필드 이름(영문 모델명), 상태 값(MemberStatus, ShareRequestStatus, ShareStatus, ProgressStatus 등), 규칙 BR-xx, 유스케이스 UC-xx |
+| 도메인 정의서 v0.11 | 리소스와 필드 이름(영문 모델명), 열거형 영문 값(4.4절: ShareRequestStatus, RevokeReason, ProgressStatus, RecurrenceFrequency, RecurrenceEnd, Weekday 등), 규칙 BR-xx, 유스케이스 UC-xx |
 | PRD v0.7 | 기능 범위(FR-xx), 인수 조건(AC-xx), 보안·성능 기준(NFR-xx), 토큰·제한·비밀번호 정책(Q-76~Q-81, Q-106, Q-110), 정렬(Q-173), 8.4절의 "API 설계로 넘기는 결정" |
 | 사용자 시나리오 v0.2 | 예시 인물·일시, 흐름의 시스템 반응(SC-xx). API 설계로 넘긴 사항은 없다 |
 | 와이어프레임 v0.3 | 화면별 필요한 조회·변경, 고정 문구(6.7절)와 결정 Q-151~Q-177, 8.4절의 "API 설계로 넘기는 사항" #1~#4 |
@@ -53,7 +54,7 @@
 ### 2.1 기본 경로와 버전 [결정] Q-201
 - 모든 API는 웹 앱과 같은 출처의 `/api/v1` 아래에 둔다(ADR-02). 이 문서의 경로는 `/api/v1`을 뺀 나머지만 쓴다(예: `POST /schedules` = `POST /api/v1/schedules`). CORS는 열지 않는다.
 - 통신은 HTTPS의 JSON(`Content-Type: application/json; charset=utf-8`)이다. 오류는 `application/problem+json`이다(2.10절).
-- 경로는 소문자 복수 명사와 하이픈(`share-requests`), JSON 필드와 쿼리 파라미터는 camelCase, 열거 값은 도메인 정의서의 대문자 값(`IN_PROGRESS`)을 쓴다.
+- 경로는 소문자 복수 명사와 하이픈(`share-requests`), JSON 필드와 쿼리 파라미터는 camelCase, 열거 값은 도메인 정의서 4.4절의 대문자 값(`IN_PROGRESS`)을 그대로 쓴다(Q-270, Q-271). 도메인 열거형이 아닌 API 전용 값(ScheduleAccess, 승인 결과 `outcome`, 카테고리 삭제 영향 `result`)은 이 문서가 정한다.
 - **하위 호환 규칙**: 응답에 필드 추가, 선택 요청 필드 추가, 새 엔드포인트, 새 오류 코드 추가는 같은 버전에서 한다. 클라이언트는 모르는 응답 필드를 무시하고, 모르는 열거 값·오류 코드는 일반 오류로 처리한다. 서버는 모르는 요청 필드를 무시한다. 필드 삭제·이름 변경·의미 변경·필수 추가는 하위 호환을 깨므로 `/api/v2`를 새로 두고 두 버전을 함께 운영한다.
 - 배포 순서가 Go 애플리케이션 → 정적 자산이므로(아키텍처 4.3절) 새 백엔드는 직전 웹 앱 빌드가 보내는 요청을 그대로 받아야 한다.
 - 모든 응답에 `Cache-Control: no-store`와 요청 ID 헤더 `X-Request-Id`를 붙인다.
@@ -129,15 +130,15 @@
 
 **PeriodInput**(요청 기간, BR-22): `startDate`(필수), `startTime`(`HH:mm` 또는 null), `endDate`(필수), `endTime`(`HH:mm` 또는 null). 두 시각이 모두 null이면 종일, 하나만 있으면 `TIME_PAIR_INCOMPLETE`다. 종일 여부 필드는 따로 두지 않는다.
 
-**Recurrence**(BR-28): `frequency`(`YEARLY`|`MONTHLY`|`WEEKLY`|`DAILY`), `weekdays`(배열, `SUN`~`SAT`, `WEEKLY`만 1개 이상이고 시작일 요일 포함, 그 외 주기는 빈 배열), `end`(`{"type": "NONE", "untilDate": null}` 또는 `{"type": "UNTIL_DATE", "untilDate": "YYYY-MM-DD"}`). 반복 없음은 `recurrence: null`.
+**Recurrence**(BR-28, 값은 도메인 4.4절 RecurrenceFrequency·Weekday·RecurrenceEnd): `frequency`(`YEARLY`|`MONTHLY`|`WEEKLY`|`DAILY`), `weekdays`(배열, `SUN`~`SAT`, `WEEKLY`만 1개 이상이고 시작일 요일 포함, 그 외 주기는 빈 배열), `end`(`{"type": "NONE", "untilDate": null}` 또는 `{"type": "UNTIL_DATE", "untilDate": "YYYY-MM-DD"}`). 반복 없음은 `recurrence: null`.
 
 **열거 값**
 
 | 이름 | 값 | 원본 |
 |---|---|---|
-| ProgressStatus | `NOT_STARTED`, `IN_PROGRESS`, `COMPLETED`, `OVERDUE` | 도메인 2장, BR-25 |
-| ShareRequestStatus | `PENDING`, `APPROVED`, `REJECTED`, `CANCELED`, `EXPIRED` | 도메인 6.1 |
-| RevokeReason | `CANCELED_BY_SHARER`(공유자 취소), `RELEASED_BY_REQUESTER`(요청자 해제), `SCOPE_EMPTIED`(범위 소멸), `MEMBER_WITHDRAWN`(회원 탈퇴) | 도메인 6.2 |
+| ProgressStatus | `NOT_STARTED`, `IN_PROGRESS`, `COMPLETED`, `OVERDUE` | 도메인 4.4절, BR-25 |
+| ShareRequestStatus | `PENDING`, `APPROVED`, `REJECTED`, `CANCELED`, `EXPIRED` | 도메인 4.4절, 6.1 |
+| RevokeReason | `SHARER_CANCELED`(공유자 취소), `REQUESTER_RELEASED`(요청자 해제), `SCOPE_EMPTIED`(범위 소멸), `MEMBER_WITHDRAWN`(회원 탈퇴) | 도메인 4.4절, 6.2, Q-270 |
 | ScheduleAccess | `OWNER`(내 일정), `SHARED_READ_ONLY`(공유받은 일정, BR-40) | 이 문서 6.4절 |
 
 **컬렉션 응답**: 목록은 항상 객체로 감싼다. 나눠 불러오는 목록은 `{"items": [...], "nextCursor": "..." 또는 null, "meta": {...}}`, 나누지 않는 목록은 `{"items": [...]}`이다. 배열 필드는 null 대신 빈 배열을 준다.
@@ -1263,7 +1264,7 @@
       "shareId": "01a24c30-6001-7dbc-b7cc-8015beacf5db",
       "sharer": { "displayName": "김민호", "loginId": null, "withdrawn": false },
       "revokedAt": "2027-03-01T20:00:00-05:00",
-      "revokeReason": "CANCELED_BY_SHARER"
+      "revokeReason": "SHARER_CANCELED"
     },
     {
       "shareId": "01a24c30-6002-7ecd-88dd-9126cfbd06ec",
@@ -1278,12 +1279,12 @@
 - 관련 AC: AC-10, AC-63
 
 #### EP-71 `POST /shares/{shareId}/cancellation` 공유 취소(공유자)
-- 요청: 본문 없음. 응답 `204`. 요청자 동의 없이 즉시 `CANCELED_BY_SHARER`로 철회된다(BR-44, BR-46).
+- 요청: 본문 없음. 응답 `204`. 요청자 동의 없이 즉시 `SHARER_CANCELED`로 철회된다(BR-44, BR-46).
 - 오류: `404 SHARE_NOT_FOUND`(없음, 내가 공유자가 아님), `409 SHARE_ALREADY_REVOKED`.
 - 관련 AC: AC-64
 
 #### EP-72 `POST /shares/{shareId}/release` 공유 해제(요청자)
-- 요청: 본문 없음. 응답 `204`. `RELEASED_BY_REQUESTER`로 철회된다(BR-45, BR-46).
+- 요청: 본문 없음. 응답 `204`. `REQUESTER_RELEASED`로 철회된다(BR-45, BR-46).
 - 오류: `404 SHARE_NOT_FOUND`(내가 요청자가 아님), `409 SHARE_ALREADY_REVOKED`.
 - 관련 AC: AC-65
 

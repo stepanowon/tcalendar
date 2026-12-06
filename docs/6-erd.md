@@ -2,14 +2,14 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | v0.2 |
+| 문서 버전 | v0.3 |
 | 작성일 | 2026-12-06 |
 | 최종 수정일 | 2026-12-06 |
 | 변경 이력 | 아래 "변경 이력" 표 참조 |
-| 입력 문서 | [도메인 정의서](1-domain-definition.md) v0.10(BR-06·Q-138·Q-225 입력 기준 일시와 기준 현지 일시, BR-07·BR-31·Q-226 탈퇴 시 보낸 요청 메시지 삭제) · [PRD](2-prd.md) v0.7 · [아키텍처](5-architecture.md) v0.3 · [API 설계](6-api-design.md) v0.2(재확인 실패 제한 Q-223, 회원 요청 제한 Q-224). 조회 패턴 확인용 참고: [사용자 시나리오](3-user-scenario.md) v0.2, [와이어프레임](4-wireframe.md) v0.3(목록 정렬 Q-173·Q-177, 철회 기록 표시 Q-174, 대기 요청 건수 Q-151, 100건 단위 불러오기 Q-167) |
+| 입력 문서 | [도메인 정의서](1-domain-definition.md) v0.11(BR-06·Q-138·Q-225 입력 기준 일시와 기준 현지 일시, BR-07·BR-31·Q-226 탈퇴 시 보낸 요청 메시지 삭제, 4.4절·Q-270·Q-271 열거형 영문 값) · [PRD](2-prd.md) v0.7 · [아키텍처](5-architecture.md) v0.3 · [API 설계](6-api-design.md) v0.2(재확인 실패 제한 Q-223, 회원 요청 제한 Q-224). 조회 패턴 확인용 참고: [사용자 시나리오](3-user-scenario.md) v0.2, [와이어프레임](4-wireframe.md) v0.3(목록 정렬 Q-173·Q-177, 철회 기록 표시 Q-174, 대기 요청 건수 Q-151, 100건 단위 불러오기 Q-167) |
 | 범위 안내 | PostgreSQL 18 물리 데이터 모델(테이블, 컬럼, 제약, 인덱스), 시간·반복 값의 저장 방식, 상태와 보존·삭제, 인증 데이터 구조, 주요 조회와 인덱스, 동시성 처리, goose 마이그레이션 구성을 다룬다. API 엔드포인트·스키마와 화면은 다루지 않는다(API 설계는 6-api-design.md에서 병렬로 다룬다). 규칙과 요구사항은 다시 쓰지 않고 ID로 참조한다. |
 | 표기 | **[결정]** 입력 문서가 데이터 모델 단계로 넘긴 사항을 이 문서가 정한 것(10.3절 Q-xx에 근거). **[가정]** 입력 문서와 결정으로 정해지지 않아 설계상 채운 해석. 10.4절에 모으며 확정이 필요하다(v0.2 현재 남은 가정 없음, 10.4절은 A → Q 대응표만 둔다). 표기가 없는 항목은 입력 문서의 규칙·요구사항·ADR을 그대로 옮긴 것이다. |
-| ID 체계 | 참조: **BR-xx**, **UC-xx**(도메인 정의서) · **FR-xx**, **NFR-xx**, **AC-xx**(PRD) · **ADR-xx**(아키텍처) · **Q-xx** 결정, **A-xx** 가정(모든 문서에 걸친 하나의 순번). 번호: 이 문서는 새 결정을 **Q-181~Q-199**, 새 가정을 **A-91~A-100** 범위에서 매긴다(같은 때 작성되는 API 설계 문서와 번호가 겹치지 않도록 예약한 범위다). v0.1은 Q-181~Q-186과 A-91~A-94를, v0.2는 Q-187~Q-192를 썼다. |
+| ID 체계 | 참조: **BR-xx**, **UC-xx**(도메인 정의서) · **FR-xx**, **NFR-xx**, **AC-xx**(PRD) · **ADR-xx**(아키텍처) · **Q-xx** 결정, **A-xx** 가정(모든 문서에 걸친 하나의 순번). 번호: 이 문서는 새 결정을 **Q-181~Q-199**, 새 가정을 **A-91~A-100** 범위에서 매긴다(같은 때 작성되는 API 설계 문서와 번호가 겹치지 않도록 예약한 범위다). v0.1은 Q-181~Q-186과 A-91~A-94를, v0.2는 Q-187~Q-192를 썼다. v0.3은 새 번호를 쓰지 않았다(열거형 영문 값의 결정은 도메인 정의서 Q-270, Q-271). |
 
 ### 변경 이력
 
@@ -17,6 +17,7 @@
 |---|---|---|---|
 | v0.1 | 2026-12-06 | 최초 작성(도메인 정의서 v0.9, PRD v0.7, 아키텍처 v0.3 기준). 테이블 12개, 규칙 → 제약 대응표, 반복·시간대·DST 저장 방식, 탈퇴·철회 보관 구조, 인증 데이터 구조, 조회별 인덱스, 잠금 순서, goose 마이그레이션과 전체 DDL. 새 결정 6건, 새 가정 4건 | Q-181~Q-186, A-91~A-94 |
 | v0.2 | 2026-12-06 | 사용자 확정 반영, 가정 목록을 비움. A-91(정렬 키의 종일 일정만 `AT TIME ZONE`, ADR-06 예외)·A-94(없는 로그인 식별자도 실패 기록)는 제안대로 Q-187·Q-190으로. A-92는 고쳐 Q-188로(도메인 v0.10 BR-07·BR-31, Q-226): 탈퇴 회원이 보낸 공유 요청의 메시지를 지우고(행·상태는 남김) 보존은 무기한. `share_requests.message` NULL 허용, `requester_status` 컬럼과 `members(id, status)`로의 복합 외래 키(ON UPDATE CASCADE), CHECK 4개(요청자 상태 값, 탈퇴 요청자 메시지 NULL, 대기 요청 메시지 필수, 대기 요청 요청자 활성) 추가, 탈퇴 절차(6.4절, 9.2절) 수정. A-93은 고쳐 Q-189로(도메인 v0.10 BR-06·Q-138·Q-225 수정): 시각 반복 일정은 입력한 현지 시작·종료 일시와 입력 시간대를 기억하고 기준 현지 일시는 언제나 그 입력값에서 환산한다. `base_local_start`/`base_local_end`를 없애고 `input_local_start`/`input_local_end`/`input_time_zone`을 두며 기준 현지 일시는 계산한다(5.3절, 5.6절, 뉴욕 → 서울 → 뉴욕 검산). 미결 #1을 Q-191(트리거 없이 트랜잭션 보장, 매일 정합성 점검 쿼리 C1~C5, 4.6절)로 결정. API 설계 v0.2 Q-223의 재확인 실패 제한 저장 구조로 `password_recheck_failures` 테이블 추가(Q-192), Q-224 회원 요청 제한은 DB 구조가 없음을 기록. 테이블 13개. 부록 A DDL 갱신 | Q-187~Q-192, A-91~A-94, BR-06, BR-07, BR-31, Q-138, Q-225, Q-226, Q-223, Q-224 |
+| v0.3 | 2026-12-06 | 도메인 정의서 v0.11의 열거형 영문 값(4.4절)에 맞춤. 종료 사유(RevokeReason)는 도메인 Q-270이 이 문서의 값(SHARER_CANCELED, REQUESTER_RELEASED, SCOPE_EMPTIED, MEMBER_WITHDRAWN)으로 정해 값과 `ck_shares_revoke_reason`은 그대로이고 원본 참조만 추가. 링크 용도 SIGNUP_VERIFICATION·EMAIL_CHANGE는 도메인 VerificationPurpose, PASSWORD_RESET은 PasswordResetLink에 대응함을 적음(Q-271). 요일 비트 순서가 도메인 Weekday(SUN~SAT) 순서임을 적음. 1.4절 상태·종류 값 규칙과 10.2절의 값 원본 설명을 "도메인 정의서 4.4절의 값"으로 고침. 부록 A DDL 변경 없음 | Q-270, Q-271, 1.4, 2.1, 3.2, 3.8, 3.11, 10.2 |
 
 ---
 
@@ -49,7 +50,7 @@
 | 테이블 | 영문 소문자 snake_case 복수형. 컨텍스트 접두사는 붙이지 않는다(컨텍스트 경계는 Go 패키지로 지킨다, ADR-01) | `members`, `share_requests` |
 | 컬럼 | snake_case. 일시 `*_at`(timestamptz), 날짜 `*_date`(date), 불리언 `is_*`, 외래 키 `<대상>_id` | `expires_at`, `is_all_day` |
 | 기본 키 | `id uuid`(UUIDv7, ADR-05). 애플리케이션이 `uuid.NewV7()`로 만들어 넣고, `DEFAULT uuidv7()`는 수동 입력·시험용 보조다 | |
-| 상태·종류 값 | 도메인 모델의 영문 대문자 이름을 `text` + CHECK로 저장한다(PostgreSQL enum 타입을 쓰지 않아 값 추가가 일반 마이그레이션으로 되고 sqlc에서 문자열로 다룬다) | `'PENDING_VERIFICATION'` |
+| 상태·종류 값 | 도메인 정의서 4.4절의 열거형 영문 값을 그대로 `text` + CHECK로 저장한다(도메인 Q-270, Q-271. 도메인 열거형이 아닌 기술 값은 이 문서가 정한다. PostgreSQL enum 타입을 쓰지 않아 값 추가가 일반 마이그레이션으로 되고 sqlc에서 문자열로 다룬다) | `'PENDING_VERIFICATION'` |
 | 제약·인덱스 | `pk_<테이블>`, `fk_<테이블>_<대상>`, `uq_<테이블>_<내용>`, `ck_<테이블>_<규칙>`, `ix_<테이블>_<내용>`. 유일성 인덱스도 `uq_`를 쓴다. 제약 이름은 `platform/db`의 SQLSTATE → 도메인 오류 매핑 키다(아키텍처 7.4절) | `uq_shares_active_pair` |
 | 감사 컬럼 | 변경되는 테이블에 `created_at`, `updated_at`(애플리케이션이 갱신, 트리거 없음). 업무 의미가 있는 시각(`registered_at`, `requested_at` 등)은 따로 둔다 | |
 
@@ -62,8 +63,8 @@
 | 도메인 모델(도메인 정의서 4장) | 종류 | 테이블·컬럼 | 비고 |
 |---|---|---|---|
 | Member | 애그리거트 루트 | `members` | 로그인 식별자, 이메일, 표시 이름, 비밀번호 해시, 시간대, 상태 |
-| MemberStatus | 상태 | `members.status` | PENDING_VERIFICATION, ACTIVE, WITHDRAWN. "삭제됨"은 행 삭제(6.4절) |
-| EmailVerificationLink, PasswordResetLink | 값 객체 | `member_links` (`purpose`) | 가입 인증, 이메일 변경, 비밀번호 재설정을 한 테이블에 둔다([결정] Q-184) |
+| MemberStatus | 상태 | `members.status` | PENDING_VERIFICATION, ACTIVE, WITHDRAWN(도메인 4.4절). "삭제됨"은 행 삭제(6.4절) |
+| EmailVerificationLink, PasswordResetLink | 값 객체 | `member_links` (`purpose`) | 가입 인증, 이메일 변경, 비밀번호 재설정을 한 테이블에 둔다([결정] Q-184). `purpose`의 SIGNUP_VERIFICATION, EMAIL_CHANGE는 VerificationPurpose 값, PASSWORD_RESET은 PasswordResetLink를 뜻한다(도메인 4.4절, Q-271) |
 | EmailInUseNotice, 요청 제한 | 정책 | `mail_send_records` | 발송 작업 등록 기록(Q-133) |
 | (로그인 실패 제한, NFR-22) | 기술 | `login_failures` | |
 | (현재 비밀번호 재확인 실패 제한, API 설계 Q-223) | 기술 | `password_recheck_failures` | 회원 ID 키, 로그인 실패와 별도 계수([결정] Q-192) |
@@ -76,9 +77,9 @@
 | Completion | 값 객체 | 단일 일정 `schedules.completed_at`, 반복 일정 `schedule_completions` | 5.5절 |
 | ProgressStatus | 계산 상태 | 저장하지 않음(COMPLETED의 근거인 완료 기록만 저장) | 조회 시 계산(8.2절) |
 | ShareRequest | 애그리거트 루트 | `share_requests` | 요청자가 탈퇴하면 메시지만 지운다([결정] Q-188) |
-| ShareRequestStatus | 상태 | `share_requests.status` | PENDING, APPROVED, REJECTED, CANCELED, EXPIRED |
+| ShareRequestStatus | 상태 | `share_requests.status` | PENDING, APPROVED, REJECTED, CANCELED, EXPIRED(도메인 4.4절) |
 | Share | 애그리거트 루트 | `shares` | |
-| ShareStatus, RevokeReason | 상태 | `shares.status`, `shares.revoke_reason` | ACTIVE, REVOKED / SHARER_CANCELED, REQUESTER_RELEASED, SCOPE_EMPTIED, MEMBER_WITHDRAWN |
+| ShareStatus, RevokeReason | 상태 | `shares.status`, `shares.revoke_reason` | ACTIVE, REVOKED / SHARER_CANCELED, REQUESTER_RELEASED, SCOPE_EMPTIED, MEMBER_WITHDRAWN(도메인 4.4절, Q-270) |
 | ShareScope | 값 객체 | `share_scope_categories` | ACTIVE 동안만 행이 있다([결정] Q-183) |
 | QueryPeriod, ScheduleFilter | 값 객체 | 저장하지 않음 | 조회 매개변수(8.1절) |
 | (작업 큐, ADR-07) | 기술 | `river_*` 테이블 | River 소유. 이 문서의 DDL 밖(3.13절) |
@@ -263,7 +264,7 @@ erDiagram
 |---|---|---|---|---|---|
 | id | uuid | N | uuidv7() | 링크 레코드 ID(작업 인자로 전달) | ADR-07 |
 | member_id | uuid | N | | 대상 회원(인증 대기 가입 포함) | |
-| purpose | text | N | | SIGNUP_VERIFICATION / EMAIL_CHANGE / PASSWORD_RESET | BR-09, BR-51, BR-53 |
+| purpose | text | N | | SIGNUP_VERIFICATION / EMAIL_CHANGE / PASSWORD_RESET(도메인 4.4절) | BR-09, BR-51, BR-53, Q-271 |
 | target_email | text | Y | | 이메일 변경의 새 주소. EMAIL_CHANGE일 때만 값 | BR-51 |
 | token_hash | bytea | Y | | 링크 값의 SHA-256(32바이트). 워커가 기록하며 재시도마다 덮어쓴다 | NFR-28, Q-131 |
 | issued_at | timestamptz | N | | 발급 시각 = 요청을 처리한 시각 | Q-133 |
@@ -356,7 +357,7 @@ erDiagram
 | start_at / end_at | timestamptz | Y | | 시각 일정의 기간(반복은 첫 회차). BR-61로 정한 절대 시각 | BR-22, BR-61, Q-54 |
 | start_date / end_date | date | Y | | 종일 일정의 기간(반복은 첫 회차) | BR-22, Q-08, Q-54 |
 | recurrence_frequency | text | Y | | YEARLY / MONTHLY / WEEKLY / DAILY. NULL이면 단일 일정 | BR-28 |
-| recurrence_weekdays | smallint | Y | | 매주 반복 요일 비트(일=1, 월=2, 화=4, … 토=64). WEEKLY일 때만 값 | BR-28, Q-28 |
+| recurrence_weekdays | smallint | Y | | 매주 반복 요일 비트(일=1, 월=2, 화=4, … 토=64. 도메인 4.4절 Weekday SUN~SAT 순서). WEEKLY일 때만 값 | BR-28, Q-28, Q-271 |
 | recurrence_until | date | Y | | 반복 종료일(그날 시작하는 회차까지). NULL이면 무기한 | BR-28, Q-27, Q-48 |
 | is_recurring | boolean | N | | `recurrence_frequency IS NOT NULL`과 같은 값(CHECK). 완료 기록 외래 키의 대상 | BR-60, Q-182 |
 | input_local_start / input_local_end | timestamp | Y | | 시각 반복 일정의 입력 현지 시작·종료 일시(도메인의 입력 기준 일시, Q-225). 기간·반복 규칙을 저장할 때 회원이 입력한 값 그대로(DST로 정하기 전). 시간대 변경으로 바뀌지 않는다 | BR-06, BR-28, BR-61, Q-111, Q-138, Q-189, Q-225 |
@@ -420,7 +421,7 @@ erDiagram
 | status | text | N | | ACTIVE / REVOKED | 6.2 |
 | started_at | timestamptz | N | | 관계 생성(승인) 시각 | BR-43 |
 | revoked_at | timestamptz | Y | | 철회 시각. REVOKED일 때만 값 | BR-46, Q-174 |
-| revoke_reason | text | Y | | SHARER_CANCELED / REQUESTER_RELEASED / SCOPE_EMPTIED / MEMBER_WITHDRAWN. REVOKED일 때만 값 | BR-46, Q-45 |
+| revoke_reason | text | Y | | SHARER_CANCELED / REQUESTER_RELEASED / SCOPE_EMPTIED / MEMBER_WITHDRAWN(도메인 4.4절·6.2절). REVOKED일 때만 값 | BR-46, Q-45, Q-270 |
 | updated_at | timestamptz | N | now() | 범위 교체·철회 때 갱신 | |
 
 - 기본 키: `pk_shares (id)`. 외래 키: `fk_shares_requester`, `fk_shares_sharer → members(id)`(NO ACTION).
@@ -987,7 +988,7 @@ LIMIT 101;
 - v0.2의 스키마 변경(`password_recheck_failures`, `share_requests.requester_status`·`message` NULL 허용, `members` 유일 제약, `schedules`의 입력 컬럼)은 아직 어느 환경에도 적용되지 않은 초기 마이그레이션 3개에 직접 반영했다. 이미 적용한 환경이 생긴 뒤라면 새 파일(`00004_…`)로 나눠야 하며, 그때 `share_requests.requester_status`는 기본값과 함께 추가한 뒤 탈퇴 회원 요청을 갱신하고 외래 키를 `NOT VALID` → `VALIDATE`로, `schedules`의 입력 컬럼은 기존 `base_local_*`·`base_time_zone`을 입력값으로 옮겨 채운다(v0.1 값은 마지막 시간대 변경 이후의 기준이라 원래 입력값을 되살릴 수 없다는 한계가 있다).
 
 ### 10.2 초기 데이터
-없다. '기본' 카테고리는 가입 인증 트랜잭션이 회원마다 만든다(BR-10, Q-100). 상태·종류 값은 CHECK 목록이 원본이며 코드 테이블을 두지 않는다. DB 세션 시간대(UTC)는 마이그레이션이 아니라 연결 설정으로 정한다(5.1절).
+없다. '기본' 카테고리는 가입 인증 트랜잭션이 회원마다 만든다(BR-10, Q-100). 상태·종류 값은 DB 안에서는 CHECK 목록으로만 두고 코드 테이블을 두지 않는다. 도메인 열거형 값의 원본은 도메인 정의서 4.4절이며 CHECK 목록은 그와 같아야 한다(Q-270, Q-271). DB 세션 시간대(UTC)는 마이그레이션이 아니라 연결 설정으로 정한다(5.1절).
 
 ### 10.3 결정 사항 (Q-xx)
 입력 문서가 데이터 모델 단계로 넘긴 사항(PRD 8.4절, 아키텍처 10.1절)을 이 문서가 정한 것이다.
