@@ -13,3 +13,4 @@ export { VerificationScreen } from './ui/VerificationScreen';
 export { ForgotPasswordScreen } from './ui/ForgotPasswordScreen';
 export { ResetPasswordScreen } from './ui/ResetPasswordScreen';
 export { VerifyLinkScreen } from './ui/VerifyLinkScreen';
+export { RootRedirect } from './ui/RootRedirect';

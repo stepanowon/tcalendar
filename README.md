@@ -82,6 +82,29 @@ docker compose --profile dev down -v                  # 중지하고 DB·인증�
 - **프론트엔드**는 `../frontend`를 볼륨으로 연결하고 파일 감시(`WATCHPACK_POLLING`)를 켜 두어 저장하면 바로 반영된다. Windows에서 새 파일이 인식되지 않으면 `restart frontend`를 한다.
 - `package.json`의 의존성을 바꿨다면 `docker compose --profile dev up -d --build frontend`로 이미지를 다시 만든다.
 
+### 메일을 실제 주소로 보내기 (Gmail SMTP)
+
+기본 설정에서는 모든 메일이 Mailpit(http://127.0.0.1:8025)으로만 간다. 실제 받은편지함으로 보내려면 `deploy/.env`에 SMTP 값을 넣는다. 아래는 Gmail 예시다.
+
+1. Google 계정에서 2단계 인증을 켜고 **앱 비밀번호**(16자리)를 만든다(Google 계정 → 보안 → 앱 비밀번호).
+2. `deploy/.env` 끝의 주석 처리된 `TC_DEV_MAIL_*` 줄의 주석을 풀고 값을 채운다.
+
+   ```
+   TC_DEV_MAIL_HOST=smtp.gmail.com
+   TC_DEV_MAIL_PORT=587
+   TC_DEV_MAIL_TLS=starttls
+   TC_DEV_MAIL_USERNAME=<Gmail 주소>
+   TC_DEV_MAIL_PASSWORD=<앱 비밀번호 16자리, 공백 없이>
+   TC_DEV_SMTP_FROM=TCalendar <Gmail 주소>
+   ```
+
+3. 백엔드를 다시 만든다: `docker compose --profile dev up -d app`
+
+- 보내는 사람은 로그인한 Gmail 주소여야 한다. Gmail은 하루 발송량이 제한되므로 개인 시험용으로만 쓴다.
+- 메일 속 링크는 `TC_PUBLIC_ORIGIN`(기본 `https://localhost:9443`)을 가리키므로 이 컴퓨터에서 열어야 한다.
+- 다시 Mailpit으로 돌리려면 `TC_DEV_MAIL_*` 줄을 주석 처리하고 3번을 다시 한다.
+- `deploy/.env`는 커밋하지 않는다. 앱 비밀번호가 들어 있다.
+
 ### 5. API를 직접 호출할 때
 
 같은 출처와 CSRF를 검사하므로 변경 요청(POST, PUT, PATCH, DELETE)에는 다음 헤더가 필요하다.

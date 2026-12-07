@@ -58,10 +58,13 @@ services:
       TC_TRUSTED_PROXIES: ${TC_DEV_TRUSTED_PROXIES:-}
       TC_JWT_KEY_ID: ${TC_DEV_JWT_KEY_ID:-dev-1}
       TC_JWT_SECRET: ${TC_DEV_JWT_SECRET:?deploy/.env에 TC_DEV_JWT_SECRET(32바이트 이상)를 넣는다}
-      # 메일은 개발용 Mailpit으로 제출한다(TLS 없음, BE-12). 운영은 실제 SMTP 사업자 값을 주입한다.
-      TC_SMTP_HOST: mailpit
-      TC_SMTP_PORT: "1025"
-      TC_SMTP_TLS: none
+      # 메일은 기본으로 개발용 Mailpit에 제출한다(TLS 없음, BE-12). deploy/.env에 TC_DEV_MAIL_* 값을 넣으면
+      # 그 SMTP 서버(예: Gmail smtp.gmail.com:587 STARTTLS + 앱 비밀번호)로 실제 발송한다. 운영은 실제 SMTP 사업자 값을 주입한다.
+      TC_SMTP_HOST: ${TC_DEV_MAIL_HOST:-mailpit}
+      TC_SMTP_PORT: ${TC_DEV_MAIL_PORT:-1025}
+      TC_SMTP_TLS: ${TC_DEV_MAIL_TLS:-none}
+      TC_SMTP_USERNAME: ${TC_DEV_MAIL_USERNAME:-}
+      TC_SMTP_PASSWORD: ${TC_DEV_MAIL_PASSWORD:-}
       TC_SMTP_FROM: ${TC_DEV_SMTP_FROM:-TCalendar <no-reply@tcalendar.localhost>}
     depends_on:
       postgres:
