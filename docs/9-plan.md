@@ -2,9 +2,9 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | v0.3 (초안) |
+| 문서 버전 | v0.5 (초안) |
 | 작성일 | 2026-12-06 |
-| 최종 수정일 | 2026-12-06 |
+| 최종 수정일 | 2026-12-07 |
 | 변경 이력 | 아래 "변경 이력" 표 참조 |
 | 입력 문서 | [도메인 정의서](1-domain-definition.md) v0.11 · [PRD](2-prd.md) v0.7 · [사용자 시나리오](3-user-scenario.md) v0.2 · [와이어프레임](4-wireframe.md) v0.6 · [아키텍처](5-architecture.md) v0.5 · [데이터 모델](6-erd.md) v0.3 · [API 설계](7-api-design.md) v0.3 · [프로젝트 구조 원칙](8-project-principle.md) v0.5 |
 | 범위 안내 | MVP(Q-60)를 구현하는 데이터베이스·백엔드·프론트엔드 작업을 1~3일 단위 Task로 나누고, 수행 작업·완료 조건·선행 관계·마일스톤을 정한다. 테스트 코드와 테스트 환경, CI 워크플로, 배포·호스팅·인프라, 모니터링·경보·로그 수집, 운영 점검 작업은 다루지 않고 7.4절에 별도 계획으로 넘긴다. 규칙과 요구사항은 다시 쓰지 않고 ID로 참조한다. |
@@ -18,6 +18,8 @@
 | v0.1 | 2026-12-06 | 최초 작성(입력 문서 8개 기준). Task 74개(DB 9, BE 40, FE 25), 마일스톤별 진행 순서와 주 경로, 추적표(테이블 13개, EP 44개, SCR 17개, MVP FR 44개). 새 결정 없음, 새 가정 11건 | DB-01~DB-09, BE-01~BE-40, FE-01~FE-25, A-121~A-131 |
 | v0.2 | 2026-12-06 | 로그 출력 위치 변경(아키텍처 Q-272) 반영: BE-01에 `internal/platform/logging`(개발 콘솔, 운영 파일 날짜 롤링·보존 정리), FE-06에 `shared/lib/logger`(운영 빌드 로깅 안 함)와 완료 조건 추가. 입력 문서를 아키텍처 v0.5, 구조 원칙 v0.4로 갱신 | Q-272, BE-01, FE-06 |
 | v0.3 | 2026-12-06 | FE-04에 스타일 가이드 토큰(`shared/ui/tokens`, `shared/ui/fonts`)과 색 하드코딩 금지 린트(CODE-10, Q-299), FE-19에 오늘 강조·현재 시각 선(Q-298) 반영. 입력 문서 버전 갱신(와이어프레임 v0.6, 구조 원칙 v0.5) | Q-298, Q-299, FE-04, FE-19 |
+| v0.4 | 2026-12-06 | 구현 중 확인한 완료 조건 문구 정정(정책 변경 없음): DB-01의 마이그레이션 상태 확인을 `goose version`으로(goose v3.28은 빈 디렉터리에서 `status`가 오류), BE-08의 엔드포인트 수를 API 설계 3.2절대로 21개로(EP-01~03, EP-10~16, EP-20~25, EP-30~34) | DB-01, BE-08 |
+| v0.5 | 2026-12-07 | BE-25 완료 조건 2 문구 정정: BE-18 구독자가 `schedule/app`에서 `member/api` 이벤트 타입을 받고, 원칙 3.1절 표가 app의 Y/api 가져오기를 허용하므로(원칙 v0.6, Q-302) `member/api` 호출 위치(조회 포트는 어댑터만)와 `schedule/app`의 허용 범위(이벤트 타입만)를 구분해 적음 | BE-25, BE-18, DEP-03, Q-302 |
 
 ---
 
@@ -351,9 +353,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `backend/db/migrations/`, `backend/db/queries/`, `backend/db/embed.go`(마이그레이션 파일 embed) 생성
   - goose 실행 방법을 `go tool goose`(BE-01의 `tool` 지시어)로 고정
 - 완료 조건:
-  - [ ] `docker compose --profile dev up postgres`로 PostgreSQL 18이 뜨고 상태 확인이 healthy가 된다 (Q-247)
-  - [ ] 빈 마이그레이션 디렉터리에 `go tool goose status`가 오류 없이 실행된다 (OPS-08)
-  - [ ] `backend/db/embed.go`가 `go build ./...`에 포함되어 빌드된다 (데이터 모델 10.1절)
+  - [x] `docker compose --profile dev up postgres`로 PostgreSQL 18이 뜨고 상태 확인이 healthy가 된다 (Q-247)
+  - [x] 빈 마이그레이션 디렉터리에 `go tool goose version`이 DB에 연결해 버전 0을 오류 없이 보인다(goose v3.28의 `status`는 마이그레이션 파일이 없으면 "no migration files found"로 끝나므로 `status`는 DB-02 이후 확인) (OPS-08)
+  - [x] `backend/db/embed.go`가 `go build ./...`에 포함되어 빌드된다 (데이터 모델 10.1절)
 
 #### DB-02 회원 컨텍스트 마이그레이션 00001_member.sql
 - 데이터베이스 / M1 / 2일 [가정]
@@ -364,10 +366,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - 4.1절 유일·부분 유일 인덱스(`uq_members_login_id`, `uq_members_active_email_key`, `uq_members_id_status` 등), 4.2절 CHECK(`ck_members_*`, `ck_member_links_*`, `ck_refresh_tokens_lifetime`, `ck_password_recheck_failures_count`), 4.3절 외래 키 삭제 동작, 8.5절 인덱스
   - `email_key` STORED 생성 컬럼(`translate`로 ASCII 영문만 소문자, Q-181)
 - 완료 조건:
-  - [ ] 빈 DB에 00001이 적용되고(Up) 되돌려지고(Down) 다시 적용된다 (OPS-08, 데이터 모델 10.1절)
-  - [ ] 7개 테이블의 컬럼·제약·인덱스 이름이 데이터 모델 3장·4장·8.5절과 같다 (데이터 모델 1.4절)
-  - [ ] `members.status`, `member_links.purpose`의 CHECK 값이 도메인 정의서 4.4절 영문 값(PASSWORD_RESET 포함)과 같다 (CODE-04, Q-271)
-  - [ ] 같은 `login_id` 두 번째 삽입이 `uq_members_login_id` 위반(23505)으로, ACTIVE 두 행의 대소문자만 다른 이메일이 `uq_members_active_email_key` 위반으로 거부된다 (BR-02, BR-08, NFR-14)
+  - [x] 빈 DB에 00001이 적용되고(Up) 되돌려지고(Down) 다시 적용된다 (OPS-08, 데이터 모델 10.1절)
+  - [x] 7개 테이블의 컬럼·제약·인덱스 이름이 데이터 모델 3장·4장·8.5절과 같다 (데이터 모델 1.4절)
+  - [x] `members.status`, `member_links.purpose`의 CHECK 값이 도메인 정의서 4.4절 영문 값(PASSWORD_RESET 포함)과 같다 (CODE-04, Q-271)
+  - [x] 같은 `login_id` 두 번째 삽입이 `uq_members_login_id` 위반(23505)으로, ACTIVE 두 행의 대소문자만 다른 이메일이 `uq_members_active_email_key` 위반으로 거부된다 (BR-02, BR-08, NFR-14)
 
 #### DB-03 일정 컨텍스트 마이그레이션 00002_schedule.sql
 - 데이터베이스 / M1 / 2일 [가정]
@@ -378,10 +380,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `name_key` 생성 컬럼과 `uq_categories_owner_name_key`, `uq_categories_owner_default`, `ck_categories_default_name`, 일정 CHECK 묶음(`ck_schedules_period_*`, `ck_schedules_frequency`, `ck_schedules_weekdays_*`, `ck_schedules_until_*`, `ck_schedules_input_local_*`, `ck_schedules_series_*`, `ck_schedules_completed_single` 등), 복합 외래 키(`fk_schedules_category_owner`, `schedule_completions → schedules(id, is_recurring)`)
   - 8.5절 인덱스 `ix_schedules_category_start`, `ix_schedules_owner`
 - 완료 조건:
-  - [ ] 00001 다음에 00002가 Up/Down/Up 된다 (OPS-08)
-  - [ ] 3개 테이블의 컬럼·제약·인덱스 이름이 데이터 모델 3.7~3.9절, 4장, 8.5절과 같다 (데이터 모델 1.4절)
-  - [ ] 같은 소유자의 'Work'와 'work' 두 번째 삽입이 23505, 기본 카테고리 두 번째 삽입이 23505, 종일 일정 시작 > 종료가 23514로 거부된다 (BR-10, BR-14, BR-22)
-  - [ ] 요일 비트 1~127 범위와 비트 순서가 도메인 정의서 4.4절 Weekday(SUN~SAT) 순서로 주석에 적혀 있다 (Q-271, 데이터 모델 5.3절)
+  - [x] 00001 다음에 00002가 Up/Down/Up 된다 (OPS-08)
+  - [x] 3개 테이블의 컬럼·제약·인덱스 이름이 데이터 모델 3.7~3.9절, 4장, 8.5절과 같다 (데이터 모델 1.4절)
+  - [x] 같은 소유자의 'Work'와 'work' 두 번째 삽입이 23505, 기본 카테고리 두 번째 삽입이 23505, 종일 일정 시작 > 종료가 23514로 거부된다 (BR-10, BR-14, BR-22)
+  - [x] 요일 비트 1~127 범위와 비트 순서가 도메인 정의서 4.4절 Weekday(SUN~SAT) 순서로 주석에 적혀 있다 (Q-271, 데이터 모델 5.3절)
 
 #### DB-04 공유 컨텍스트 마이그레이션 00003_sharing.sql
 - 데이터베이스 / M4 / 1.5일 [가정]
@@ -392,10 +394,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `uq_share_requests_pending_pair`, `uq_shares_active_pair`, `ck_share_requests_*`(기한 168시간, 처리 시각, 메시지·요청자 상태), `ck_shares_*`(사유 4종, 철회 필드), `ck_share_scope_categories_active`, 복합 외래 키(`requester_id, requester_status → members(id, status)` ON UPDATE CASCADE, 범위 → 관계·카테고리)
   - 8.5절 인덱스 `ix_share_requests_*`, `ix_shares_*`, `ix_share_scope_categories_category`
 - 완료 조건:
-  - [ ] 00001~00003이 빈 DB에 Up, 전체 Down, 다시 Up 된다 (OPS-08)
-  - [ ] `shares.revoke_reason` CHECK 값이 SHARER_CANCELED, REQUESTER_RELEASED, SCOPE_EMPTIED, MEMBER_WITHDRAWN이다 (Q-270, CODE-04)
-  - [ ] 같은 쌍의 두 번째 PENDING 요청과 두 번째 ACTIVE 관계가 23505로 거부된다 (BR-33, BR-42, NFR-14)
-  - [ ] 요청자 회원 상태를 WITHDRAWN으로 바꿀 때 메시지가 남은 요청이 있으면 23514로 실패한다 (BR-07, Q-188)
+  - [x] 00001~00003이 빈 DB에 Up, 전체 Down, 다시 Up 된다 (OPS-08)
+  - [x] `shares.revoke_reason` CHECK 값이 SHARER_CANCELED, REQUESTER_RELEASED, SCOPE_EMPTIED, MEMBER_WITHDRAWN이다 (Q-270, CODE-04)
+  - [x] 같은 쌍의 두 번째 PENDING 요청과 두 번째 ACTIVE 관계가 23505로 거부된다 (BR-33, BR-42, NFR-14)
+  - [x] 요청자 회원 상태를 WITHDRAWN으로 바꿀 때 메시지가 남은 요청이 있으면 23514로 실패한다 (BR-07, Q-188)
 
 #### DB-05 회원 쿼리와 sqlc 설정
 - 데이터베이스 / M1 / 2일 [가정]
@@ -406,10 +408,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `backend/db/queries/member.sql`: 회원 삽입·조회(식별자, 이메일 키, ID `FOR UPDATE`/`FOR SHARE`), 기한 지난 같은 식별자 인증 대기 가입 삭제, 조건부 활성화, 탈퇴 정리, 링크 생성·대체·사용 조건부 갱신·해시 기록, 최근 60분 발송 기록 개수와 삽입, 로그인 실패·재확인 실패 upsert·삭제, 세션·토큰 생성·회전·`FOR UPDATE` 조회·세션 삭제, 정리용 삭제(미인증 가입 168시간, 만료 링크·토큰, 60분 지난 발송 기록, 15분 지난 실패 행)
   - `sqlc generate`로 생성 코드 커밋
 - 완료 조건:
-  - [ ] `go tool sqlc generate`가 오류 없이 끝나고 생성 코드가 `internal/member/adapter/postgres/sqlc`에만 생긴다 (DEP-04, ADR-09)
-  - [ ] `member.sql`이 회원 컨텍스트 소유 테이블 7개 외의 테이블을 참조하지 않는다 (DEP-04, 데이터 모델 2.1절)
-  - [ ] 업무 시각 비교가 모두 `$now` 매개변수를 쓰고 `now()`를 쓰지 않는다 (Q-185)
-  - [ ] 쿼리 이름이 PascalCase 동사로 시작한다 (CODE-03)
+  - [x] `go tool sqlc generate`가 오류 없이 끝나고 생성 코드가 `internal/member/adapter/postgres/sqlc`에만 생긴다 (DEP-04, ADR-09)
+  - [x] `member.sql`이 회원 컨텍스트 소유 테이블 7개 외의 테이블을 참조하지 않는다 (DEP-04, 데이터 모델 2.1절)
+  - [x] 업무 시각 비교가 모두 `$now` 매개변수를 쓰고 `now()`를 쓰지 않는다 (Q-185)
+  - [x] 쿼리 이름이 PascalCase 동사로 시작한다 (CODE-03)
 
 #### DB-06 카테고리 쿼리
 - 데이터베이스 / M1 / 1일 [가정]
@@ -420,9 +422,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `backend/db/queries/schedule.sql`의 카테고리 쿼리: 소유자별 목록, 기본 카테고리 생성, 추가, 이름 변경(`is_default = false`), `FOR UPDATE`·`FOR SHARE`(ID 순) 잠금, 소속 일정 수 집계(삭제 영향), 소속 일정의 기본 카테고리 이동, 기본 아닌 카테고리 삭제, 탈퇴 시 소유자 일정·카테고리 전체 삭제
   - `sqlc generate`
 - 완료 조건:
-  - [ ] `sqlc generate` 후 카테고리 쿼리 함수가 `internal/schedule/adapter/postgres/sqlc`에 생긴다 (ADR-09)
-  - [ ] 이름 변경·삭제 쿼리가 `is_default = false` 조건을 가져 기본 카테고리를 바꾸지 못한다 (BR-10, 데이터 모델 4.5절)
-  - [ ] 여러 카테고리 잠금 쿼리가 `id` 오름차순으로 잠근다 (Q-186)
+  - [x] `sqlc generate` 후 카테고리 쿼리 함수가 `internal/schedule/adapter/postgres/sqlc`에 생긴다 (ADR-09)
+  - [x] 이름 변경·삭제 쿼리가 `is_default = false` 조건을 가져 기본 카테고리를 바꾸지 못한다 (BR-10, 데이터 모델 4.5절)
+  - [x] 여러 카테고리 잠금 쿼리가 `id` 오름차순으로 잠근다 (Q-186)
 
 #### DB-07 일정 저장·완료 쿼리
 - 데이터베이스 / M2 / 1.5일 [가정]
@@ -432,9 +434,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `backend/db/queries/schedule.sql`에 일정 삽입·전체 갱신(입력 기준 일시·파생 값 포함)·삭제, 소유자 조건 단건 조회와 `FOR UPDATE`, 드래그용 조건부 기간 갱신(소유자, 단일 일정), 단일 완료(`completed_at`) 갱신, 회차 완료 삽입(`ON CONFLICT DO NOTHING`)·삭제·전체 삭제·목록, `matched_completion_count` 갱신, 소유자의 시각 반복 일정 `FOR UPDATE`(id 순)와 `base_time_zone`·파생 값 갱신
   - `sqlc generate`
 - 완료 조건:
-  - [ ] 단건 조회·변경 쿼리가 모두 소유자 ID 조건을 가져 남의 일정은 0행이 된다 (BR-20, NFR-26, Q-94)
-  - [ ] 시간대 변경용 갱신 쿼리가 `input_local_*`, `input_time_zone`, `start_at`, `end_at`을 바꾸지 않는다 (Q-189)
-  - [ ] `sqlc generate`가 오류 없이 끝난다 (ADR-09)
+  - [x] 단건 조회·변경 쿼리가 모두 소유자 ID 조건을 가져 남의 일정은 0행이 된다 (BR-20, NFR-26, Q-94)
+  - [x] 시간대 변경용 갱신 쿼리가 `input_local_*`, `input_time_zone`, `start_at`, `end_at`을 바꾸지 않는다 (Q-189)
+  - [x] `sqlc generate`가 오류 없이 끝난다 (ADR-09)
 
 #### DB-08 일정 목록·캘린더 조회 쿼리
 - 데이터베이스 / M3 / 2.5일 [가정]
@@ -446,10 +448,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - 캘린더 기간 후보 조회(`start_at < $qe`, 반복 판정 구간 겹침), 필터 선택지용 내 카테고리·범위 카테고리 조회
   - `sqlc generate`
 - 완료 조건:
-  - [ ] `AT TIME ZONE`이 `schedule.sql`의 이름 있는 목록 쿼리에만 있다 (PR-03, Q-187)
-  - [ ] 목록 쿼리가 `ix_schedules_category_start`를 쓰는 실행 계획(EXPLAIN)을 보인다 (데이터 모델 8.5절)
-  - [ ] 정렬 3종의 1·2·3차 키와 무기한 반복의 위치가 API 설계 2.6절 표와 같다 (Q-173)
-  - [ ] `sqlc generate`가 오류 없이 끝난다 (ADR-09)
+  - [x] `AT TIME ZONE`이 `schedule.sql`의 이름 있는 목록 쿼리에만 있다 (PR-03, Q-187)
+  - [x] 목록 쿼리가 `ix_schedules_category_start`를 쓰는 실행 계획(EXPLAIN)을 보인다 (데이터 모델 8.5절)
+  - [x] 정렬 3종의 1·2·3차 키와 무기한 반복의 위치가 API 설계 2.6절 표와 같다 (Q-173)
+  - [x] `sqlc generate`가 오류 없이 끝난다 (ADR-09)
 
 #### DB-09 공유 쿼리
 - 데이터베이스 / M4 / 2.5일 [가정]
@@ -460,9 +462,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `backend/db/queries/sharing.sql`: 요청 삽입, 같은 쌍 기한 지난 PENDING의 EXPIRED 전환, 요청 `FOR UPDATE`, 상태 조건부 갱신(승인·거절·취소·만료), 보낸 요청·받은 대기 요청 커서 목록, 받은 대기 건수, 관계 생성·`FOR UPDATE`·철회, 범위 행 삽입·삭제·교체, 보는 회원의 ACTIVE 범위(공유자별 카테고리 ID), 카테고리를 포함한 ACTIVE 관계, 탈퇴용(대기 요청 취소·만료, 보낸 요청 메시지 NULL, 관련 ACTIVE 관계 철회), 기한 지난 대기 요청 일괄 만료
   - `sqlc generate`
 - 완료 조건:
-  - [ ] 승인·거절·취소 조건부 갱신이 `status = 'PENDING' AND expires_at > $now` 조건을 가진다 (BR-35, BR-36, AC-62)
-  - [ ] `sharing.sql`이 공유 컨텍스트 소유 테이블 3개 외를 참조하지 않는다 (DEP-04)
-  - [ ] `sqlc generate`가 오류 없이 끝난다 (ADR-09)
+  - [x] 승인·거절·취소 조건부 갱신이 `status = 'PENDING' AND expires_at > $now` 조건을 가진다 (BR-35, BR-36, AC-62)
+  - [x] `sharing.sql`이 공유 컨텍스트 소유 테이블 3개 외를 참조하지 않는다 (DEP-04)
+  - [x] `sqlc generate`가 오류 없이 끝난다 (ADR-09)
 
 ---
 
@@ -482,10 +484,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/platform/clock`: 실제 시계와 고정 시계
   - `internal/platform/logging`: `log/slog` JSON 로거 구성. `TC_ENV=development`는 콘솔(표준 출력), `production`은 `TC_LOG_DIR`의 `tcalendar-YYYY-MM-DD.log`에 쓰고 날짜(UTC)가 바뀌면 새 파일로 롤링, 보존 기간(기본 30일, 설정 `TC_LOG_RETENTION_DAYS`)이 지난 파일 삭제 (아키텍처 Q-272, OPS-06)
 - 완료 조건:
-  - [ ] `go build ./...`와 `go vet ./...`가 통과한다 (CODE-01)
-  - [ ] `TC_ENV=development`에서는 로그가 콘솔에, `production`에서는 `TC_LOG_DIR`의 날짜별 파일에 남고, 날짜가 바뀌면 새 파일로 롤링되며 보존 기간이 지난 파일이 지워진다 (Q-272, OPS-06)
-  - [ ] 필수 설정이 빠지면 `tcalendar serve`가 빠진 키 이름을 로그로 남기고 0이 아닌 코드로 끝난다 (OPS-01)
-  - [ ] `go tool sqlc version`, `go tool goose -version`이 `go.mod`에 고정된 버전으로 실행된다 (DEP-12)
+  - [x] `go build ./...`와 `go vet ./...`가 통과한다 (CODE-01)
+  - [x] `TC_ENV=development`에서는 로그가 콘솔에, `production`에서는 `TC_LOG_DIR`의 날짜별 파일에 남고, 날짜가 바뀌면 새 파일로 롤링되며 보존 기간이 지난 파일이 지워진다 (Q-272, OPS-06)
+  - [x] 필수 설정이 빠지면 `tcalendar serve`가 빠진 키 이름을 로그로 남기고 0이 아닌 코드로 끝난다 (OPS-01)
+  - [x] `go tool sqlc version`, `go tool goose -version`이 `go.mod`에 고정된 버전으로 실행된다 (DEP-12)
 
 #### BE-02 백엔드 린터와 의존 방향 규칙
 - 백엔드 / M1 / 1일 [가정]
@@ -495,9 +497,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `backend/.golangci.yml`: `depguard`(컨텍스트 × 계층 허용표 3.1절, 외부 모듈 위치 DEP-06), `forbidigo`(`time.Now`·`time.Since`·`time.Until`은 `platform/clock` 밖, `os.Getenv`는 `platform/config` 밖, `pgxpool.Pool` 직접 호출은 `platform/db` 밖, `log.`·`fmt.Print`·`slog.Default` 금지), `sloglint`, `errorlint`, `revive` exported(`domain`·`app`·`api`), `godox`
   - `scripts/`에 테이블 소유 점검 Go 스크립트(`db/queries/X.sql`이 소유 테이블만 참조, Q-249, Q-257). CI 연결은 제외(7.4절)
 - 완료 조건:
-  - [ ] `golangci-lint run`이 골격 코드에서 위반 0건이다 (CODE-01)
-  - [ ] `member/app`에서 `platform`을 가져오는 임시 코드가 depguard 위반으로 보고된다 (DEP-02)
-  - [ ] `go run ./scripts/...` 테이블 소유 점검이 남의 테이블을 참조한 임시 쿼리를 위반으로 보고한다 (DEP-04)
+  - [x] `golangci-lint run`이 골격 코드에서 위반 0건이다 (CODE-01)
+  - [x] `member/app`에서 `platform`을 가져오는 임시 코드가 depguard 위반으로 보고된다 (DEP-02)
+  - [x] `go run ./scripts/...` 테이블 소유 점검이 남의 테이블을 참조한 임시 쿼리를 위반으로 보고한다 (DEP-04)
 
 #### BE-03 DB 접근 기반과 migrate 실행 모드
 - 백엔드 / M1 / 1.5일 [가정]
@@ -507,9 +509,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/platform/db`: pgx 풀(`TimeZone=UTC`), `context` 기반 트랜잭션 관리자(READ COMMITTED), 제약 이름 → 도메인 오류 매핑 등록·변환(23505, 23503, 23514), 40001·40P01 1회 재시도 후 `CONCURRENT_MODIFICATION` 오류
   - `cmd/tcalendar` `migrate` 모드: embed한 goose 마이그레이션 적용 후 River 마이그레이션(`rivermigrate`, 버전 고정)
 - 완료 조건:
-  - [ ] `tcalendar migrate`가 빈 DB에 goose 마이그레이션과 River 테이블을 순서대로 적용하고, 다시 실행하면 변경 없이 끝난다 (OPS-08)
-  - [ ] 등록된 제약 이름의 위반이 매핑된 도메인 오류로, 등록되지 않은 제약 위반은 내부 오류로 바뀐다 (Q-239, CODE-06)
-  - [ ] 연결 세션 시간대가 UTC다(`SHOW TimeZone`) (Q-185)
+  - [x] `tcalendar migrate`가 빈 DB에 goose 마이그레이션과 River 테이블을 순서대로 적용하고, 다시 실행하면 변경 없이 끝난다 (OPS-08)
+  - [x] 등록된 제약 이름의 위반이 매핑된 도메인 오류로, 등록되지 않은 제약 위반은 내부 오류로 바뀐다 (Q-239, CODE-06)
+  - [x] 연결 세션 시간대가 UTC다(`SHOW TimeZone`) (Q-185)
 
 #### BE-04 HTTP 공통 기반
 - 백엔드 / M1 / 2.5일 [가정]
@@ -521,10 +523,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - CSRF 미들웨어(변경 메서드에 `Origin` 일치 + `X-TCalendar-CSRF: 1`, 아니면 `403 CSRF_REJECTED`), 신뢰 프록시 헤더 설정
   - 요청 제한: IP 토큰 버킷(1분 20회, Q-132)과 회원 토큰 버킷 미들웨어(1분 300회, 추가 버킷 등록 가능, Q-224), `429 RATE_LIMITED`와 `Retry-After`·`retryAfterSeconds`
 - 완료 조건:
-  - [ ] 등록되지 않은 경로와 인증 필요 그룹의 경로가 토큰 없이 `401 UNAUTHENTICATED` 형식(Problem Details)으로 응답한다 (FR-07, AC-11, PR-06)
-  - [ ] `Origin`이나 `X-TCalendar-CSRF` 없는 `POST`가 `403 CSRF_REJECTED`로 응답한다 (NFR-24)
-  - [ ] 같은 IP에서 공개 엔드포인트 21번째 요청이 1분 안에 `429 RATE_LIMITED`와 `Retry-After`로 응답한다 (Q-132)
-  - [ ] 모든 응답에 `X-Request-Id`, `Cache-Control: no-store`가 있고 접근 로그 줄에 본문·쿠키·Authorization 값이 없다 (Q-201, OPS-06)
+  - [x] 등록되지 않은 경로와 인증 필요 그룹의 경로가 토큰 없이 `401 UNAUTHENTICATED` 형식(Problem Details)으로 응답한다 (FR-07, AC-11, PR-06)
+  - [x] `Origin`이나 `X-TCalendar-CSRF` 없는 `POST`가 `403 CSRF_REJECTED`로 응답한다 (NFR-24)
+  - [x] 같은 IP에서 공개 엔드포인트 21번째 요청이 1분 안에 `429 RATE_LIMITED`와 `Retry-After`로 응답한다 (Q-132)
+  - [x] 모든 응답에 `X-Request-Id`, `Cache-Control: no-store`가 있고 접근 로그 줄에 본문·쿠키·Authorization 값이 없다 (Q-201, OPS-06)
 
 #### BE-05 인증·암호 기반
 - 백엔드 / M1 / 2일 [가정]
@@ -535,9 +537,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - Refresh Token 쿠키 생성·삭제 함수 1개(`__Secure-tc_rt`, `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth/sessions; Max-Age=1209600`)
   - argon2id 해시·검증(m=19 MiB, t=2, p=1, PHC 문자열, CPU 수 세마포어, 더미 해시), 256비트 무작위 값 생성과 SHA-256 해시, 상수 시간 비교
 - 완료 조건:
-  - [ ] 만료·서명 불일치·알고리즘이 다른 Access Token이 인증 그룹에서 `401 UNAUTHENTICATED`가 된다 (NFR-23, NFR-25)
-  - [ ] 쿠키 속성이 API 설계 2.2절과 글자 그대로 같다 (Q-203, OPS-03)
-  - [ ] 해시 결과가 `$argon2id$`로 시작하고 파라미터를 담는다 (ADR-11, NFR-21)
+  - [x] 만료·서명 불일치·알고리즘이 다른 Access Token이 인증 그룹에서 `401 UNAUTHENTICATED`가 된다 (NFR-23, NFR-25)
+  - [x] 쿠키 속성이 API 설계 2.2절과 글자 그대로 같다 (Q-203, OPS-03)
+  - [x] 해시 결과가 `$argon2id$`로 시작하고 파라미터를 담는다 (ADR-11, NFR-21)
 
 #### BE-06 이벤트·작업 큐·메일 발송 기반
 - 백엔드 / M1 / 2일 [가정]
@@ -549,9 +551,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/platform/mail`: go-mail SMTP 제출(587 STARTTLS / 465 TLS 설정), 텍스트 템플릿 렌더링
   - `deploy/compose.yaml` dev 프로필에 Mailpit 추가
 - 완료 조건:
-  - [ ] 트랜잭션 안에서 등록한 작업이 커밋되면 실행되고, 되돌리면 실행되지 않는다 (ADR-07)
-  - [ ] 구독자 하나가 오류를 내면 발행한 트랜잭션 전체가 되돌려진다 (ADR-08)
-  - [ ] 로컬에서 보낸 메일이 Mailpit에 도착한다 (아키텍처 4.3절)
+  - [x] 트랜잭션 안에서 등록한 작업이 커밋되면 실행되고, 되돌리면 실행되지 않는다 (ADR-07)
+  - [x] 구독자 하나가 오류를 내면 발행한 트랜잭션 전체가 되돌려진다 (ADR-08)
+  - [x] 로컬에서 보낸 메일이 Mailpit에 도착한다 (아키텍처 4.3절)
 
 #### BE-07 로컬 같은 출처 실행 구성
 - 백엔드 / M1 / 1일 [가정]
@@ -561,9 +563,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `deploy/compose.yaml` dev 프로필에 Go 애플리케이션(`serve`), Next.js 개발 서버, Caddy 추가
   - `deploy/caddy/Caddyfile.local`(`/` → Next.js 개발 서버, `/api` → Go), `deploy/caddy/snippets/`(보안 헤더, `Referrer-Policy: no-referrer`, CSP 초안, `/api` 전달 규칙). 운영 `Caddyfile`은 제외(7.4절)
 - 완료 조건:
-  - [ ] `docker compose --profile dev up` 후 한 출처에서 `/`는 웹 앱, `/api/v1/...`은 Go가 응답한다 (ADR-02, Q-252)
-  - [ ] 응답에 snippets의 보안 헤더와 `Referrer-Policy: no-referrer`가 붙는다 (OPS-02, 아키텍처 7.6절)
-  - [ ] `frontend/next.config.ts`에 `rewrites`·`redirects`·`headers`가 없다 (OPS-02)
+  - [x] `docker compose --profile dev up` 후 한 출처에서 `/`는 웹 앱, `/api/v1/...`은 Go가 응답한다 (ADR-02, Q-252)
+  - [x] 응답에 snippets의 보안 헤더와 `Referrer-Policy: no-referrer`가 붙는다 (OPS-02, 아키텍처 7.6절)
+  - [x] `frontend/next.config.ts`에 `rewrites`·`redirects`·`headers`가 없다 (OPS-02)
 
 #### BE-08 OpenAPI 명세: 공통·인증·회원·카테고리
 - 백엔드 / M1 / 2.5일 [가정]
@@ -573,10 +575,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `contract/openapi/openapi.yaml`(OpenAPI 3.1): 서버 `/api/v1`, 보안 스키마(Bearer, 쿠키), 공통 자료형(Member, TokenResponse, MemberRef, OwnerRef, CategoryRef, Period, PeriodInput, Recurrence, 열거 값), Problem Details와 오류 코드 열거(7장 전부)
   - EP-01~EP-03, EP-10~EP-16, EP-20~EP-25, EP-30~EP-34의 요청·응답·오류
 - 완료 조건:
-  - [ ] 명세가 OpenAPI 3.1 검증 도구에서 오류 0건이다 (Q-237)
-  - [ ] 오류 코드 열거가 API 설계 7.1·7.2절 표와 같은 집합이다 (CODE-03)
-  - [ ] 열거 값이 도메인 정의서 4.4절 값과 같다 (CODE-04, Q-270, Q-271)
-  - [ ] EP-01~EP-34의 22개 엔드포인트가 모두 경로·메서드와 함께 있다 (API 설계 3.2절)
+  - [x] 명세가 OpenAPI 3.1 검증 도구에서 오류 0건이다 (Q-237)
+  - [x] 오류 코드 열거가 API 설계 7.1·7.2절 표와 같은 집합이다 (CODE-03)
+  - [x] 열거 값이 도메인 정의서 4.4절 값과 같다 (CODE-04, Q-270, Q-271)
+  - [x] EP-01~EP-34의 21개 엔드포인트가 모두 경로·메서드와 함께 있다 (API 설계 3.2절)
 
 ### 4.2 회원 (M1)
 
@@ -588,9 +590,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/member/domain`: Member, MemberStatus, LoginId(Q-82 형식), Email(Q-104 형식, 비교 키), DisplayName(1~30 코드 포인트), Password 정책(Q-80), TimeZone(tzdata로 읽기, 실패 시 UTC, Q-136), EmailVerificationLink·PasswordResetLink 규칙(24시간·30분, 1회용, 대체), 도메인 오류(`Code()`, `Kind()`, `Field()`)
   - `internal/member/api`: 이벤트 타입 MemberActivated, MemberWithdrawn, MemberTimeZoneChanged와 공개 조회 파사드 인터페이스(시간대, 표시 이름, 활성 회원 정확 일치)
 - 완료 조건:
-  - [ ] 표시 이름 30자/31자, 비밀번호 8자(영문+숫자)/7자 입력이 각각 통과/`VALIDATION_FAILED` 필드 오류로 판정된다 (AC-03, BR-03, Q-80)
-  - [ ] 'Kim@Example.com'과 'kim@example.com'의 비교 키가 같고 비ASCII 문자는 접지 않는다 (BR-08, Q-104, Q-181)
-  - [ ] `member/domain`이 표준 라이브러리 외를 가져오지 않는다(depguard 통과) (DEP-02)
+  - [x] 표시 이름 30자/31자, 비밀번호 8자(영문+숫자)/7자 입력이 각각 통과/`VALIDATION_FAILED` 필드 오류로 판정된다 (AC-03, BR-03, Q-80)
+  - [x] 'Kim@Example.com'과 'kim@example.com'의 비교 키가 같고 비ASCII 문자는 접지 않는다 (BR-08, Q-104, Q-181)
+  - [x] `member/domain`이 표준 라이브러리 외를 가져오지 않는다(depguard 통과) (DEP-02)
 
 #### BE-10 회원 저장소와 제약 매핑
 - 백엔드 / M1 / 1.5일 [가정]
@@ -600,8 +602,8 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/member/adapter/postgres`: DB-05 생성 코드를 쓰는 저장소(회원, 링크, 발송 기록, 로그인 실패, 재확인 실패, 세션·토큰)
   - 제약 매핑 표(`uq_members_login_id` → LOGIN_ID_UNAVAILABLE, `uq_members_active_email_key` → 인증 실패 등)와 `cmd/tcalendar/wire.go` 등록
 - 완료 조건:
-  - [ ] 같은 로그인 식별자 동시 저장 중 하나가 `LOGIN_ID_UNAVAILABLE` 도메인 오류가 되고 500이 나지 않는다 (BR-02, NFR-14)
-  - [ ] `member/adapter/postgres`가 다른 컨텍스트의 생성 코드를 가져오지 않는다 (DEP-04, DEP-06)
+  - [x] 같은 로그인 식별자 동시 저장 중 하나가 `LOGIN_ID_UNAVAILABLE` 도메인 오류가 되고 500이 나지 않는다 (BR-02, NFR-14)
+  - [x] `member/adapter/postgres`가 다른 컨텍스트의 생성 코드를 가져오지 않는다 (DEP-04, DEP-06)
 
 #### BE-11 회원 가입과 가입 인증
 - 백엔드 / M1 / 2.5일 [가정]
@@ -611,10 +613,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/member/app`: `RegisterMember`(기한 지난 같은 식별자 인증 대기 가입 삭제 → 생성 → 이메일 사용 여부 분기: 링크 레코드 + 인증 메일 작업 + 발송 기록 / 받는 계정 한도 확인 후 안내 메일 작업 + 발송 기록, 두 분기 DB 작업 수 동일), `VerifySignup`(링크 조건부 사용 → 활성화 → MemberActivated 발행, 토큰 미발급)
   - `internal/member/adapter/http`: EP-10(`202`, 입력 이메일·적용 시간대), EP-12(`204`, `400 LINK_INVALID` 단일화), 존재 비노출 응답을 한 함수에서 생성
 - 완료 조건:
-  - [ ] 아무도 안 쓰는 이메일과 다른 활성 회원이 쓰는 이메일로 한 가입이 같은 상태 코드·본문 형식으로 응답하고, 둘 다 인증 대기 가입이 생기며 메일 작업 종류만 다르다 (AC-66, AC-84, BR-54, Q-108)
-  - [ ] 활성·인증 대기·탈퇴 회원의 식별자로 한 가입이 모두 `409 LOGIN_ID_UNAVAILABLE`이고, 기한(가입 + 168시간)이 지난 인증 대기 가입의 식별자는 가입된다 (AC-02, AC-69, BR-50)
-  - [ ] 유효한 가입 인증 링크로 `204`가 되고 회원이 ACTIVE가 되며 토큰·쿠키가 응답에 없다. 만료·사용·대체 링크는 `400 LINK_INVALID`이다 (AC-67, Q-114)
-  - [ ] 활성화 트랜잭션에서 MemberActivated가 발행된다(기본 카테고리 생성은 BE-18) (BR-10, Q-100)
+  - [x] 아무도 안 쓰는 이메일과 다른 활성 회원이 쓰는 이메일로 한 가입이 같은 상태 코드·본문 형식으로 응답하고, 둘 다 인증 대기 가입이 생기며 메일 작업 종류만 다르다 (AC-66, AC-84, BR-54, Q-108)
+  - [x] 활성·인증 대기·탈퇴 회원의 식별자로 한 가입이 모두 `409 LOGIN_ID_UNAVAILABLE`이고, 기한(가입 + 168시간)이 지난 인증 대기 가입의 식별자는 가입된다 (AC-02, AC-69, BR-50)
+  - [x] 유효한 가입 인증 링크로 `204`가 되고 회원이 ACTIVE가 되며 토큰·쿠키가 응답에 없다. 만료·사용·대체 링크는 `400 LINK_INVALID`이다 (AC-67, Q-114)
+  - [x] 활성화 트랜잭션에서 MemberActivated가 발행된다(기본 카테고리 생성은 BE-18) (BR-10, Q-100)
 
 #### BE-12 메일 발송 워커와 회원 주기 작업
 - 백엔드 / M1 / 2.5일 [가정]
@@ -625,9 +627,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - 메일 템플릿 4종(가입 인증, 이메일 변경 인증, 비밀번호 재설정, 이미 가입된 이메일 안내), 와이어프레임 6.7절 문구
   - 주기 작업: 미인증 가입 삭제 15분(UC-22), 매일 만료 링크·만료 토큰·60분 지난 발송 기록·15분 지난 실패 행 정리
 - 완료 조건:
-  - [ ] Mailpit에 도착한 인증 메일 링크가 `https://<도메인>/verify-email#<값>` 형식이고, DB·작업 인자·로그 어디에도 평문 링크 값이 없다 (NFR-28, Q-105, OPS-03)
-  - [ ] 발송 전에 다시 보내기로 대체된 링크 레코드의 작업은 메일을 보내지 않는다 (BR-09, Q-101)
-  - [ ] 가입 후 168시간이 지난 인증 대기 가입이 주기 작업 뒤 링크·발송 기록과 함께 없어진다 (UC-22, BR-50, Q-134)
+  - [x] Mailpit에 도착한 인증 메일 링크가 `https://<도메인>/verify-email#<값>` 형식이고, DB·작업 인자·로그 어디에도 평문 링크 값이 없다 (NFR-28, Q-105, OPS-03)
+  - [x] 발송 전에 다시 보내기로 대체된 링크 레코드의 작업은 메일을 보내지 않는다 (BR-09, Q-101)
+  - [x] 가입 후 168시간이 지난 인증 대기 가입이 주기 작업 뒤 링크·발송 기록과 함께 없어진다 (UC-22, BR-50, Q-134)
 
 #### BE-13 로그인·토큰 갱신·로그아웃
 - 백엔드 / M1 / 3일 [가정]
@@ -638,10 +640,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/member/adapter/http`: EP-01(`TokenResponse` + 쿠키, 인증 대기 + 올바른 비밀번호는 `403 EMAIL_VERIFICATION_REQUIRED`와 입력 이메일), EP-02, EP-03(항상 `204`, 쿠키 삭제)
   - 인증 미들웨어용 회원 상태 확인 함수를 `member/api`로 공개하고 `wire.go`에서 `platform/auth`에 주입
 - 완료 조건:
-  - [ ] 틀린 비밀번호 5회 뒤 올바른 비밀번호가 15분 동안 `429 LOGIN_LOCKED`이고, 1~5회 실패와 없는 식별자는 같은 `401 INVALID_CREDENTIALS` 본문이다 (AC-04, NFR-22, Q-209)
-  - [ ] 인증 대기 가입의 올바른 비밀번호 로그인이 토큰 없이 `403 EMAIL_VERIFICATION_REQUIRED`와 그 가입에 입력한 이메일을 준다 (AC-70, AC-84, Q-115)
-  - [ ] 회전된 Refresh Token으로 갱신하면 `401 REFRESH_TOKEN_INVALID`이고 그 세션의 최신 토큰도 쓸 수 없게 된다 (AC-05, Q-78)
-  - [ ] 기기 X 로그아웃 뒤 X의 갱신은 거부되고 Y의 갱신은 성공한다 (AC-06, Q-79)
+  - [x] 틀린 비밀번호 5회 뒤 올바른 비밀번호가 15분 동안 `429 LOGIN_LOCKED`이고, 1~5회 실패와 없는 식별자는 같은 `401 INVALID_CREDENTIALS` 본문이다 (AC-04, NFR-22, Q-209)
+  - [x] 인증 대기 가입의 올바른 비밀번호 로그인이 토큰 없이 `403 EMAIL_VERIFICATION_REQUIRED`와 그 가입에 입력한 이메일을 준다 (AC-70, AC-84, Q-115)
+  - [x] 회전된 Refresh Token으로 갱신하면 `401 REFRESH_TOKEN_INVALID`이고 그 세션의 최신 토큰도 쓸 수 없게 된다 (AC-05, Q-78)
+  - [x] 기기 X 로그아웃 뒤 X의 갱신은 거부되고 Y의 갱신은 성공한다 (AC-06, Q-79)
 
 #### BE-14 가입 인증 메일 다시 보내기
 - 백엔드 / M1 / 1.5일 [가정]
@@ -651,9 +653,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/member/app`: `ResendSignupVerification`(자격 증명 확인과 로그인 실패 계수 공유, 회원 행 `FOR UPDATE` → 최근 60분 3회 확인 → 이전 링크 대체 → 그 시점의 이메일 사용 여부로 인증 메일 또는 안내 메일)
   - `internal/member/adapter/http`: EP-11(`202` + 입력 이메일, `409 ALREADY_VERIFIED`, `429 EMAIL_REQUEST_LIMITED`)
 - 완료 조건:
-  - [ ] 다시 보내기 뒤 이전 링크 L1이 `400 LINK_INVALID`가 된다 (AC-68, BR-09)
-  - [ ] 최근 60분 안 네 번째 요청이 메일 작업 없이 `429 EMAIL_REQUEST_LIMITED`이고, 주소 사용 여부와 관계없이 같은 시점에 걸린다 (AC-68, AC-85, Q-110)
-  - [ ] 사용 중이던 주소가 비면 다음 다시 보내기에 인증 메일 작업이 등록된다 (AC-85, Q-108)
+  - [x] 다시 보내기 뒤 이전 링크 L1이 `400 LINK_INVALID`가 된다 (AC-68, BR-09)
+  - [x] 최근 60분 안 네 번째 요청이 메일 작업 없이 `429 EMAIL_REQUEST_LIMITED`이고, 주소 사용 여부와 관계없이 같은 시점에 걸린다 (AC-68, AC-85, Q-110)
+  - [x] 사용 중이던 주소가 비면 다음 다시 보내기에 인증 메일 작업이 등록된다 (AC-85, Q-108)
 
 #### BE-15 비밀번호 재설정
 - 백엔드 / M1 / 2일 [가정]
@@ -663,10 +665,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/member/app`: 재설정 요청(`@` 유무로 이메일/식별자 조회, 활성 회원이고 계정당 60분 3회 미만이면 이전 링크 대체·새 링크·작업, 모든 분기 같은 조회 단계), 링크 확인(소모 없음), 완료(링크 조건부 사용 → 해시 갱신 → 모든 세션 삭제 → 로그인 실패·재확인 실패 행 삭제)
   - `internal/member/adapter/http`: EP-14(`202`), EP-15(`204`/`400 LINK_INVALID`), EP-16(`204` + 쿠키 삭제)
 - 완료 조건:
-  - [ ] 활성 회원·없는 식별자·인증 대기·탈퇴 회원 요청이 모두 같은 `202` 응답이고 메일 작업은 활성 회원에만 생긴다 (AC-74, BR-52)
-  - [ ] 식별자와 이메일 요청이 합산되어 60분 안 네 번째는 응답은 같고 메일 작업이 없다 (AC-76, Q-106)
-  - [ ] 30분 지난 링크, 쓴 링크, 새 요청으로 대체된 링크가 `400 LINK_INVALID`이고 비밀번호가 바뀌지 않는다 (AC-75, BR-53)
-  - [ ] 재설정 완료 뒤 모든 기기의 갱신이 실패하고 로그인 잠금이 풀린다 (AC-77, Q-79, Q-97)
+  - [x] 활성 회원·없는 식별자·인증 대기·탈퇴 회원 요청이 모두 같은 `202` 응답이고 메일 작업은 활성 회원에만 생긴다 (AC-74, BR-52)
+  - [x] 식별자와 이메일 요청이 합산되어 60분 안 네 번째는 응답은 같고 메일 작업이 없다 (AC-76, Q-106)
+  - [x] 30분 지난 링크, 쓴 링크, 새 요청으로 대체된 링크가 `400 LINK_INVALID`이고 비밀번호가 바뀌지 않는다 (AC-75, BR-53)
+  - [x] 재설정 완료 뒤 모든 기기의 갱신이 실패하고 로그인 잠금이 풀린다 (AC-77, Q-79, Q-97)
 
 #### BE-16 내 정보·시간대 목록·비밀번호 변경
 - 백엔드 / M1 / 2.5일 [가정]
@@ -677,10 +679,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - 지원 시간대 목록 생성(빌드 때 tzdata에서 대표 이름 추출, Q-211)
   - `internal/member/adapter/http`: EP-20, EP-21, EP-22, EP-25
 - 완료 조건:
-  - [ ] EP-20 응답에 이메일은 현재 인증된 주소만 있고 변경 대기 정보가 없다 (AC-07, BR-54, Q-108)
-  - [ ] 지원하지 않는 시간대 수정은 `TIME_ZONE_UNSUPPORTED` 필드 오류이고, 지원하는 값은 저장되며 MemberTimeZoneChanged가 발행된다 (BR-06, Q-136)
-  - [ ] 현재 비밀번호 5회 연속 틀림 뒤 `429 CURRENT_PASSWORD_LOCKED`가 되고 로그인 세션은 유지된다 (Q-223)
-  - [ ] 비밀번호 변경 뒤 다른 기기의 갱신은 실패하고 현재 기기는 새 토큰으로 계속 쓴다 (AC-09, Q-79)
+  - [x] EP-20 응답에 이메일은 현재 인증된 주소만 있고 변경 대기 정보가 없다 (AC-07, BR-54, Q-108)
+  - [x] 지원하지 않는 시간대 수정은 `TIME_ZONE_UNSUPPORTED` 필드 오류이고, 지원하는 값은 저장되며 MemberTimeZoneChanged가 발행된다 (BR-06, Q-136)
+  - [x] 현재 비밀번호 5회 연속 틀림 뒤 `429 CURRENT_PASSWORD_LOCKED`가 되고 로그인 세션은 유지된다 (Q-223)
+  - [x] 비밀번호 변경 뒤 다른 기기의 갱신은 실패하고 현재 기기는 새 토큰으로 계속 쓴다 (AC-09, Q-79)
 
 #### BE-17 이메일 변경 요청과 인증
 - 백엔드 / M1 / 2일 [가정]
@@ -690,8 +692,8 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/member/app`: 이메일 변경 요청(재확인 → 회원 행 잠금 → 60분 3회 확인 → 이전 변경 링크 대체 → 새 주소 사용 여부 분기, 사용 중이면 변경 대기 없이 안내 메일), 변경 인증(링크 사용 → 이메일 갱신, 동시 인증은 유일 제약)
   - `internal/member/adapter/http`: EP-23(`202` 본문 없음), EP-13(`204`/`400 LINK_INVALID`)
 - 완료 조건:
-  - [ ] 다른 활성 회원 주소로 한 요청과 미사용 주소 요청이 같은 `202`이고 앞의 경우 변경 대기 링크가 생기지 않으며 이전 변경 링크는 둘 다 무효가 된다 (AC-71, AC-83, BR-54, Q-109)
-  - [ ] 링크를 열기 전에는 이메일이 기존 주소이고, 연 뒤 새 주소로 바뀐다. 그사이 다른 회원이 그 주소로 인증을 마쳤으면 `400 LINK_INVALID`이다 (AC-71, BR-08)
+  - [x] 다른 활성 회원 주소로 한 요청과 미사용 주소 요청이 같은 `202`이고 앞의 경우 변경 대기 링크가 생기지 않으며 이전 변경 링크는 둘 다 무효가 된다 (AC-71, AC-83, BR-54, Q-109)
+  - [x] 링크를 열기 전에는 이메일이 기존 주소이고, 연 뒤 새 주소로 바뀐다. 그사이 다른 회원이 그 주소로 인증을 마쳤으면 `400 LINK_INVALID`이다 (AC-71, BR-08)
 
 #### BE-18 카테고리 도메인·저장소와 회원 이벤트 구독
 - 백엔드 / M1 / 2일 [가정]
@@ -703,9 +705,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/schedule/app` 구독자: MemberActivated → 기본 카테고리 생성, MemberWithdrawn → 소유 일정·카테고리 삭제(카테고리 삭제됨 이벤트 없음). `schedule/api`에 CategoryDeleted 이벤트 타입
   - `wire.go`에 구독 등록
 - 완료 조건:
-  - [ ] 가입 인증을 마친 회원의 카테고리가 '기본' 1개다 (AC-01, AC-12, BR-10, Q-100)
-  - [ ] '  Study  '가 'Study'로 저장되고 'work'가 있을 때 'Work' 추가가 CATEGORY_NAME_DUPLICATE가 된다 (AC-13, BR-13, BR-14)
-  - [ ] '업무'의 첫 글자가 '업'으로 계산된다 (AC-15, BR-17)
+  - [x] 가입 인증을 마친 회원의 카테고리가 '기본' 1개다 (AC-01, AC-12, BR-10, Q-100)
+  - [x] '  Study  '가 'Study'로 저장되고 'work'가 있을 때 'Work' 추가가 CATEGORY_NAME_DUPLICATE가 된다 (AC-13, BR-13, BR-14)
+  - [x] '업무'의 첫 글자가 '업'으로 계산된다 (AC-15, BR-17)
 
 #### BE-19 카테고리 API
 - 백엔드 / M1 / 2.5일 [가정]
@@ -715,10 +717,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/schedule/app`: 목록, 추가, 이름 수정(기본 불가, 자기와만 같은 대소문자 변경 허용), 삭제 영향 조회(소속 일정 수 + 공유 영향 포트, M1은 빈 구현), 삭제(대상 `FOR UPDATE` → 일정 기본 이동 → CategoryDeleted 발행 → 삭제)
   - `internal/schedule/adapter/http`: EP-30~EP-34(남의 것·없는 것 `404 CATEGORY_NOT_FOUND`)
 - 완료 조건:
-  - [ ] 기본 카테고리 이름 수정·삭제 직접 요청이 `422 DEFAULT_CATEGORY_PROTECTED`이다 (AC-12, BR-10)
-  - [ ] 20자 통과, 21자·공백만·'기본'이 거부된다 (AC-14, BR-13, BR-14)
-  - [ ] 일정 3건이 있는 카테고리 삭제 뒤 3건이 '기본'에 있고 CategoryDeleted가 발행된다(공유 처리는 BE-40) (AC-16, BR-15)
-  - [ ] 다른 회원의 카테고리 ID로 한 수정·삭제가 `404 CATEGORY_NOT_FOUND`이다 (NFR-26, Q-94)
+  - [x] 기본 카테고리 이름 수정·삭제 직접 요청이 `422 DEFAULT_CATEGORY_PROTECTED`이다 (AC-12, BR-10)
+  - [x] 20자 통과, 21자·공백만·'기본'이 거부된다 (AC-14, BR-13, BR-14)
+  - [x] 일정 3건이 있는 카테고리 삭제 뒤 3건이 '기본'에 있고 CategoryDeleted가 발행된다(공유 처리는 BE-40) (AC-16, BR-15)
+  - [x] 다른 회원의 카테고리 ID로 한 수정·삭제가 `404 CATEGORY_NOT_FOUND`이다 (NFR-26, Q-94)
 
 #### BE-20 회원 탈퇴
 - 백엔드 / M1 / 2일 [가정]
@@ -729,9 +731,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `wire.go`에 MemberWithdrawn 구독 순서 등록(공유 구독자 자리 → 일정 구독자, 공유 구독자는 BE-40)
   - `internal/member/adapter/http`: EP-24(`204` + 쿠키 삭제)
 - 완료 조건:
-  - [ ] 탈퇴 뒤 회원 행에 ID·로그인 식별자·상태·탈퇴 시각만 남고 일정·카테고리·세션이 없다 (AC-10, BR-07, NFR-27, Q-183)
-  - [ ] 탈퇴한 회원의 Access Token 요청이 `401 UNAUTHENTICATED`, Refresh Token 갱신이 실패한다 (NFR-25)
-  - [ ] 탈퇴한 회원의 식별자로 가입은 거부되고 이메일로는 가입된다 (AC-73, BR-02, BR-08)
+  - [x] 탈퇴 뒤 회원 행에 ID·로그인 식별자·상태·탈퇴 시각만 남고 일정·카테고리·세션이 없다 (AC-10, BR-07, NFR-27, Q-183)
+  - [x] 탈퇴한 회원의 Access Token 요청이 `401 UNAUTHENTICATED`, Refresh Token 갱신이 실패한다 (NFR-25)
+  - [x] 탈퇴한 회원의 식별자로 가입은 거부되고 이메일로는 가입된다 (AC-73, BR-02, BR-08)
 
 ### 4.3 일정 (M2)
 
@@ -742,8 +744,8 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
 - 수행 작업:
   - `contract/openapi/openapi.yaml`에 EP-40~EP-51 추가(필터·정렬·커서 파라미터, `meta.asOf`, `meta.ignoredFilters`, ScheduleAccess, 검증 전용 응답, 확인 필요 확장 필드 `clearedCompletionCount`)
 - 완료 조건:
-  - [ ] 명세 검증 오류 0건, EP-40~EP-51의 12개 엔드포인트가 모두 있다 (Q-237)
-  - [ ] 목록·캘린더 쿼리 파라미터 이름과 반복 규칙이 API 설계 2.6절 표와 같다 (BR-29)
+  - [x] 명세 검증 오류 0건, EP-40~EP-51의 12개 엔드포인트가 모두 있다 (Q-237)
+  - [x] 목록·캘린더 쿼리 파라미터 이름과 반복 규칙이 API 설계 2.6절 표와 같다 (BR-29)
 
 #### BE-22 현지 시각 해석 패키지 localtime
 - 백엔드 / M2 / 2일 [가정]
@@ -752,9 +754,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
 - 수행 작업:
   - `internal/schedule/domain/localtime`: 현지 일자·시각 + IANA 시간대 → 절대 시각(없거나 두 번 있는 시각은 전환 직전 오프셋으로 해석)과 밀린 폭 반환, 절대 시각 → 보는 회원 시간대 현지 일시(오프셋 포함), 날짜 값 타입
 - 완료 조건:
-  - [ ] 뉴욕 2027-03-14 02:30이 03:30 EDT(밀린 폭 1시간), 2027-11-07 01:30이 앞의 01:30(-04:00)으로 해석된다 (BR-61, Q-103)
-  - [ ] 실행 환경 `TZ`를 UTC와 America/New_York으로 바꿔도 같은 결과를 낸다 (ADR-06)
-  - [ ] 패키지가 표준 라이브러리만 가져온다 (DEP-02)
+  - [x] 뉴욕 2027-03-14 02:30이 03:30 EDT(밀린 폭 1시간), 2027-11-07 01:30이 앞의 01:30(-04:00)으로 해석된다 (BR-61, Q-103)
+  - [x] 실행 환경 `TZ`를 UTC와 America/New_York으로 바꿔도 같은 결과를 낸다 (ADR-06)
+  - [x] 패키지가 표준 라이브러리만 가져온다 (DEP-02)
 
 #### BE-23 일정 기간·반복 규칙 모델과 저장 검증
 - 백엔드 / M2 / 2.5일 [가정]
@@ -764,10 +766,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/schedule/domain`: Schedule, Title·Memo(코드 포인트), SchedulePeriod(시각 쌍, 종일, BR-61로 정한 시작·종료와 단일 일정 시작 > 종료 거부), RecurrenceRule(주기, Weekday 집합, NONE/UNTIL_DATE, 종료일 ≥ 시작일, 시작일 요일 포함, 반복 규칙 현지 시각 기준 회차 겹침), RecurrenceInputBase(입력 현지 일시·입력 시간대, `baseIn`)
   - 검사 범위 구분: 기간·반복 규칙을 바꾸는 저장에서만 요일 포함·겹침 검사(Q-141)
 - 완료 조건:
-  - [ ] 시작 시간만 입력, 시작 일자 > 종료 일자가 각각 `TIME_PAIR_INCOMPLETE`, `START_AFTER_END`이고 시간 없는 같은 날은 종일이다 (AC-19, BR-22)
-  - [ ] 매일 2027-03-01~03-02 종일 반복은 `RECURRENCE_OCCURRENCES_OVERLAP`, 03-01 10:00~03-02 10:00은 허용된다 (AC-22, BR-28)
-  - [ ] 뉴욕 02:30~03:15 단일 일정은 `START_AFTER_END`(정한 시작 03:30 포함), 02:30~03:30은 길이 0으로 허용된다 (AC-87, Q-111)
-  - [ ] 반복 종료일이 시작 일자보다 앞서면 `RECURRENCE_UNTIL_BEFORE_START`이다 (AC-23, Q-70)
+  - [x] 시작 시간만 입력, 시작 일자 > 종료 일자가 각각 `TIME_PAIR_INCOMPLETE`, `START_AFTER_END`이고 시간 없는 같은 날은 종일이다 (AC-19, BR-22)
+  - [x] 매일 2027-03-01~03-02 종일 반복은 `RECURRENCE_OCCURRENCES_OVERLAP`, 03-01 10:00~03-02 10:00은 허용된다 (AC-22, BR-28)
+  - [x] 뉴욕 02:30~03:15 단일 일정은 `START_AFTER_END`(정한 시작 03:30 포함), 02:30~03:30은 길이 0으로 허용된다 (AC-87, Q-111)
+  - [x] 반복 종료일이 시작 일자보다 앞서면 `RECURRENCE_UNTIL_BEFORE_START`이다 (AC-23, Q-70)
 
 #### BE-24 회차 계산·파생 값·진행 상태
 - 백엔드 / M2 / 3일 [가정]
@@ -776,10 +778,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
 - 수행 작업:
   - `internal/schedule/domain`: 조회 기간과 겹치는 회차 계산(월말 보정, 종료일 포함, 밀린 시작만큼 종료 연장, 직전 회차 연장 종료 확인), 파생 값(판정 구간 끝, 총 회차 수, 일치하는 완료 기록 수), 진행 상태(BR-25 회차·단일, BR-26 반복 전체, 종일은 보는 회원 시간대), 완료 기록 정리 계산(BR-60, 지워질 수)
 - 완료 조건:
-  - [ ] 2027-01-31 시작 매월 회차가 2/28, 3/31, 4/30이고 2028-02-29 시작 매년 회차가 2029~2031년 2/28, 2032년 2/29이다 (AC-20, BR-28)
-  - [ ] 뉴욕 매일 02:30~04:00의 2027-03-14 회차가 03:30~05:00이다 (AC-79, Q-111)
-  - [ ] 서울 2027-01-04(월) 08:00 입력 매주 월요일 반복을 뉴욕 기준으로 계산하면 기준이 2027-01-03 18:00이고, 서울로 돌아오면 입력값이 복원된다 (BR-06, Q-225, 데이터 모델 5.7절)
-  - [ ] 시각만 바꾼 수정은 지워질 기록 0건, 시작 요일을 바꾼 수정은 일치하지 않는 기록 수를 돌려준다 (AC-25, AC-86, BR-60)
+  - [x] 2027-01-31 시작 매월 회차가 2/28, 3/31, 4/30이고 2028-02-29 시작 매년 회차가 2029~2031년 2/28, 2032년 2/29이다 (AC-20, BR-28)
+  - [x] 뉴욕 매일 02:30~04:00의 2027-03-14 회차가 03:30~05:00이다 (AC-79, Q-111)
+  - [x] 서울 2027-01-04(월) 08:00 입력 매주 월요일 반복을 뉴욕 기준으로 계산하면 기준이 2027-01-03 18:00이고, 서울로 돌아오면 입력값이 복원된다 (BR-06, Q-225, 데이터 모델 5.7절)
+  - [x] 시각만 바꾼 수정은 지워질 기록 0건, 시작 요일을 바꾼 수정은 일치하지 않는 기록 수를 돌려준다 (AC-25, AC-86, BR-60)
 
 #### BE-25 일정 저장소·제약 매핑과 소유자 시간대 포트
 - 백엔드 / M2 / 1.5일 [가정]
@@ -789,8 +791,8 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/schedule/adapter/postgres`: 일정·완료 기록 저장소, 제약 매핑(`fk_schedules_category_owner` → UNKNOWN_CATEGORY 등)
   - `internal/schedule/app` 포트 선언(소유자 시간대·표시 이름, 공유 범위 ShareScopeProvider)과 `internal/schedule/adapter/member`(member/api 호출) 구현, 공유 범위 포트의 빈 구현(M4에서 BE-39가 교체), 경계 타입은 `schedule/api`
 - 완료 조건:
-  - [ ] 남의 카테고리 ID로 일정 저장 시 UNKNOWN_CATEGORY 필드 오류가 되고 500이 나지 않는다 (BR-12, Q-94)
-  - [ ] `schedule/adapter/member`만 `member/api`를 가져오고 `schedule/app`은 가져오지 않는다(depguard 통과) (DEP-03)
+  - [x] 남의 카테고리 ID로 일정 저장 시 UNKNOWN_CATEGORY 필드 오류가 되고 500이 나지 않는다 (BR-12, Q-94)
+  - [x] member 조회 포트(OwnerProfiles)의 `member/api` 호출은 `schedule/adapter/member`에만 있고, `schedule/app`은 `member/api`의 이벤트 타입(MemberActivated·MemberWithdrawn 구독)만 쓴다(depguard 통과) (DEP-03, 원칙 3.1절)
 
 #### BE-26 일정 등록과 등록 검증 전용
 - 백엔드 / M2 / 2일 [가정]
@@ -800,9 +802,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/schedule/app`: `RegisterSchedule`(카테고리 미지정 시 기본, 소유자 현재 시간대로 해석, 시각 반복은 입력 기준 일시 저장, 파생 값 계산), 등록 검증 전용(저장 없이 정한 시작·종료, BR-22 위반, 안내 여부)
   - `internal/schedule/adapter/http`: EP-41(`201` + `Location`), EP-42
 - 완료 조건:
-  - [ ] 카테고리 없이 제목 100자·메모 1,000자 등록이 '기본'에 저장되고, 101자·1,001자·공백 제목이 필드 오류이다 (AC-18, BR-11, BR-21)
-  - [ ] EP-42가 뉴욕 2027-03-14 02:30 입력에 정한 시작 03:30을 돌려주고 DB에 행을 만들지 않는다 (AC-87, Q-112, Q-206)
-  - [ ] 2027-03-14 시작 매일 02:30~03:15 반복이 저장되고 첫 회차가 03:30~04:15로 응답된다 (AC-88)
+  - [x] 카테고리 없이 제목 100자·메모 1,000자 등록이 '기본'에 저장되고, 101자·1,001자·공백 제목이 필드 오류이다 (AC-18, BR-11, BR-21)
+  - [x] EP-42가 뉴욕 2027-03-14 02:30 입력에 정한 시작 03:30을 돌려주고 DB에 행을 만들지 않는다 (AC-87, Q-112, Q-206)
+  - [x] 2027-03-14 시작 매일 02:30~03:15 반복이 저장되고 첫 회차가 03:30~04:15로 응답된다 (AC-88)
 
 #### BE-27 일정 상세·수정·수정 검증·삭제
 - 백엔드 / M2 / 3일 [가정]
@@ -812,10 +814,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/schedule/app`: 상세(반복은 회차 기준, 진행 상태, ScheduleAccess), 수정(일정 `FOR UPDATE` → 지워질 완료 기록 수 재계산 → 확인 값과 비교 → 기록 삭제 → 갱신, 기간·반복 변경 시 입력 기준 일시 재설정), 수정 검증 전용(지워질 수 포함), 삭제
   - `internal/schedule/adapter/http`: EP-43, EP-44, EP-45, EP-46
 - 완료 조건:
-  - [ ] 지워질 기록이 1건 이상인데 확인 수가 없거나 다르면 `409 COMPLETION_DELETION_CONFIRMATION_REQUIRED`와 현재 수를 주고 아무것도 지우지 않는다 (AC-89, Q-139)
-  - [ ] 시각만 바꾼 수정은 확인 없이 저장되고 3/3 기록이 유지된다. 반복 제거 확인 뒤 기록이 모두 지워진다 (AC-25, AC-86, BR-60)
-  - [ ] 다른 회원의 일정 조회·수정·삭제가 `404 SCHEDULE_NOT_FOUND`이다 (AC-27, NFR-26, Q-94)
-  - [ ] 반복 일정 삭제가 일정과 완료 기록을 모두 지운다 (BR-27, FR-24)
+  - [x] 지워질 기록이 1건 이상인데 확인 수가 없거나 다르면 `409 COMPLETION_DELETION_CONFIRMATION_REQUIRED`와 현재 수를 주고 아무것도 지우지 않는다 (AC-89, Q-139)
+  - [x] 시각만 바꾼 수정은 확인 없이 저장되고 3/3 기록이 유지된다. 반복 제거 확인 뒤 기록이 모두 지워진다 (AC-25, AC-86, BR-60)
+  - [x] 다른 회원의 일정 조회·수정·삭제가 `404 SCHEDULE_NOT_FOUND`이다 (AC-27, NFR-26, Q-94)
+  - [x] 반복 일정 삭제가 일정과 완료 기록을 모두 지운다 (BR-27, FR-24)
 
 #### BE-28 드래그 이동과 완료 표시
 - 백엔드 / M2 / 2일 [가정]
@@ -825,10 +827,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/schedule/app`: 드래그 이동(새 현지 시작만 받아 현지 길이 유지, BR-61로 정한 뒤 시작 > 종료면 거부, 반복 일정은 `SCHEDULE_NOT_MOVABLE`, 종일·시각 전환 거부), 단일 완료 표시·해제, 회차 완료 표시·해제(회차 존재 확인, 일치 완료 수 갱신)
   - `internal/schedule/adapter/http`: EP-47, EP-48, EP-49
 - 완료 조건:
-  - [ ] 2027-03-03 10:00~03-04 12:00을 3/5로 옮기면 03-05 10:00~03-06 12:00이 된다 (AC-28, BR-23)
-  - [ ] 뉴욕 2027-03-13 02:30~03:15를 3/14로 옮기면 거부되고 원래 기간이 남는다. 02:30~04:00은 03:30~04:00이 된다 (AC-90, Q-140)
-  - [ ] 반복 일정 이동 요청이 `422 SCHEDULE_NOT_MOVABLE`이다 (AC-29)
-  - [ ] 매일 반복의 3/3 회차만 완료 기록이 남고 같은 요청 반복은 같은 결과다. 회차가 없는 날짜는 `NOT_AN_OCCURRENCE`이다 (AC-32, BR-24)
+  - [x] 2027-03-03 10:00~03-04 12:00을 3/5로 옮기면 03-05 10:00~03-06 12:00이 된다 (AC-28, BR-23)
+  - [x] 뉴욕 2027-03-13 02:30~03:15를 3/14로 옮기면 거부되고 원래 기간이 남는다. 02:30~04:00은 03:30~04:00이 된다 (AC-90, Q-140)
+  - [x] 반복 일정 이동 요청이 `422 SCHEDULE_NOT_MOVABLE`이다 (AC-29)
+  - [x] 매일 반복의 3/3 회차만 완료 기록이 남고 같은 요청 반복은 같은 결과다. 회차가 없는 날짜는 `NOT_AN_OCCURRENCE`이다 (AC-32, BR-24)
 
 #### BE-29 시간대 변경에 따른 반복 일정 재계산
 - 백엔드 / M2 / 1.5일 [가정]
@@ -838,8 +840,8 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/schedule/app` 구독자: MemberTimeZoneChanged → 소유자의 시각 반복 일정 `FOR UPDATE`(id 순) → `base_time_zone`과 파생 값 재계산(입력값·절대 시각·요일·완료 기록은 그대로)
   - `wire.go` 구독 등록
 - 완료 조건:
-  - [ ] 서울 회원이 뉴욕으로 바꾸면 시각 반복 일정의 `base_time_zone`이 America/New_York이 되고 판정 구간·총 회차 수·일치 완료 수가 새 기준으로 다시 계산된다. 종일 일정 행은 바뀌지 않는다 (AC-08, BR-06, Q-138)
-  - [ ] 재계산 뒤 `input_local_*`, `input_time_zone`, `start_at`, `end_at`, 완료 기록이 바뀌지 않는다 (Q-189)
+  - [x] 서울 회원이 뉴욕으로 바꾸면 시각 반복 일정의 `base_time_zone`이 America/New_York이 되고 판정 구간·총 회차 수·일치 완료 수가 새 기준으로 다시 계산된다. 종일 일정 행은 바뀌지 않는다 (AC-08, BR-06, Q-138)
+  - [x] 재계산 뒤 `input_local_*`, `input_time_zone`, `start_at`, `end_at`, 완료 기록이 바뀌지 않는다 (Q-189)
 
 ### 4.4 목록·캘린더 (M3)
 
@@ -851,10 +853,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/schedule/app`: 필터 해석(`sharer`, `category`, `status`, `from`·`to`를 보는 회원 시간대의 반열린 구간으로), 선택지에 없는 값 제외와 `meta.ignoredFilters`, 공유 범위 포트로 카테고리 집합 구성, 정렬, 100건 커서(마지막 키·ID·`asOf`·조건 지문, 위변조 방지 인코딩), 반복 일정 1건 전체 판정
   - `internal/schedule/adapter/http`: EP-40
 - 완료 조건:
-  - [ ] 30회차 반복 1건과 단일 2건이 3건으로 시작 일시 오름차순으로 나온다 (AC-39, BR-27)
-  - [ ] 서울 회원 조회 기간 2027-03-01~03-07에 Q·S만 나오고 맞닿은 P·R은 빠지며, 길이 0 일정 U는 포함, T는 제외된다 (AC-43, AC-78, BR-29)
-  - [ ] 정렬 3종 결과가 AC-91 순서와 같다 (AC-91, Q-173)
-  - [ ] 시작 일시가 같은 250건이 100·100·50건으로 중복·누락 없이 나오고, 조건을 바꾼 커서는 `400 INVALID_CURSOR`이다 (AC-93, Q-205)
+  - [x] 30회차 반복 1건과 단일 2건이 3건으로 시작 일시 오름차순으로 나온다 (AC-39, BR-27)
+  - [x] 서울 회원 조회 기간 2027-03-01~03-07에 Q·S만 나오고 맞닿은 P·R은 빠지며, 길이 0 일정 U는 포함, T는 제외된다 (AC-43, AC-78, BR-29)
+  - [x] 정렬 3종 결과가 AC-91 순서와 같다 (AC-91, Q-173)
+  - [x] 시작 일시가 같은 250건이 100·100·50건으로 중복·누락 없이 나오고, 조건을 바꾼 커서는 `400 INVALID_CURSOR`이다 (AC-93, Q-205)
 
 #### BE-31 캘린더 회차 조회와 필터 선택지
 - 백엔드 / M3 / 3일 [가정]
@@ -864,10 +866,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/schedule/app`: 조회 기간(42일 한도)의 회차 펼침, 회차별 진행 상태와 상태 필터, 내 일정 카테고리 첫 글자, 응답 일시는 보는 회원 오프셋, 필터 선택지('나' + 공유 범위 포트의 ACTIVE 공유자, 내 카테고리 + 공유받은 카테고리와 소유자 표시 이름)
   - `internal/schedule/adapter/http`: EP-50, EP-51
 - 완료 조건:
-  - [ ] 매주 수요일 반복의 월 조회에서 모든 수요일 회차가 나오고 완료·기한 초과·시작 전이 회차별로 판정된다 (AC-47, BR-25)
-  - [ ] 주 조회에서 상태 필터 '기한 초과'만 고르면 03-02, 03-03 회차만 나온다 (AC-81, Q-71)
-  - [ ] 43일 기간 요청이 `QUERY_PERIOD_TOO_LONG` 필드 오류다 (Q-220)
-  - [ ] EP-51의 공유자 선택지가 M3 시점에 '나'만 있다(공유자는 BE-39에서 채워짐) (BR-49)
+  - [x] 매주 수요일 반복의 월 조회에서 모든 수요일 회차가 나오고 완료·기한 초과·시작 전이 회차별로 판정된다 (AC-47, BR-25)
+  - [x] 주 조회에서 상태 필터 '기한 초과'만 고르면 03-02, 03-03 회차만 나온다 (AC-81, Q-71)
+  - [x] 43일 기간 요청이 `QUERY_PERIOD_TOO_LONG` 필드 오류다 (Q-220)
+  - [x] EP-51의 공유자 선택지가 M3 시점에 '나'만 있다(공유자는 BE-39에서 채워짐) (BR-49)
 
 ### 4.5 공유 (M4)
 
@@ -878,8 +880,8 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
 - 수행 작업:
   - `contract/openapi/openapi.yaml`에 EP-60~EP-67, EP-70~EP-72 추가(승인 결과 `outcome`, `unavailableCategoryIds`, 철회 기록 필드)
 - 완료 조건:
-  - [ ] 명세 검증 오류 0건, 44개 엔드포인트 전부가 명세에 있다 (Q-237, API 설계 3.2절)
-  - [ ] RevokeReason 열거가 도메인 정의서 4.4절 값과 같다 (Q-270)
+  - [x] 명세 검증 오류 0건, 44개 엔드포인트 전부가 명세에 있다 (Q-237, API 설계 3.2절)
+  - [x] RevokeReason 열거가 도메인 정의서 4.4절 값과 같다 (Q-270)
 
 #### BE-33 공유 도메인 모델
 - 백엔드 / M4 / 2일 [가정]
@@ -888,9 +890,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
 - 수행 작업:
   - `internal/sharing/domain`: ShareRequest(메시지 1~200 코드 포인트, 자기 요청 금지 `SELF_SHARE_REQUEST`, 요청 시각 + 168시간 만료, PENDING에서만 전이), Share(ACTIVE/REVOKED, 범위 교체, 범위 제외와 비면 철회), ShareScope(1개 이상, `SHARE_SCOPE_EMPTY`), RevokeReason, 도메인 오류
 - 완료 조건:
-  - [ ] 메시지 0자·공백만·201자가 필드 오류, 200자가 통과한다 (AC-52, BR-31)
-  - [ ] 요청 시각 + 168시간 정각부터 만료로 판정된다 (AC-62, BR-35)
-  - [ ] 범위 교체가 합집합이 아니라 새 집합이다 (AC-58, BR-43)
+  - [x] 메시지 0자·공백만·201자가 필드 오류, 200자가 통과한다 (AC-52, BR-31)
+  - [x] 요청 시각 + 168시간 정각부터 만료로 판정된다 (AC-62, BR-35)
+  - [x] 범위 교체가 합집합이 아니라 새 집합이다 (AC-58, BR-43)
 
 #### BE-34 공유 저장소와 컨텍스트 포트
 - 백엔드 / M4 / 2.5일 [가정]
@@ -901,8 +903,8 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/sharing/adapter/member`: 활성 회원 정확 일치 조회, 상대 회원 `FOR SHARE`, 표시 이름(member/api)
   - `schedule/api`에 카테고리 확인·잠금 파사드 추가, `internal/sharing/adapter/schedule`에서 호출
 - 완료 조건:
-  - [ ] `sharing/app`이 다른 컨텍스트를 `api` 경유 포트로만 쓰고 depguard 위반이 없다 (DEP-01, DEP-03)
-  - [ ] 승인 트랜잭션이 회원 → 공유 요청 → 카테고리 → 공유 관계 순으로 잠근다(코드 순서 확인) (Q-186)
+  - [x] `sharing/app`이 다른 컨텍스트를 `api` 경유 포트로만 쓰고 depguard 위반이 없다 (DEP-01, DEP-03)
+  - [x] 승인 트랜잭션이 회원 → 공유 요청 → 카테고리 → 공유 관계 순으로 잠근다(코드 순서 확인) (Q-186)
 
 #### BE-35 공유 대상 찾기·공유 요청·보낸 요청·요청 취소
 - 백엔드 / M4 / 2.5일 [가정]
@@ -912,10 +914,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/sharing/app`: 대상 찾기(활성 회원 정확 일치만), 요청(상대 `FOR SHARE` → 같은 쌍 기한 지난 대기 만료 → 삽입), 보낸 요청 커서 목록(기한 지난 PENDING은 EXPIRED로 표시), 취소(조건부 갱신)
   - `internal/sharing/adapter/http`: EP-60, EP-61, EP-62, EP-67. EP-60·EP-61 합산 회원 버킷(1분 10회) 등록
 - 완료 조건:
-  - [ ] 'kim'·탈퇴·인증 대기·이메일 입력이 모두 같은 `404 SHARE_TARGET_NOT_FOUND`이고 'kim01'은 표시 이름을 준다. 자기 식별자는 `422 SELF_SHARE_REQUEST`이다 (AC-51, AC-72, BR-30, BR-32)
-  - [ ] A→B 대기 중 재요청은 `409 SHARE_REQUEST_ALREADY_PENDING`, B→A 요청은 성공한다 (AC-53, BR-33)
-  - [ ] 승인된 요청 취소는 `409 SHARE_REQUEST_NOT_PENDING`, 만료된 요청 취소는 `409 SHARE_REQUEST_EXPIRED`이다 (AC-56, AC-62)
-  - [ ] EP-60·EP-61 합산 11번째 요청이 1분 안에 `429 RATE_LIMITED`이다 (Q-224)
+  - [x] 'kim'·탈퇴·인증 대기·이메일 입력이 모두 같은 `404 SHARE_TARGET_NOT_FOUND`이고 'kim01'은 표시 이름을 준다. 자기 식별자는 `422 SELF_SHARE_REQUEST`이다 (AC-51, AC-72, BR-30, BR-32)
+  - [x] A→B 대기 중 재요청은 `409 SHARE_REQUEST_ALREADY_PENDING`, B→A 요청은 성공한다 (AC-53, BR-33)
+  - [x] 승인된 요청 취소는 `409 SHARE_REQUEST_NOT_PENDING`, 만료된 요청 취소는 `409 SHARE_REQUEST_EXPIRED`이다 (AC-56, AC-62)
+  - [x] EP-60·EP-61 합산 11번째 요청이 1분 안에 `429 RATE_LIMITED`이다 (Q-224)
 
 #### BE-36 받은 요청·건수·승인·거절
 - 백엔드 / M4 / 3일 [가정]
@@ -925,10 +927,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/sharing/app`: 받은 대기 요청 커서 목록(요청자 표시 이름·로그인 식별자·메시지·만료 시각), 대기 건수, 승인(요청자 `FOR SHARE` → 요청 `FOR UPDATE` → 카테고리 `FOR SHARE` → ACTIVE 관계 `FOR UPDATE` → 생성 또는 범위 교체 → 요청 조건부 갱신), 거절
   - `internal/sharing/adapter/http`: EP-63, EP-64, EP-65, EP-66
 - 완료 조건:
-  - [ ] ACTIVE 관계가 없을 때 {업무} 승인이 새 관계를, 있을 때 {출장} 승인이 범위를 {출장}으로 교체하고 ACTIVE는 1개다 (AC-57, AC-58, BR-42, BR-43)
-  - [ ] 철회 기록이 있는 쌍의 승인이 새 ACTIVE 관계를 만들고 철회 기록은 남는다 (AC-59, Q-34)
-  - [ ] 취소와 승인이 동시에 오면 하나만 성공하고, 승인 직전 삭제된 카테고리가 있으면 `409 SHARE_CATEGORY_UNAVAILABLE`과 ID를 준다 (AC-60)
-  - [ ] 카테고리 0개 승인이 `SHARE_SCOPE_EMPTY`, 거절 뒤 요청자 목록에 REJECTED가 보인다 (AC-57, AC-61)
+  - [x] ACTIVE 관계가 없을 때 {업무} 승인이 새 관계를, 있을 때 {출장} 승인이 범위를 {출장}으로 교체하고 ACTIVE는 1개다 (AC-57, AC-58, BR-42, BR-43)
+  - [x] 철회 기록이 있는 쌍의 승인이 새 ACTIVE 관계를 만들고 철회 기록은 남는다 (AC-59, Q-34)
+  - [x] 취소와 승인이 동시에 오면 하나만 성공하고, 승인 직전 삭제된 카테고리가 있으면 `409 SHARE_CATEGORY_UNAVAILABLE`과 ID를 준다 (AC-60)
+  - [x] 카테고리 0개 승인이 `SHARE_SCOPE_EMPTY`, 거절 뒤 요청자 목록에 REJECTED가 보인다 (AC-57, AC-61)
 
 #### BE-37 공유 관계 조회·공유 취소·공유 해제
 - 백엔드 / M4 / 2일 [가정]
@@ -938,9 +940,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/sharing/app`: 관계 조회(공유받는 중·공유 중·철회 기록, 상대 MemberRef, 범위, 철회 시각·사유), 공유 취소(공유자, SHARER_CANCELED), 공유 해제(요청자, REQUESTER_RELEASED): 관계 `FOR UPDATE` → 범위 삭제 → 철회
   - `internal/sharing/adapter/http`: EP-70, EP-71, EP-72
 - 완료 조건:
-  - [ ] AC-63의 A 조회에 B(공유 중, 범위)와 C·D("철회됨", 사유 SHARER_CANCELED·SCOPE_EMPTIED)가 나온다 (AC-63, BR-46)
-  - [ ] 공유자 취소 뒤 관계가 REVOKED이고 범위 행이 없으며, 두 번째 취소는 `409 SHARE_ALREADY_REVOKED`이다 (AC-64, BR-44)
-  - [ ] 요청자가 아닌 회원의 해제 요청이 `404 SHARE_NOT_FOUND`이다 (AC-65, Q-94)
+  - [x] AC-63의 A 조회에 B(공유 중, 범위)와 C·D("철회됨", 사유 SHARER_CANCELED·SCOPE_EMPTIED)가 나온다 (AC-63, BR-46)
+  - [x] 공유자 취소 뒤 관계가 REVOKED이고 범위 행이 없으며, 두 번째 취소는 `409 SHARE_ALREADY_REVOKED`이다 (AC-64, BR-44)
+  - [x] 요청자가 아닌 회원의 해제 요청이 `404 SHARE_NOT_FOUND`이다 (AC-65, Q-94)
 
 #### BE-38 공유 요청 만료 주기 작업
 - 백엔드 / M4 / 1일 [가정]
@@ -949,8 +951,8 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
 - 수행 작업:
   - `internal/sharing/adapter/jobs`: 5분마다 `status = 'PENDING' AND expires_at <= $now`를 EXPIRED로(처리 시각 = 기한), `wire.go` 주기 작업 등록
 - 완료 조건:
-  - [ ] 기한이 지난 대기 요청이 작업 실행 뒤 EXPIRED이고 처리 시각이 `expires_at`과 같다 (BR-35, Q-185)
-  - [ ] 작업이 돌기 전에도 기한 지난 요청의 승인은 `409 SHARE_REQUEST_EXPIRED`이다 (AC-62, ADR-04)
+  - [x] 기한이 지난 대기 요청이 작업 실행 뒤 EXPIRED이고 처리 시각이 `expires_at`과 같다 (BR-35, Q-185)
+  - [x] 작업이 돌기 전에도 기한 지난 요청의 승인은 `409 SHARE_REQUEST_EXPIRED`이다 (AC-62, ADR-04)
 
 #### BE-39 공유받은 일정 조회 연결
 - 백엔드 / M4 / 2.5일 [가정]
@@ -960,10 +962,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/sharing/adapter/schedule`: schedule의 ShareScopeProvider 구현(보는 회원의 ACTIVE 범위, 공유자 표시 이름, 요청마다 조회)으로 BE-25의 빈 구현 교체(`wire.go`)
   - `internal/schedule/app`: EP-40·EP-43·EP-50·EP-51에서 범위 일정을 SHARED_READ_ONLY와 OwnerRef로 응답, 범위 밖·변경 요청은 404
 - 완료 조건:
-  - [ ] 뉴욕 회원 A가 서울 B의 15:00~16:00 일정을 01:00~02:00, 종일 일정은 같은 날짜로 받는다 (AC-35, BR-05)
-  - [ ] A의 공유받은 일정 수정·삭제·이동·완료 요청이 모두 `404 SCHEDULE_NOT_FOUND`이다 (AC-27, AC-37, BR-40)
-  - [ ] B가 일정 카테고리를 범위 밖으로 옮기면 A의 다음 조회에서 빠지고, 범위에 새 일정을 넣으면 나타난다 (AC-26, AC-38, BR-41, Q-90)
-  - [ ] EP-51 선택지에 ACTIVE 공유자와 '표시 이름 / 카테고리명'이 나오고 철회된 공유자는 없다 (AC-40, AC-41, BR-18, BR-49)
+  - [x] 뉴욕 회원 A가 서울 B의 15:00~16:00 일정을 01:00~02:00, 종일 일정은 같은 날짜로 받는다 (AC-35, BR-05)
+  - [x] A의 공유받은 일정 수정·삭제·이동·완료 요청이 모두 `404 SCHEDULE_NOT_FOUND`이다 (AC-27, AC-37, BR-40)
+  - [x] B가 일정 카테고리를 범위 밖으로 옮기면 A의 다음 조회에서 빠지고, 범위에 새 일정을 넣으면 나타난다 (AC-26, AC-38, BR-41, Q-90)
+  - [x] EP-51 선택지에 ACTIVE 공유자와 '표시 이름 / 카테고리명'이 나오고 철회된 공유자는 없다 (AC-40, AC-41, BR-18, BR-49)
 
 #### BE-40 카테고리 삭제·탈퇴의 공유 연쇄 처리
 - 백엔드 / M4 / 2.5일 [가정]
@@ -974,9 +976,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `wire.go` 구독 순서: MemberWithdrawn은 공유 구독자가 일정 구독자보다 먼저(아키텍처 5.5절)
   - 카테고리 삭제 영향 포트 구현(영향받는 관계와 범위 소멸 여부, Q-92)
 - 완료 조건:
-  - [ ] 범위가 {운동}뿐인 관계는 '운동' 삭제 뒤 SCOPE_EMPTIED로 철회되고, {운동, 업무}는 {업무}로 줄고 ACTIVE로 남는다 (AC-16, AC-17, BR-16, BR-47)
-  - [ ] AC-10의 탈퇴 뒤 A→B, B→E 관계가 MEMBER_WITHDRAWN, C→B·B→D 요청이 CANCELED이고 B가 보낸 요청 메시지가 모두 NULL이다 (AC-10, BR-07, Q-188)
-  - [ ] EP-33 응답에 영향받는 공유 관계와 범위 소멸 여부가 나온다 (AC-17, Q-92)
+  - [x] 범위가 {운동}뿐인 관계는 '운동' 삭제 뒤 SCOPE_EMPTIED로 철회되고, {운동, 업무}는 {업무}로 줄고 ACTIVE로 남는다 (AC-16, AC-17, BR-16, BR-47)
+  - [x] AC-10의 탈퇴 뒤 A→B, B→E 관계가 MEMBER_WITHDRAWN, C→B·B→D 요청이 CANCELED이고 B가 보낸 요청 메시지가 모두 NULL이다 (AC-10, BR-07, Q-188)
+  - [x] EP-33 응답에 영향받는 공유 관계와 범위 소멸 여부가 나온다 (AC-17, Q-92)
 
 ---
 
@@ -993,9 +995,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `next.config.ts`(`output: 'export'`, `images.unoptimized`, `rewrites`·`redirects`·`headers` 없음), `tsconfig.json`(`strict`, `noUncheckedIndexedAccess`, `@/`), Tailwind 설정
   - `src/app/layout.tsx`, `src/app/page.tsx`, `(public)`·`(member)` 라우트 디렉터리와 7.3절 세그먼트별 빈 `page.tsx`, `src/features/{auth,member,category,schedule,calendar,sharing}/index.ts`, `src/shared/{api,lib,messages,ui}`
 - 완료 조건:
-  - [ ] `npm ci` 후 `next build`가 `out/`에 정적 파일을 만든다 (ADR-02, DEP-10)
-  - [ ] `tsc --noEmit`과 Prettier 점검이 통과한다 (CODE-01, Q-246)
-  - [ ] 라우트 세그먼트가 8-project-principle 7.3절 표와 같다 (Q-236)
+  - [x] `npm ci` 후 `next build`가 `out/`에 정적 파일을 만든다 (ADR-02, DEP-10)
+  - [x] `tsc --noEmit`과 Prettier 점검이 통과한다 (CODE-01, Q-246)
+  - [x] 라우트 세그먼트가 8-project-principle 7.3절 표와 같다 (Q-236)
 
 #### FE-02 프론트엔드 린터와 경계 규칙
 - 프론트엔드 / M1 / 1일 [가정]
@@ -1005,9 +1007,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `frontend/eslint.config.mjs`: typescript-eslint 타입 기반 규칙, `no-restricted-imports`(계층 방향, 기능 간 허용 의존 표와 공개 진입점, 금지 패키지, `next/headers`·`next/server`, `@date-fns/tz`는 `shared/lib/date`만), `no-restricted-globals`(`fetch`는 `shared/api`만, `localStorage`·`sessionStorage`·`indexedDB` 금지), `no-restricted-syntax`(`"use server"`)
   - `scripts/`에 금지 파일 점검 Go 스크립트(`route.ts`, 미들웨어 파일, `[` 동적 세그먼트). CI 연결은 제외
 - 완료 조건:
-  - [ ] `npm run lint`가 골격에서 위반 0건이다 (CODE-01)
-  - [ ] `features/schedule`에서 `features/sharing`을 가져오는 임시 코드와 컴포넌트의 직접 `fetch`가 위반으로 보고된다 (DEP-08, DEP-09)
-  - [ ] 임시 `route.ts`를 두면 금지 파일 점검이 실패한다 (DEP-10)
+  - [x] `npm run lint`가 골격에서 위반 0건이다 (CODE-01)
+  - [x] `features/schedule`에서 `features/sharing`을 가져오는 임시 코드와 컴포넌트의 직접 `fetch`가 위반으로 보고된다 (DEP-08, DEP-09)
+  - [x] 임시 `route.ts`를 두면 금지 파일 점검이 실패한다 (DEP-10)
 
 #### FE-03 API 클라이언트·세션·타입 생성
 - 프론트엔드 / M1 / 2.5일 [가정]
@@ -1017,10 +1019,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `src/shared/api/generated/`: `contract/openapi/openapi.yaml`에서 openapi-typescript로 타입 생성(npm 스크립트)
   - `src/shared/api`: fetch 클라이언트(`/api/v1`, Bearer 첨부, 변경 메서드에 `X-TCalendar-CSRF: 1`, `401 UNAUTHENTICATED`에만 EP-02 갱신 후 1회 재시도, Web Locks로 탭 간 갱신 직렬화, 변경 요청·429 자동 재시도 없음), Problem Details → `ApiError`, 세션 Context(Access Token·회원 정보 메모리 보관). 갱신·재시도의 실제 동작 확인은 로그인 엔드포인트가 생긴 뒤 FE-07 완료 조건에서 한다
 - 완료 조건:
-  - [ ] 생성 타입을 다시 만들어도 작업 트리 차이가 없다 (Q-237)
-  - [ ] 클라이언트가 보내는 변경 요청에 `X-TCalendar-CSRF: 1`이, 세션이 있으면 `Authorization: Bearer`가 붙는다(개발자 도구 네트워크 확인) (NFR-24, Q-203)
-  - [ ] Problem Details 응답이 `ApiError`(status, code, errors, requestId)로 바뀌고 `title`·`detail`은 화면에 쓰이지 않는다 (CODE-07)
-  - [ ] 브라우저 저장소에 토큰을 두는 코드가 없다(린트 통과) (NFR-24, OPS-03)
+  - [x] 생성 타입을 다시 만들어도 작업 트리 차이가 없다 (Q-237)
+  - [x] 클라이언트가 보내는 변경 요청에 `X-TCalendar-CSRF: 1`이, 세션이 있으면 `Authorization: Bearer`가 붙는다(개발자 도구 네트워크 확인) (NFR-24, Q-203)
+  - [x] Problem Details 응답이 `ApiError`(status, code, errors, requestId)로 바뀌고 `title`·`detail`은 화면에 쓰이지 않는다 (CODE-07)
+  - [x] 브라우저 저장소에 토큰을 두는 코드가 없다(린트 통과) (NFR-24, OPS-03)
 
 #### FE-04 디자인 토큰·공통 틀·탐색
 - 프론트엔드 / M1 / 2.5일 [가정]
@@ -1031,10 +1033,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `src/app/(member)/layout.tsx`: 토큰 없으면 갱신 1회, 실패 시 `/login`. 데스크톱 상단 바(탐색 5개, `[+ 일정]`, 사용자 메뉴), 모바일·태블릿 하단 탭 바, 토스트 영역, 안내 띠 ⑤⑥과 공유 배지의 자리(내용은 FE-11, FE-24)
   - `src/app/(public)/layout.tsx`: 단순 틀, 로그인 상태면 `/calendar`
 - 완료 조건:
-  - [ ] 색·글꼴·간격이 스타일 가이드의 의미 토큰으로 적용되고, `shared/ui/tokens` 밖의 HEX 색 값이 린트에서 거부된다 (CODE-10, Q-299)
-  - [ ] 로그인 없이 `/calendar`를 열면 `/login`으로 간다 (AC-11, FR-07)
-  - [ ] 1024px 이상은 상단 탐색, 그 미만은 하단 탭 바 5개가 같은 순서로 보이고 320px에서 가로 스크롤이 없다 (Q-161, NFR-02)
-  - [ ] 탭 순서가 상단 바 → 안내 띠 → 필터 → 본문 순이고 포커스가 항상 보인다 (NFR-31, 와이어프레임 4.5절)
+  - [x] 색·글꼴·간격이 스타일 가이드의 의미 토큰으로 적용되고, `shared/ui/tokens` 밖의 HEX 색 값이 린트에서 거부된다 (CODE-10, Q-299)
+  - [x] 로그인 없이 `/calendar`를 열면 `/login`으로 간다 (AC-11, FR-07)
+  - [x] 1024px 이상은 상단 탐색, 그 미만은 하단 탭 바 5개가 같은 순서로 보이고 320px에서 가로 스크롤이 없다 (Q-161, NFR-02)
+  - [x] 탭 순서가 상단 바 → 안내 띠 → 필터 → 본문 순이고 포커스가 항상 보인다 (NFR-31, 와이어프레임 4.5절)
 
 #### FE-05 공통 UI 컴포넌트
 - 프론트엔드 / M1 / 3일 [가정]
@@ -1043,9 +1045,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
 - 수행 작업:
   - `src/shared/ui`: 대화상자·시트·패널(포커스 가둠, Esc 닫기, 연 요소로 포커스 복귀), 확인 대화상자(6.1절, `[[! ]]` 확정 버튼), 토스트·안내 메시지(6.4절, 글자와 아이콘), 필드 오류·오류 요약(6.5절), 불러오는 중·빈 상태·오류·권한 없음·긴 내용 상태(6.8절), 진행 상태 기호와 라벨, 내 일정 배지·공유받은 일정 배지
 - 완료 조건:
-  - [ ] 키보드만으로 대화상자를 열고 닫을 수 있고 포커스가 항상 보이며 닫으면 연 요소로 돌아간다 (NFR-31, 와이어프레임 4.5절)
-  - [ ] 진행 상태와 배지가 흑백 화면에서도 기호·모양·글자로 구분된다 (NFR-32, Q-156)
-  - [ ] 오류 2건 이상인 폼에 오류 요약과 필드별 안내가 함께 보이고 입력값이 유지된다 (NFR-51)
+  - [x] 키보드만으로 대화상자를 열고 닫을 수 있고 포커스가 항상 보이며 닫으면 연 요소로 돌아간다 (NFR-31, 와이어프레임 4.5절)
+  - [x] 진행 상태와 배지가 흑백 화면에서도 기호·모양·글자로 구분된다 (NFR-32, Q-156)
+  - [x] 오류 2건 이상인 폼에 오류 요약과 필드별 안내가 함께 보이고 입력값이 유지된다 (NFR-51)
 
 #### FE-06 고정 문구·오류 매핑·공용 유틸
 - 프론트엔드 / M1 / 2일 [가정]
@@ -1056,10 +1058,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `src/shared/lib/logger`: 개발 빌드에서만 콘솔에 남기고 운영 빌드에서는 아무것도 하지 않는 로거. ESLint `no-console`로 이 파일 밖의 `console.*` 직접 호출 금지 (Q-272, OPS-06)
   - `src/shared/lib`: 코드 포인트 길이, 날짜 `YYYY-MM-DD`·24시간제 표시. `src/shared/lib/date`: 회원 시간대 기준 "오늘"과 날짜 이동(@date-fns/tz)
 - 완료 조건:
-  - [ ] 개발 빌드에서는 로거 호출이 콘솔에 남고, 운영 빌드(`next build`)에서는 아무것도 남지 않으며, 로거 밖의 `console.*` 호출이 린트에서 거부된다 (Q-272, OPS-06)
-  - [ ] API 설계 7.1·7.2절의 모든 코드에 문구가 있다 (CODE-07)
-  - [ ] 이모지·결합 문자를 포함한 입력의 길이가 코드 포인트로 계산된다 (Q-85, NFR-43)
-  - [ ] `@date-fns/tz`가 `shared/lib/date` 밖에서 쓰이지 않는다(린트 통과) (CODE-09)
+  - [x] 개발 빌드에서는 로거 호출이 콘솔에 남고, 운영 빌드(`next build`)에서는 아무것도 남지 않으며, 로거 밖의 `console.*` 호출이 린트에서 거부된다 (Q-272, OPS-06)
+  - [x] API 설계 7.1·7.2절의 모든 코드에 문구가 있다 (CODE-07)
+  - [x] 이모지·결합 문자를 포함한 입력의 길이가 코드 포인트로 계산된다 (Q-85, NFR-43)
+  - [x] `@date-fns/tz`가 `shared/lib/date` 밖에서 쓰이지 않는다(린트 통과) (CODE-09)
 
 ### 5.2 회원·카테고리 화면 (M1)
 
@@ -1071,10 +1073,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `src/features/auth`: 로그인 폼(Zod), EP-01 호출과 세션 저장, `EMAIL_VERIFICATION_REQUIRED` → SCR-03(입력 이메일 전달), `LOGIN_LOCKED`·`INVALID_CREDENTIALS` 고정 문구, 완료 안내 한 줄(인증·재설정·탈퇴 뒤)
   - `src/app/(public)/login/page.tsx` 배치
 - 완료 조건:
-  - [ ] SCR-01이 데스크톱·모바일 배치로 표시되고 로그인 성공 시 `/calendar`(또는 원래 가려던 화면)로 간다 (SCR-01, FR-02)
-  - [ ] 인증 대기 가입의 올바른 비밀번호 로그인이 SCR-03으로 가고 입력한 이메일이 그대로 보인다 (AC-70, AC-84, Q-115)
-  - [ ] 실패 문구가 식별자 존재와 관계없이 같고 실패 뒤 비밀번호 칸이 비워진다 (AC-04, NFR-22)
-  - [ ] 로그인 뒤 Access Token이 만료되어도 갱신 후 원 요청이 이어지고, 새 탭을 열어도 다시 로그인하지 않으며 두 탭이 동시에 갱신해도 로그아웃되지 않는다 (AC-05, FR-03, 아키텍처 7.1절)
+  - [x] SCR-01이 데스크톱·모바일 배치로 표시되고 로그인 성공 시 `/calendar`(또는 원래 가려던 화면)로 간다 (SCR-01, FR-02)
+  - [x] 인증 대기 가입의 올바른 비밀번호 로그인이 SCR-03으로 가고 입력한 이메일이 그대로 보인다 (AC-70, AC-84, Q-115)
+  - [x] 실패 문구가 식별자 존재와 관계없이 같고 실패 뒤 비밀번호 칸이 비워진다 (AC-04, NFR-22)
+  - [x] 로그인 뒤 Access Token이 만료되어도 갱신 후 원 요청이 이어지고, 새 탭을 열어도 다시 로그인하지 않으며 두 탭이 동시에 갱신해도 로그아웃되지 않는다 (AC-05, FR-03, 아키텍처 7.1절)
 
 #### FE-08 SCR-02 회원 가입·SCR-03 이메일 인증 안내
 - 프론트엔드 / M1 / 2일 [가정]
@@ -1085,9 +1087,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - SCR-03: 입력 이메일 표시, 다시 보내기(식별자·비밀번호, EP-11), `ALREADY_VERIFIED`·`EMAIL_REQUEST_LIMITED` 안내, 재가입 안내 문구
   - `(public)/signup`, `(public)/resend-verification` 배치
 - 완료 조건:
-  - [ ] SCR-02, SCR-03이 데스크톱·모바일 배치로 표시되고 가입 화면에 시간대 입력이 없다 (AC-01, Q-69)
-  - [ ] 이메일 사용 여부와 관계없이 같은 "인증 메일을 보냈습니다" 화면으로 간다 (AC-66, BR-54)
-  - [ ] 표시 이름 31자, 비밀번호 7자가 해당 입력 아래에 안내되고 입력이 유지된다 (AC-03, NFR-51)
+  - [x] SCR-02, SCR-03이 데스크톱·모바일 배치로 표시되고 가입 화면에 시간대 입력이 없다 (AC-01, Q-69)
+  - [x] 이메일 사용 여부와 관계없이 같은 "인증 메일을 보냈습니다" 화면으로 간다 (AC-66, BR-54)
+  - [x] 표시 이름 31자, 비밀번호 7자가 해당 입력 아래에 안내되고 입력이 유지된다 (AC-03, NFR-51)
 
 #### FE-09 SCR-04 인증 링크 확인
 - 프론트엔드 / M1 / 1일 [가정]
@@ -1097,9 +1099,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `src/features/auth`: 프래그먼트에서 링크 값 읽기 → `history.replaceState`로 주소에서 제거 → EP-12/EP-13 호출, 성공·실패(상태 B) 표시, 가입 인증 성공은 `/login`(완료 안내), 이메일 변경 성공은 로그인 상태면 SCR-16
   - `(public)/verify-email`, `(public)/verify-email-change` 배치
 - 완료 조건:
-  - [ ] 링크를 열면 주소창에서 `#` 뒤 값이 사라지고 결과가 표시된다 (Q-207, NFR-28)
-  - [ ] 만료 링크는 "유효하지 않은 링크"와 인증 메일 다시 받기 수단을 보인다 (AC-67, Q-163)
-  - [ ] SCR-04가 데스크톱·모바일 배치로 표시된다 (SCR-04)
+  - [x] 링크를 열면 주소창에서 `#` 뒤 값이 사라지고 결과가 표시된다 (Q-207, NFR-28)
+  - [x] 만료 링크는 "유효하지 않은 링크"와 인증 메일 다시 받기 수단을 보인다 (AC-67, Q-163)
+  - [x] SCR-04가 데스크톱·모바일 배치로 표시된다 (SCR-04)
 
 #### FE-10 SCR-05 비밀번호 재설정 요청·SCR-06 새 비밀번호 설정
 - 프론트엔드 / M1 / 1.5일 [가정]
@@ -1109,9 +1111,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `src/features/auth`: 재설정 요청 폼(항상 같은 안내), 새 비밀번호 화면(열 때 EP-15로 상태 확인, 제출 EP-16, 정책 위반은 입력 아래 안내, 성공 시 `/login`)
   - `(public)/forgot-password`, `(public)/reset-password` 배치
 - 완료 조건:
-  - [ ] 어떤 입력이든 SCR-05가 같은 안내를 보인다 (AC-74, BR-52)
-  - [ ] 쓸 수 없는 링크로 연 SCR-06이 상태 B와 다시 요청 수단을 보인다 (AC-75)
-  - [ ] SCR-05, SCR-06이 데스크톱·모바일 배치로 표시된다 (SCR-05, SCR-06)
+  - [x] 어떤 입력이든 SCR-05가 같은 안내를 보인다 (AC-74, BR-52)
+  - [x] 쓸 수 없는 링크로 연 SCR-06이 상태 B와 다시 요청 수단을 보인다 (AC-75)
+  - [x] SCR-05, SCR-06이 데스크톱·모바일 배치로 표시된다 (SCR-05, SCR-06)
 
 #### FE-11 SCR-16 회원 정보와 로그아웃
 - 프론트엔드 / M1 / 2일 [가정]
@@ -1122,10 +1124,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - 시간대 불일치 안내 띠 ⑥(EP-20 시간대와 브라우저 시간대 이름 비교, 자동 변경 없음)을 FE-04 공통 틀의 자리에 연결
   - `(member)/account/page.tsx` 배치
 - 완료 조건:
-  - [ ] 식별자·이메일·표시 이름·시간대가 보이고 식별자는 수정 수단이 없다 (AC-07)
-  - [ ] 회원 시간대가 서울, 브라우저가 뉴욕이면 로그인 후 화면에 안내 띠 ⑥이 보이고 "회원 정보"로 SCR-16에 가며 시간대는 바뀌지 않는다 (AC-36, Q-84)
-  - [ ] 로그아웃 뒤 `/login`으로 가고 같은 기기의 갱신이 실패한다 (AC-06)
-  - [ ] SCR-16이 데스크톱·모바일 배치로 표시된다 (SCR-16)
+  - [x] 식별자·이메일·표시 이름·시간대가 보이고 식별자는 수정 수단이 없다 (AC-07)
+  - [x] 회원 시간대가 서울, 브라우저가 뉴욕이면 로그인 후 화면에 안내 띠 ⑥이 보이고 "회원 정보"로 SCR-16에 가며 시간대는 바뀌지 않는다 (AC-36, Q-84)
+  - [x] 로그아웃 뒤 `/login`으로 가고 같은 기기의 갱신이 실패한다 (AC-06)
+  - [x] SCR-16이 데스크톱·모바일 배치로 표시된다 (SCR-16)
 
 #### FE-12 SCR-17 계정 보안
 - 프론트엔드 / M1 / 2.5일 [가정]
@@ -1135,10 +1137,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `src/features/member`: 비밀번호 변경(새 Access Token으로 세션 갱신), 이메일 변경 요청(항상 같은 안내, 대기 주소 미표시), 탈퇴(영향 안내 확인 대화상자, 비밀번호 재확인, 완료 뒤 `/login`), `CURRENT_PASSWORD_INCORRECT`·`CURRENT_PASSWORD_LOCKED` 안내
   - `(member)/account/security/page.tsx` 배치
 - 완료 조건:
-  - [ ] 현재 비밀번호가 틀리면 입력 아래 안내와 입력 유지, 5회 뒤 잠금 문구가 보이고 로그아웃되지 않는다 (AC-09, Q-223, Q-180)
-  - [ ] 이메일 변경 요청 뒤 회원 정보에 기존 이메일만 보인다 (AC-83, BR-54)
-  - [ ] 탈퇴는 확인 대화상자 없이 실행되지 않는다 (NFR-50, AC-10)
-  - [ ] SCR-17이 데스크톱·모바일 배치로 표시된다 (SCR-17)
+  - [x] 현재 비밀번호가 틀리면 입력 아래 안내와 입력 유지, 5회 뒤 잠금 문구가 보이고 로그아웃되지 않는다 (AC-09, Q-223, Q-180)
+  - [x] 이메일 변경 요청 뒤 회원 정보에 기존 이메일만 보인다 (AC-83, BR-54)
+  - [x] 탈퇴는 확인 대화상자 없이 실행되지 않는다 (NFR-50, AC-10)
+  - [x] SCR-17이 데스크톱·모바일 배치로 표시된다 (SCR-17)
 
 #### FE-13 SCR-11 카테고리 관리
 - 프론트엔드 / M1 / 2.5일 [가정]
@@ -1148,10 +1150,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `src/features/category`: 목록(기본은 수정·삭제 수단 없음), 추가, 이름 수정, 삭제(EP-33 영향 안내 확인 대화상자), 카테고리 선택 컴포넌트와 훅을 공개 진입점으로 노출(일정·공유 기능용)
   - `(member)/categories/page.tsx` 배치
 - 완료 조건:
-  - [ ] '기본'에 수정·삭제 수단이 없다 (AC-12)
-  - [ ] 'Work' 중복 추가가 이름 입력 아래 안내되고 입력이 유지된다 (AC-13, NFR-51)
-  - [ ] 삭제 전 영향(소속 일정 수, 공유 영향)이 확인 대화상자에 보인다 (AC-16, AC-17, Q-92)
-  - [ ] SCR-11이 데스크톱·모바일 배치로 표시된다 (SCR-11)
+  - [x] '기본'에 수정·삭제 수단이 없다 (AC-12)
+  - [x] 'Work' 중복 추가가 이름 입력 아래 안내되고 입력이 유지된다 (AC-13, NFR-51)
+  - [x] 삭제 전 영향(소속 일정 수, 공유 영향)이 확인 대화상자에 보인다 (AC-16, AC-17, Q-92)
+  - [x] SCR-11이 데스크톱·모바일 배치로 표시된다 (SCR-11)
 
 ### 5.3 일정 화면 (M2)
 
@@ -1163,9 +1165,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `src/features/schedule`: 일정 폼(React Hook Form + Zod: 카테고리, 제목, 메모, 시작·종료 일자, 선택 시각), EP-41/EP-44 저장, 서버 필드 오류 매핑, 검색 파라미터로 여는 오버레이(데스크톱 대화상자, 모바일 전체 화면 시트, Q-166), `[+ 일정]`과 연결
   - 오버레이 검색 파라미터 이름 확정(8-project-principle 8.4절)
 - 완료 조건:
-  - [ ] SCR-10이 데스크톱 대화상자·모바일 시트로 표시되고 화면 회전·크기 변경에도 입력이 유지된다 (NFR-04)
-  - [ ] 카테고리 없이 저장하면 '기본'으로 등록된다 (AC-18, BR-11)
-  - [ ] 시작 시간만 입력하면 입력 가까이에 안내되고 저장되지 않는다 (AC-19, NFR-51)
+  - [x] SCR-10이 데스크톱 대화상자·모바일 시트로 표시되고 화면 회전·크기 변경에도 입력이 유지된다 (NFR-04)
+  - [x] 카테고리 없이 저장하면 '기본'으로 등록된다 (AC-18, BR-11)
+  - [x] 시작 시간만 입력하면 입력 가까이에 안내되고 저장되지 않는다 (AC-19, NFR-51)
 
 #### FE-15 반복 규칙 입력·DST 사전 안내·완료 기록 삭제 확인
 - 프론트엔드 / M2 / 2.5일 [가정]
@@ -1174,9 +1176,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
 - 수행 작업:
   - `src/features/schedule`: 반복 입력(주기, 매주 요일·시작일 요일 자동 선택·해제 불가, 무기한/종료일), 입력 변경 시 지연 호출로 EP-42/EP-45 → DST로 정한 시각 안내, 지워질 완료 기록 수 확인 대화상자와 `COMPLETION_DELETION_CONFIRMATION_REQUIRED` 시 새 수로 재확인
 - 완료 조건:
-  - [ ] 시작일이 수요일이면 매주 반복에서 수요일이 선택되고 해제할 수 없다 (AC-21, Q-88)
-  - [ ] 뉴욕 회원이 2027-03-14 02:30을 입력하면 저장 전에 03:30 안내가 입력 가까이에 보인다 (AC-87, Q-112)
-  - [ ] 완료 기록 2건이 지워지는 수정은 확인 대화상자를 거치고, 저장 시 수가 달라지면 새 수로 다시 확인받으며 입력이 유지된다 (AC-86, AC-89, Q-139)
+  - [x] 시작일이 수요일이면 매주 반복에서 수요일이 선택되고 해제할 수 없다 (AC-21, Q-88)
+  - [x] 뉴욕 회원이 2027-03-14 02:30을 입력하면 저장 전에 03:30 안내가 입력 가까이에 보인다 (AC-87, Q-112)
+  - [x] 완료 기록 2건이 지워지는 수정은 확인 대화상자를 거치고, 저장 시 수가 달라지면 새 수로 다시 확인받으며 입력이 유지된다 (AC-86, AC-89, Q-139)
 
 #### FE-16 SCR-09 일정 상세
 - 프론트엔드 / M2 / 2일 [가정]
@@ -1185,10 +1187,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
 - 수행 작업:
   - `src/features/schedule`: 상세 오버레이(데스크톱 오른쪽 패널, 모바일 시트): 제목, 메모, 기간, 카테고리, 반복 규칙, 진행 상태, 완료 표시·해제(단일·회차), 수정(SCR-10), 삭제 확인. `access`가 SHARED_READ_ONLY면 변경 수단을 숨기고 읽기 전용 표시
 - 완료 조건:
-  - [ ] 완료 표시 후 해제하면 상태가 '시작 전'으로 다시 보인다 (AC-31)
-  - [ ] 반복 회차 상세에서 그 회차만 완료 표시된다 (AC-32)
-  - [ ] 삭제는 확인 대화상자를 거친다 (NFR-50)
-  - [ ] SCR-09가 데스크톱 패널·모바일 시트로 표시된다 (SCR-09)
+  - [x] 완료 표시 후 해제하면 상태가 '시작 전'으로 다시 보인다 (AC-31)
+  - [x] 반복 회차 상세에서 그 회차만 완료 표시된다 (AC-32)
+  - [x] 삭제는 확인 대화상자를 거친다 (NFR-50)
+  - [x] SCR-09가 데스크톱 패널·모바일 시트로 표시된다 (SCR-09)
 
 ### 5.4 목록·캘린더 화면 (M3)
 
@@ -1199,9 +1201,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
 - 수행 작업:
   - `src/features/schedule`: 필터 상태를 주소 검색 파라미터(`sharer`, `category`, `status`, `from`, `to`)로 읽고 쓰기, EP-51 선택지, 데스크톱 접는 패널과 모바일 `[필터 (n)]` 시트, 초기화, `meta.ignoredFilters` 값을 주소에서 제거
 - 완료 조건:
-  - [ ] 공유자·카테고리·상태 선택이 즉시 주소에 반영되고 새로고침 뒤에도 유지된다 (NFR-04)
-  - [ ] 320px에서 시트로 같은 선택지를 모두 쓸 수 있다 (AC-50, Q-155)
-  - [ ] 선택 수가 `[필터 (n)]`에 보이고 0이면 "전체"로 본다 (Q-164)
+  - [x] 공유자·카테고리·상태 선택이 즉시 주소에 반영되고 새로고침 뒤에도 유지된다 (NFR-04)
+  - [x] 320px에서 시트로 같은 선택지를 모두 쓸 수 있다 (AC-50, Q-155)
+  - [x] 선택 수가 `[필터 (n)]`에 보이고 0이면 "전체"로 본다 (Q-164)
 
 #### FE-18 SCR-08 일정 목록
 - 프론트엔드 / M3 / 2.5일 [가정]
@@ -1211,10 +1213,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `src/features/schedule`: 목록(데스크톱 2줄 행, 모바일 4줄 카드), 정렬 선택(Q-177, 주소 파라미터 `sort`), 기간(종료일 포함) 입력, `[ 더 보기 ]`(커서), `INVALID_CURSOR` 시 처음부터, 행 선택 시 SCR-09
   - `(member)/schedules/page.tsx` 배치
 - 완료 조건:
-  - [ ] 반복 일정이 1건으로 나오고 반복 표시가 있다 (AC-39)
-  - [ ] 정렬을 바꾸면 처음부터 새 순서로 다시 불러오고 새로고침·회전 뒤에도 정렬과 필터가 유지된다 (AC-92, NFR-04)
-  - [ ] `[ 더 보기 ]`로 이어 불러와도 중복이 없다 (AC-93)
-  - [ ] SCR-08이 데스크톱·모바일 배치로 표시된다 (SCR-08)
+  - [x] 반복 일정이 1건으로 나오고 반복 표시가 있다 (AC-39)
+  - [x] 정렬을 바꾸면 처음부터 새 순서로 다시 불러오고 새로고침·회전 뒤에도 정렬과 필터가 유지된다 (AC-92, NFR-04)
+  - [x] `[ 더 보기 ]`로 이어 불러와도 중복이 없다 (AC-93)
+  - [x] SCR-08이 데스크톱·모바일 배치로 표시된다 (SCR-08)
 
 #### FE-19 SCR-07 캘린더 월·주·일뷰
 - 프론트엔드 / M3 / 3일 [가정]
@@ -1225,11 +1227,11 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - 모바일: 월뷰 날짜 선택 시 "선택한 날" 목록과 `[+ 이 날 일정 등록]`, 주뷰 격자 안 가로 밀기, 도구 줄 2줄. 빈 날짜·시간 선택 시 SCR-10, 칩 선택 시 SCR-09
   - `(member)/calendar/page.tsx` 배치
 - 완료 조건:
-  - [ ] 오늘 날짜가 글자 "오늘"(모바일 `<11>`)과 강조 모양으로 표시되고, 주·일뷰에서 오늘이 보이면 회원 시간대 기준 현재 시각 선이 보인다 (와이어프레임 Q-298, NFR-32)
-  - [ ] 월·주·일뷰 전환과 이전·다음·오늘 이동이 되고 월·주뷰가 일요일부터 시작한다 (AC-46, Q-91)
-  - [ ] 매주 수요일 반복의 회차가 모든 수요일에 회차별 상태로 보인다 (AC-47)
-  - [ ] 브라우저 시간대가 달라도 회원 시간대 기준 시각으로 배치된다 (AC-36, NFR-41)
-  - [ ] SCR-07이 데스크톱·모바일(320px) 배치로 표시되고 페이지 가로 스크롤이 없다 (AC-50, NFR-02)
+  - [x] 오늘 날짜가 글자 "오늘"(모바일 `<11>`)과 강조 모양으로 표시되고, 주·일뷰에서 오늘이 보이면 회원 시간대 기준 현재 시각 선이 보인다 (와이어프레임 Q-298, NFR-32)
+  - [x] 월·주·일뷰 전환과 이전·다음·오늘 이동이 되고 월·주뷰가 일요일부터 시작한다 (AC-46, Q-91)
+  - [x] 매주 수요일 반복의 회차가 모든 수요일에 회차별 상태로 보인다 (AC-47)
+  - [x] 브라우저 시간대가 달라도 회원 시간대 기준 시각으로 배치된다 (AC-36, NFR-41)
+  - [x] SCR-07이 데스크톱·모바일(320px) 배치로 표시되고 페이지 가로 스크롤이 없다 (AC-50, NFR-02)
 
 #### FE-20 캘린더 드래그 이동
 - 프론트엔드 / M3 / 2일 [가정]
@@ -1238,10 +1240,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
 - 수행 작업:
   - `src/features/calendar`: 내 단일 일정만 끌기 허용(반복 회차·공유받은 일정 비활성), 월뷰 날짜·주뷰/일뷰 15분 스냅, 터치 길게 눌러 시작, 놓으면 새 현지 시작만 EP-47로 전송, 실패 시 원위치와 이유 안내(1초 안), 드래그 중 표시(Q-157)
 - 완료 조건:
-  - [ ] 월뷰에서 3/3 일정을 3/5로 끌면 3/5 10:00~3/6 12:00으로 보인다 (AC-28)
-  - [ ] 반복 회차는 끌기가 시작되지 않는다 (AC-29)
-  - [ ] 뉴욕 B 일정을 3/14로 놓으면 원래 자리로 돌아오고 이유가 1초 안에 보인다 (AC-90, NFR-53)
-  - [ ] 터치 끌기 중 화면 스크롤이 일어나지 않는다 (AC-30, Q-87)
+  - [x] 월뷰에서 3/3 일정을 3/5로 끌면 3/5 10:00~3/6 12:00으로 보인다 (AC-28)
+  - [x] 반복 회차는 끌기가 시작되지 않는다 (AC-29)
+  - [x] 뉴욕 B 일정을 3/14로 놓으면 원래 자리로 돌아오고 이유가 1초 안에 보인다 (AC-90, NFR-53)
+  - [x] 터치 끌기 중 화면 스크롤이 일어나지 않는다 (AC-30, Q-87)
 
 ### 5.5 공유 화면 (M4)
 
@@ -1253,10 +1255,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `src/features/sharing`: 공유 탭 머리(받은 요청 / 보낸 요청 / 공유 관계), 대상 찾기(정확 일치, 표시 이름 확인), 메시지 입력(1~200자, 글자 수), 요청 제출 후 SCR-14, 보낸 요청 목록(상태, 만료 시각, `[ 더 보기 ]`, '탈퇴한 회원' 표기), 대기 요청 취소(확인 없음)
   - `(member)/sharing/new`, `(member)/sharing/sent` 배치
 - 완료 조건:
-  - [ ] 'kim'·탈퇴·인증 대기 식별자가 같은 "찾을 수 없음"으로 안내되고 입력이 유지된다 (AC-51)
-  - [ ] 대기 중 요청이 있는 상대에게 다시 요청하면 안내가 보인다 (AC-53)
-  - [ ] 보낸 요청에 상대 표시 이름, 메시지, 상태, 만료 시각이 보인다 (AC-55)
-  - [ ] SCR-12, SCR-14가 데스크톱·모바일 배치로 표시된다 (SCR-12, SCR-14)
+  - [x] 'kim'·탈퇴·인증 대기 식별자가 같은 "찾을 수 없음"으로 안내되고 입력이 유지된다 (AC-51)
+  - [x] 대기 중 요청이 있는 상대에게 다시 요청하면 안내가 보인다 (AC-53)
+  - [x] 보낸 요청에 상대 표시 이름, 메시지, 상태, 만료 시각이 보인다 (AC-55)
+  - [x] SCR-12, SCR-14가 데스크톱·모바일 배치로 표시된다 (SCR-12, SCR-14)
 
 #### FE-22 SCR-13 받은 요청
 - 프론트엔드 / M4 / 2.5일 [가정]
@@ -1266,10 +1268,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `src/features/sharing`: 받은 대기 요청 목록(요청자 표시 이름·로그인 식별자·메시지·만료 시각, `[ 더 보기 ]`), 승인(카테고리 선택 1개 이상, ACTIVE 관계면 현재 범위 미리 선택), 거절(사유 없음), `SHARE_REQUEST_NOT_PENDING`·`SHARE_REQUEST_EXPIRED`·`SHARE_CATEGORY_UNAVAILABLE` 처리(목록 갱신, 선택지 재조회)
   - `(member)/sharing/received` 배치
 - 완료 조건:
-  - [ ] 카테고리를 하나도 고르지 않으면 승인할 수 없다 (AC-57)
-  - [ ] ACTIVE 관계가 있는 요청자의 승인 화면에 현재 범위가 미리 선택되어 있다 (AC-58)
-  - [ ] 승인 직전 삭제된 카테고리가 있으면 안내 후 다시 고르게 한다 (AC-60)
-  - [ ] SCR-13이 데스크톱·모바일 배치로 표시된다 (SCR-13)
+  - [x] 카테고리를 하나도 고르지 않으면 승인할 수 없다 (AC-57)
+  - [x] ACTIVE 관계가 있는 요청자의 승인 화면에 현재 범위가 미리 선택되어 있다 (AC-58)
+  - [x] 승인 직전 삭제된 카테고리가 있으면 안내 후 다시 고르게 한다 (AC-60)
+  - [x] SCR-13이 데스크톱·모바일 배치로 표시된다 (SCR-13)
 
 #### FE-23 SCR-15 공유 관계
 - 프론트엔드 / M4 / 2일 [가정]
@@ -1279,9 +1281,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `src/features/sharing`: 공유받는 관계(공유자, 범위, 해제), 공유 중인 관계(요청자, 범위, 취소), 철회 기록("철회됨", 철회 시각, 종료 사유, '탈퇴한 회원'), 취소·해제 확인 대화상자
   - `(member)/sharing/shares` 배치
 - 완료 조건:
-  - [ ] 철회 기록에 "철회됨", 철회 시각, 종료 사유가 글자로 보인다 (AC-63, Q-174)
-  - [ ] 공유 취소·해제는 확인 대화상자를 거치고 완료 뒤 목록이 갱신된다 (AC-64, AC-65, NFR-50)
-  - [ ] SCR-15가 데스크톱·모바일 배치로 표시된다 (SCR-15)
+  - [x] 철회 기록에 "철회됨", 철회 시각, 종료 사유가 글자로 보인다 (AC-63, Q-174)
+  - [x] 공유 취소·해제는 확인 대화상자를 거치고 완료 뒤 목록이 갱신된다 (AC-64, AC-65, NFR-50)
+  - [x] SCR-15가 데스크톱·모바일 배치로 표시된다 (SCR-15)
 
 #### FE-24 받은 요청 배지·안내 띠·공유 기본 탭
 - 프론트엔드 / M4 / 1일 [가정]
@@ -1291,8 +1293,8 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `src/features/sharing`: EP-64 건수로 탐색 "공유[n]" 배지와 스크린 리더 문구, SCR-07·SCR-08 상단 받은 요청 안내 띠 ⑤(닫으면 이 세션 동안 숨김, 건수가 늘면 다시 표시), `(member)/sharing/page.tsx` 기본 탭(대기 요청 있으면 받은 요청, 없으면 공유 관계)
   - FE-04 공통 틀의 배지·띠 자리에 연결
 - 완료 조건:
-  - [ ] 받은 대기 요청 1건이 있으면 배지 `[1]`과 안내 띠가 보이고 "확인"이 SCR-13으로 간다 (Q-151, Q-116)
-  - [ ] 탐색 "공유"가 대기 요청 유무에 따라 받은 요청 또는 공유 관계 탭을 연다 (Q-168)
+  - [x] 받은 대기 요청 1건이 있으면 배지 `[1]`과 안내 띠가 보이고 "확인"이 SCR-13으로 간다 (Q-151, Q-116)
+  - [x] 탐색 "공유"가 대기 요청 유무에 따라 받은 요청 또는 공유 관계 탭을 연다 (Q-168)
 
 #### FE-25 공유받은 일정 읽기 전용 표시
 - 프론트엔드 / M4 / 2일 [가정]
@@ -1301,9 +1303,9 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
 - 수행 작업:
   - `src/features/calendar`, `src/features/schedule`: SHARED_READ_ONLY 일정의 원형 소유자 배지, 점선 윤곽, "읽기 전용" 라벨, 소유자 표시 이름, 다른 색상, 끌기·완료·수정·삭제 수단 숨김, 공유받은 카테고리 '표시 이름 / 카테고리명' 표기
 - 완료 조건:
-  - [ ] 공유받은 일정 상세에 '김민호 / 출장'과 진행 상태가 보이고 변경 수단이 없다 (AC-24, AC-37, NFR-52)
-  - [ ] 캘린더에서 내 일정은 '업' 배지, 공유받은 일정은 다른 색과 원형 배지·글자로 구분되고 흑백에서도 구분된다 (AC-48, NFR-32)
-  - [ ] 화면 낭독기가 공유받은 일정의 제목, 기간, 진행 상태, 소유자를 읽는다 (NFR-33)
+  - [x] 공유받은 일정 상세에 '김민호 / 출장'과 진행 상태가 보이고 변경 수단이 없다 (AC-24, AC-37, NFR-52)
+  - [x] 캘린더에서 내 일정은 '업' 배지, 공유받은 일정은 다른 색과 원형 배지·글자로 구분되고 흑백에서도 구분된다 (AC-48, NFR-32)
+  - [x] 화면 낭독기가 공유받은 일정의 제목, 기간, 진행 상태, 소유자를 읽는다 (NFR-33)
 
 ---
 

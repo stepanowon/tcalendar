@@ -1,0 +1,3 @@
+# backend.Dockerfile 전용 제외 목록(BuildKit).
+**/*_test.go
+**/testdata

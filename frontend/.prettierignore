@@ -1,0 +1,7 @@
+out
+.next
+node_modules
+package-lock.json
+src/shared/api/generated
+next-env.d.ts
+coverage

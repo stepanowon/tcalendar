@@ -1,0 +1,7 @@
+# /api 전달 규칙(ADR-02, Q-252). 인수: Go 애플리케이션 주소(host:port).
+# 경로를 바꾸지 않고(`/api/v1/...` 그대로) 전달한다. 원 IP는 Caddy가 X-Forwarded-For로 넘긴다(아키텍처 4.2절).
+(api_proxy) {
+	handle /api/* {
+		reverse_proxy {args[0]}
+	}
+}

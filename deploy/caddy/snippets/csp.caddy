@@ -1,0 +1,6 @@
+# CSP 초안(아키텍처 6.1절, 10.6절). 기본은 `script-src 'self'` 범위로 외부 CDN을 허용하지 않는다(자체 호스팅 자산, 스타일 가이드 font-src 'self').
+# 인수: 1번째는 script-src에, 2번째는 style-src에 덧붙일 값이다. 운영은 빈 문자열 둘을 넘긴다
+# (정적 내보내기 산출물의 인라인 스크립트 해시는 배포 구성에서 1번째 인수로 넘긴다. 구현 때 확인, 아키텍처 10.6절).
+(csp) {
+	header Content-Security-Policy "default-src 'self'; script-src 'self' {args[0]}; style-src 'self' {args[1]}; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+}

@@ -1,0 +1,23 @@
+# 로컬 개발용 Caddyfile(아키텍처 4.3절, Q-252, OPS-02).
+# 한 출처 https://localhost:<TC_DEV_HTTPS_PORT, 기본 9443>에서 `/`는 Next.js 개발 서버, `/api`는 Go로 전달한다.
+# 운영과 다른 점은 TLS(내부 CA)와 상위 대상(개발 서버)뿐이고, 헤더·CSP·/api 규칙은 snippets를 공유한다.
+# Refresh Token 쿠키가 __Secure- 접두라 HTTPS가 필요하다.
+{
+	admin off
+}
+
+import /etc/caddy/snippets/*.caddy
+
+https://localhost {
+	tls internal
+
+	import security_headers
+	# Next.js 개발 서버(HMR, React 개발 모드)는 인라인 스크립트와 eval을 쓴다. 로컬에서만 완화한다.
+	import csp "'unsafe-inline' 'unsafe-eval'" "'unsafe-inline'"
+
+	import api_proxy app:8080
+
+	handle {
+		reverse_proxy frontend:3000
+	}
+}

@@ -1,0 +1,6 @@
+# HSTS 조각(NFR-20). 운영·스테이징 Caddyfile만 import한다.
+# 로컬 Caddyfile은 import하지 않는다. HSTS는 포트와 무관하게 호스트 이름(localhost) 전체에 적용되어
+# 같은 브라우저의 다른 로컬 HTTP 서비스(Mailpit 등)를 막기 때문이다.
+(hsts) {
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+}

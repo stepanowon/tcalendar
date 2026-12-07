@@ -2,9 +2,9 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | v0.3 |
+| 문서 버전 | v0.6 |
 | 작성일 | 2026-12-06 |
-| 최종 수정일 | 2026-12-06 |
+| 최종 수정일 | 2026-12-07 |
 | 변경 이력 | 아래 "변경 이력" 표 참조 |
 | 입력 문서 | [도메인 정의서](1-domain-definition.md) v0.11(BR-06·Q-138·Q-225 입력 기준 일시와 기준 현지 일시, BR-07·BR-31·Q-226 탈퇴 시 보낸 요청 메시지 삭제, 4.4절·Q-270·Q-271 열거형 영문 값) · [PRD](2-prd.md) v0.7 · [아키텍처](5-architecture.md) v0.3 · [API 설계](7-api-design.md) v0.2(재확인 실패 제한 Q-223, 회원 요청 제한 Q-224). 조회 패턴 확인용 참고: [사용자 시나리오](3-user-scenario.md) v0.2, [와이어프레임](4-wireframe.md) v0.3(목록 정렬 Q-173·Q-177, 철회 기록 표시 Q-174, 대기 요청 건수 Q-151, 100건 단위 불러오기 Q-167) |
 | 범위 안내 | PostgreSQL 18 물리 데이터 모델(테이블, 컬럼, 제약, 인덱스), 시간·반복 값의 저장 방식, 상태와 보존·삭제, 인증 데이터 구조, 주요 조회와 인덱스, 동시성 처리, goose 마이그레이션 구성을 다룬다. API 엔드포인트·스키마와 화면은 다루지 않는다(API 설계는 7-api-design.md에서 병렬로 다룬다). 규칙과 요구사항은 다시 쓰지 않고 ID로 참조한다. |
@@ -18,6 +18,9 @@
 | v0.1 | 2026-12-06 | 최초 작성(도메인 정의서 v0.9, PRD v0.7, 아키텍처 v0.3 기준). 테이블 12개, 규칙 → 제약 대응표, 반복·시간대·DST 저장 방식, 탈퇴·철회 보관 구조, 인증 데이터 구조, 조회별 인덱스, 잠금 순서, goose 마이그레이션과 전체 DDL. 새 결정 6건, 새 가정 4건 | Q-181~Q-186, A-91~A-94 |
 | v0.2 | 2026-12-06 | 사용자 확정 반영, 가정 목록을 비움. A-91(정렬 키의 종일 일정만 `AT TIME ZONE`, ADR-06 예외)·A-94(없는 로그인 식별자도 실패 기록)는 제안대로 Q-187·Q-190으로. A-92는 고쳐 Q-188로(도메인 v0.10 BR-07·BR-31, Q-226): 탈퇴 회원이 보낸 공유 요청의 메시지를 지우고(행·상태는 남김) 보존은 무기한. `share_requests.message` NULL 허용, `requester_status` 컬럼과 `members(id, status)`로의 복합 외래 키(ON UPDATE CASCADE), CHECK 4개(요청자 상태 값, 탈퇴 요청자 메시지 NULL, 대기 요청 메시지 필수, 대기 요청 요청자 활성) 추가, 탈퇴 절차(6.4절, 9.2절) 수정. A-93은 고쳐 Q-189로(도메인 v0.10 BR-06·Q-138·Q-225 수정): 시각 반복 일정은 입력한 현지 시작·종료 일시와 입력 시간대를 기억하고 기준 현지 일시는 언제나 그 입력값에서 환산한다. `base_local_start`/`base_local_end`를 없애고 `input_local_start`/`input_local_end`/`input_time_zone`을 두며 기준 현지 일시는 계산한다(5.3절, 5.6절, 뉴욕 → 서울 → 뉴욕 검산). 미결 #1을 Q-191(트리거 없이 트랜잭션 보장, 매일 정합성 점검 쿼리 C1~C5, 4.6절)로 결정. API 설계 v0.2 Q-223의 재확인 실패 제한 저장 구조로 `password_recheck_failures` 테이블 추가(Q-192), Q-224 회원 요청 제한은 DB 구조가 없음을 기록. 테이블 13개. 부록 A DDL 갱신 | Q-187~Q-192, A-91~A-94, BR-06, BR-07, BR-31, Q-138, Q-225, Q-226, Q-223, Q-224 |
 | v0.3 | 2026-12-06 | 도메인 정의서 v0.11의 열거형 영문 값(4.4절)에 맞춤. 종료 사유(RevokeReason)는 도메인 Q-270이 이 문서의 값(SHARER_CANCELED, REQUESTER_RELEASED, SCOPE_EMPTIED, MEMBER_WITHDRAWN)으로 정해 값과 `ck_shares_revoke_reason`은 그대로이고 원본 참조만 추가. 링크 용도 SIGNUP_VERIFICATION·EMAIL_CHANGE는 도메인 VerificationPurpose, PASSWORD_RESET은 PasswordResetLink에 대응함을 적음(Q-271). 요일 비트 순서가 도메인 Weekday(SUN~SAT) 순서임을 적음. 1.4절 상태·종류 값 규칙과 10.2절의 값 원본 설명을 "도메인 정의서 4.4절의 값"으로 고침. 부록 A DDL 변경 없음 | Q-270, Q-271, 1.4, 2.1, 3.2, 3.8, 3.11, 10.2 |
+| v0.4 | 2026-12-06 | 부록 A DDL의 `categories.name_key`에 NOT NULL 추가(3.7절 표와 일치시킴, DB-03 구현 중 발견). 정책 변경 없음 | DB-03 |
+| v0.5 | 2026-12-06 | 8.2절 목록 쿼리 골격을 API 설계 2.6절에 맞춤: 3차 정렬 키는 `id`만(UUIDv7 등록 순, `created_at` 제거), 실제 쿼리는 공유 범위를 카테고리 ID 배열로 받는다는 설명 추가(DEP-04). DB-08 구현 중 발견, 정책 변경 없음 | DB-08, Q-173 |
+| v0.6 | 2026-12-07 | 9.2절 비밀번호 재설정 완료와 이메일 변경 인증의 잠금 순서를 9.1절 원칙(`members` 먼저)에 맞춤: 링크 사용 전에 대상 회원 `FOR UPDATE`를 잡는다. 문서 순서대로면 같은 회원의 재설정·변경 요청과 교착함(BE-15, BE-17 구현 중 발견). 정책 변경 없음 | BE-15, BE-17, Q-186, UC-23, UC-24 |
 
 ---
 
@@ -832,7 +835,7 @@ API 설계 Q-223의 규칙(EP-22·EP-23·EP-24 합산, 회원당 연속 5회 실
 
 ### 8.2 일정 목록(FR-30~FR-35, Q-173)
 
-아래는 인덱스 근거를 보이기 위한 골격이다. 매개변수는 이름(`$viewer` 등)으로 적었고, sqlc 쿼리로 옮길 때 선택 인자(`sqlc.narg`)로 바꾼다.
+아래는 인덱스 근거를 보이기 위한 골격이다. 매개변수는 이름(`$viewer` 등)으로 적었고, sqlc 쿼리로 옮길 때 선택 인자(`sqlc.narg`)로 바꾼다. 실제 쿼리(`db/queries/schedule.sql`의 `ListSchedules*`)는 DEP-04에 따라 공유 테이블을 참조하지 않으므로, `visible_categories`를 CTE로 만들지 않고 백엔드가 계산한 카테고리 ID 배열(`category_ids uuid[]`)로 받는다. 정렬별로 쿼리를 하나씩 둔다.
 
 ```sql
 WITH visible_categories AS (           -- 내 카테고리 + ACTIVE 공유 범위(BR-40, BR-41)
@@ -871,14 +874,14 @@ SELECT * FROM candidates
 WHERE ($statuses IS NULL OR list_status = ANY ($statuses))      -- 진행 상태(BR-26)
   AND ($owners IS NULL OR owner_id = ANY ($owners))              -- 공유자('나' 포함, BR-49)
   AND ($categories IS NULL OR category_id = ANY ($categories))   -- 카테고리(BR-18)
-  AND (sort_start, sort_end, created_at, id) > ($c1, $c2, $c3, $c4)  -- 커서(두 번째 페이지부터)
-ORDER BY sort_start, sort_end, created_at, id
+  AND (sort_start, sort_end, id) > ($c1, $c2, $c3)  -- 커서(두 번째 페이지부터)
+ORDER BY sort_start, sort_end, id
 LIMIT 101;
 ```
 
 - **기간 조건**(BR-29, Q-40, Q-66): 단일 시각 일정은 `start_at < $qe AND (end_at > $qs OR (start_at = end_at AND start_at >= $qs))`와 같은 식으로 정확히 거른다. 종일 일정은 날짜 비교로 정확하다. 반복 일정은 판정 구간으로 넓게 거른 뒤 백엔드가 겹치는 회차가 실제로 있는지 확인해 없으면 빼고, 100건이 찰 때까지 커서로 이어서 가져온다(조회 기간 안에서만 회차 계산, NFR-13).
 - **진행 상태**: 단일·반복 모두 SQL에서 판정한다(BR-25, BR-26). 반복 일정의 COMPLETED는 판정 구간이 끝난 뒤에만 나온다.
-- **정렬**(Q-173): 정렬 키는 단일은 시작·종료, 반복은 첫 회차 시작과 마지막 회차 종료(무기한은 `'infinity'`로 맨 뒤), 종일은 보는 회원 시간대의 시작일 00:00 ~ 종료일 24:00이다. 같으면 반대쪽 일시, 등록 시각(`created_at`), `id` 순이라 순서가 고정된다(AC-93). 시작 일시 내림차순은 `ORDER BY sort_start DESC, sort_end, created_at, id`, 종료 일시 오름차순은 `ORDER BY sort_end, sort_start, created_at, id`이고 커서 조건도 그 순서에 맞춘다(내림차순이 섞이면 행 값 비교 대신 풀어 쓴 조건). 커서 인코딩은 API 설계에서 정한다.
+- **정렬**(Q-173): 정렬 키는 단일은 시작·종료, 반복은 첫 회차 시작과 마지막 회차 종료(무기한은 `'infinity'`로 맨 뒤), 종일은 보는 회원 시간대의 시작일 00:00 ~ 종료일 24:00이다. 같으면 반대쪽 일시, `id`(UUIDv7이라 등록 순) 순이라 순서가 고정된다(AC-93). 시작 일시 내림차순은 `ORDER BY sort_start DESC, sort_end, created_at, id`, 종료 일시 오름차순은 `ORDER BY sort_end, sort_start, created_at, id`이고 커서 조건도 그 순서에 맞춘다(내림차순이 섞이면 행 값 비교 대신 풀어 쓴 조건). 커서 인코딩은 API 설계에서 정한다.
 - **정렬 키의 시간대 변환**([결정] Q-187): 종일 일정의 "보는 회원 시간대의 시작일 00:00 / 종료일 24:00"을 절대 시각으로 바꾸는 계산만 PostgreSQL `AT TIME ZONE`(PostgreSQL tzdata)으로 한다. ADR-06(시간대 계산은 백엔드 단독)의 예외다. 진행 상태·기간 판정은 백엔드가 넘긴 값(`$now`, `$today`, `$qs`, `$qe`, `$d1`, `$d2`)으로 한다. PostgreSQL과 Go의 tzdata가 다를 때 영향은 종일 일정과 같은 날 0시 무렵 시각 일정의 상대 순서뿐이며, 운영에서는 두 tzdata 버전을 함께 올린다.
 - **인덱스**: `visible_categories`의 카테고리마다 `ix_schedules_category_start (category_id, start_at)`로 일정을 읽는다. 정렬 키가 보는 회원의 시간대에 따라 달라지는 식이라 인덱스로 정렬을 대신하지 않고 상위 N 정렬(LIMIT 101)로 처리한다.
 
@@ -959,8 +962,8 @@ LIMIT 101;
 | 가입(UC-01) | 같은 로그인 식별자의 기한 지난 인증 대기 가입 삭제 → INSERT → (분기) 링크 레코드·작업·발송 기록 또는 받는 계정 행 `FOR UPDATE` 후 한도 확인·안내 작업·발송 기록 | 같은 식별자 동시 가입: uq_members_login_id로 1건만 성공 |
 | 가입 인증(UC-21) | 링크 사용 조건부 갱신 → 회원 조건부 활성화 → 기본 카테고리 INSERT | 같은 이메일 동시 인증: uq_members_active_email_key로 1건만 성공, 나머지는 인증 실패 |
 | 다시 보내기·이메일 변경 요청(UC-21, UC-23) | 자기 회원 `FOR UPDATE` → 최근 60분 기록 개수 → 이전 링크 대체 → (분기) 새 링크 또는 받는 계정 `FOR UPDATE` 후 안내 | 같은 회원 동시 요청이 한도를 넘지 않는다(7.4절) |
-| 이메일 변경 인증(UC-23) | 링크 사용 조건부 갱신 → `members.email` 갱신 | 같은 주소 동시 인증: uq_members_active_email_key |
-| 비밀번호 재설정 요청·완료(UC-24) | 요청: 대상 회원 `FOR UPDATE` → 개수 → 링크 대체·생성. 완료: 링크 사용 조건부 갱신 → 해시 갱신 → 세션 삭제 → 로그인 실패 행·재확인 실패 행 삭제 | |
+| 이메일 변경 인증(UC-23) | 유효 링크 조회 → 링크 소유 회원 `FOR UPDATE`(9.1절 잠금 순서) → 링크 사용 조건부 갱신 → `members.email` 갱신 | 같은 주소 동시 인증: uq_members_active_email_key. 같은 회원의 변경 요청(회원 → 링크)과 둘 다 회원 행을 먼저 잠가 직렬화된다(BE-17 구현 중 확인) |
+| 비밀번호 재설정 요청·완료(UC-24) | 요청: 대상 회원 `FOR UPDATE` → 개수 → 링크 대체·생성. 완료: 유효 링크 조회 → 대상 회원 `FOR UPDATE`(9.1절 잠금 순서) → 링크 사용 조건부 갱신 → 해시 갱신 → 세션 삭제 → 로그인 실패 행·재확인 실패 행 삭제 | 같은 회원의 재설정 요청과 동시: 둘 다 회원 행을 먼저 잠가 직렬화된다. 링크를 먼저 쓰고 회원 행을 나중에 잠그면 요청(회원 → 링크)과 교착한다(BE-15 구현 중 확인) |
 | 현재 비밀번호 재확인(EP-22~EP-24, Q-223) | 재확인 실패 행 읽기(잠금 판정) → 비밀번호 확인 → 틀리면 upsert 1문장 후 커밋, 맞으면 그 기능의 트랜잭션 안에서 행 삭제(7.8절) | 동시 실패: upsert가 행 잠금으로 직렬화되어 계수를 잃지 않는다 |
 | 토큰 갱신 | 7.2절 | |
 | 일정 수정(UC-09, BR-60, Q-139) | 일정 행 `FOR UPDATE` → 새 규칙으로 지울 완료 기록 수 계산, 확인 값과 비교(다르면 "확인 필요"로 중단) → 기록 삭제 → 일정·파생 값 갱신(기간·반복 규칙을 바꾸는 저장이면 입력값을 그때 입력값·현재 시간대로 덮어씀, Q-189) | 다른 기기의 완료 표시와 동시: 완료 표시도 일정 행을 잠그므로 직렬화되어 확인하지 않은 기록이 지워지지 않는다 |
@@ -1196,7 +1199,7 @@ CREATE TABLE categories (
     name        text        NOT NULL,
     name_key    text        GENERATED ALWAYS AS (
                     translate(name, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')
-                ) STORED,
+                ) STORED NOT NULL,
     is_default  boolean     NOT NULL DEFAULT false,
     created_at  timestamptz NOT NULL DEFAULT now(),
     updated_at  timestamptz NOT NULL DEFAULT now(),

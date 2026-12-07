@@ -1,0 +1,461 @@
+# 백엔드 린터 설정(golangci-lint v2). 근거: 프로젝트 구조 원칙 3.1·3.4절, DEP-01~DEP-06, CODE-01·05·08·09, OPS-01.
+# 실행: cd backend && golangci-lint run ./...   (통합 시험 포함: --build-tags integration)
+version: "2"
+
+run:
+  go: "1.27"
+
+linters:
+  default: none
+  enable:
+    # CODE-01 기본 린터
+    - govet
+    - errcheck
+    - staticcheck
+    - ineffassign
+    - unused
+    # CODE-01 추가 린터
+    - errorlint   # CODE-06: %w 감싸기, errors.Is/As
+    - sloglint    # CODE-08
+    - forbidigo   # DEP-05, CODE-08, CODE-09, OPS-01
+    - depguard    # DEP-01~DEP-04, DEP-06
+    - revive      # CODE-05: exported 문서 주석(domain·app·api 한정, 아래 exclusions)
+    - godox       # CODE-05
+
+  settings:
+    # ------------------------------------------------------------------
+    # depguard: 컨텍스트 × 계층 허용표(3.1절)와 외부 모듈 위치(DEP-06)
+    #
+    # 모든 규칙은 list-mode strict(allow에 있는 것만 가져올 수 있음)다. deny는 허용 목록 위에서
+    # 이유를 알려 주는 메시지용이다. 파일 패턴은 시험 파일($test)을 뺀다. 시험은 아래 마지막
+    # 규칙들(testkit 가져오기, 생성 코드)과 forbidigo만 적용받는다.
+    # 컨텍스트 방향은 sharing → schedule → member 한 방향이다(DEP-01).
+    # "uuid"는 Go 1.27 표준 라이브러리 패키지다(ADR-05). $gostd 목록에 없으면 따로 허용한다.
+    # ------------------------------------------------------------------
+    depguard:
+      rules:
+        # ---- domain: 표준 라이브러리와 자기 domain(하위 패키지 포함)만 -------------
+        member-domain:
+          list-mode: strict
+          files: ["**/internal/member/domain/**", "!$test"]
+          allow: ["$gostd", "uuid", "tcalendar/backend/internal/member/domain"]
+          deny:
+            - {pkg: "tcalendar/backend/internal/platform", desc: "DEP-02 domain은 표준 라이브러리만 쓴다(platform 금지)"}
+        schedule-domain:
+          list-mode: strict
+          files: ["**/internal/schedule/domain/**", "!$test"]
+          # localtime은 같은 domain의 하위 패키지(현지 일시 해석, ADR-06)이며 표준 라이브러리만 쓴다.
+          # 일정 기간·반복 규칙 모델(BE-23)이 가져와 쓴다.
+          allow: ["$gostd", "uuid", "tcalendar/backend/internal/schedule/domain", "tcalendar/backend/internal/schedule/domain/localtime"]
+          deny:
+            - {pkg: "tcalendar/backend/internal/platform", desc: "DEP-02 domain은 표준 라이브러리만 쓴다(platform 금지)"}
+        sharing-domain:
+          list-mode: strict
+          files: ["**/internal/sharing/domain/**", "!$test"]
+          allow: ["$gostd", "uuid", "tcalendar/backend/internal/sharing/domain"]
+          deny:
+            - {pkg: "tcalendar/backend/internal/platform", desc: "DEP-02 domain은 표준 라이브러리만 쓴다(platform 금지)"}
+
+        # ---- app: 자기 domain과 허용된 다른 컨텍스트의 api만(platform·adapter·외부 모듈 금지) ----
+        member-app:
+          list-mode: strict
+          files: ["**/internal/member/app/**", "!$test"]
+          allow: ["$gostd", "uuid", "tcalendar/backend/internal/member/domain", "tcalendar/backend/internal/member/app"]
+          deny:
+            - {pkg: "tcalendar/backend/internal/platform", desc: "DEP-02 app은 platform을 가져오지 않는다. 포트를 app에 선언하고 조립 루트에서 주입한다"}
+        schedule-app:
+          list-mode: strict
+          files: ["**/internal/schedule/app/**", "!$test"]
+          allow:
+            - "$gostd"
+            - "uuid"
+            - "tcalendar/backend/internal/schedule/domain"
+            - "tcalendar/backend/internal/schedule/app"
+            # 자기 api의 경계 타입(공유 범위 SharedScope)만. 공유 어댑터가 schedule/app을 가져올 수 없어(DEP-03 역방향)
+            # ShareScopeProvider 포트는 schedule/api 타입으로 선언한다. schedule/api는 app 쪽 파일을 가져오지 않는다.
+            - "tcalendar/backend/internal/schedule/api"
+            - "tcalendar/backend/internal/member/api"
+          deny:
+            - {pkg: "tcalendar/backend/internal/platform", desc: "DEP-02 app은 platform을 가져오지 않는다. 포트를 app에 선언하고 조립 루트에서 주입한다"}
+        sharing-app:
+          list-mode: strict
+          files: ["**/internal/sharing/app/**", "!$test"]
+          allow:
+            - "$gostd"
+            - "uuid"
+            - "tcalendar/backend/internal/sharing/domain"
+            - "tcalendar/backend/internal/sharing/app"
+            - "tcalendar/backend/internal/member/api"
+            - "tcalendar/backend/internal/schedule/api"
+          deny:
+            - {pkg: "tcalendar/backend/internal/platform", desc: "DEP-02 app은 platform을 가져오지 않는다. 포트를 app에 선언하고 조립 루트에서 주입한다"}
+
+        # ---- api: 자기 app·domain만(다른 컨텍스트·platform·adapter 금지) --------------
+        member-api:
+          list-mode: strict
+          files: ["**/internal/member/api/**", "!$test"]
+          allow: ["$gostd", "uuid", "tcalendar/backend/internal/member/app", "tcalendar/backend/internal/member/domain", "tcalendar/backend/internal/member/api"]
+        schedule-api:
+          list-mode: strict
+          files: ["**/internal/schedule/api/**", "!$test"]
+          allow: ["$gostd", "uuid", "tcalendar/backend/internal/schedule/app", "tcalendar/backend/internal/schedule/domain", "tcalendar/backend/internal/schedule/api"]
+        sharing-api:
+          list-mode: strict
+          files: ["**/internal/sharing/api/**", "!$test"]
+          allow: ["$gostd", "uuid", "tcalendar/backend/internal/sharing/app", "tcalendar/backend/internal/sharing/domain", "tcalendar/backend/internal/sharing/api"]
+
+        # ---- adapter: 자기 app·domain·api, 허용된 다른 컨텍스트 api, platform, DEP-06 외부 모듈 ----
+        # 외부 모듈은 하위 패키지별로 다르다: http → Gin, postgres → pgx와 자기 sqlc, jobs → River,
+        # adapter/<컨텍스트> → 없음.
+        member-adapter-http:
+          list-mode: strict
+          files: ["**/internal/member/adapter/http/**", "!$test"]
+          allow:
+            - "$gostd"
+            - "uuid"
+            - "tcalendar/backend/internal/member/domain"
+            - "tcalendar/backend/internal/member/app"
+            - "tcalendar/backend/internal/member/api"
+            - "tcalendar/backend/internal/member/adapter/http"
+            - "tcalendar/backend/internal/platform"
+            - "github.com/gin-gonic/gin"
+        member-adapter-postgres:
+          list-mode: strict
+          files: ["**/internal/member/adapter/postgres/**", "!$test"]
+          allow:
+            - "$gostd"
+            - "uuid"
+            - "tcalendar/backend/internal/member/domain"
+            - "tcalendar/backend/internal/member/app"
+            - "tcalendar/backend/internal/member/api"
+            - "tcalendar/backend/internal/member/adapter/postgres"
+            - "tcalendar/backend/internal/platform"
+            - "github.com/jackc/pgx/v5"
+        member-adapter-jobs:
+          list-mode: strict
+          files: ["**/internal/member/adapter/jobs/**", "!$test"]
+          allow:
+            - "$gostd"
+            - "uuid"
+            - "tcalendar/backend/internal/member/domain"
+            - "tcalendar/backend/internal/member/app"
+            - "tcalendar/backend/internal/member/api"
+            - "tcalendar/backend/internal/member/adapter/jobs"
+            - "tcalendar/backend/internal/platform"
+            - "github.com/riverqueue/river"
+        member-adapter-root:
+          list-mode: strict
+          files: ["**/internal/member/adapter/*.go", "!$test"]
+          allow: ["$gostd", "uuid"]
+
+        schedule-adapter-http:
+          list-mode: strict
+          files: ["**/internal/schedule/adapter/http/**", "!$test"]
+          allow:
+            - "$gostd"
+            - "uuid"
+            - "tcalendar/backend/internal/schedule/domain"
+            - "tcalendar/backend/internal/schedule/app"
+            - "tcalendar/backend/internal/schedule/api"
+            - "tcalendar/backend/internal/schedule/adapter/http"
+            - "tcalendar/backend/internal/platform"
+            - "github.com/gin-gonic/gin"
+        schedule-adapter-postgres:
+          list-mode: strict
+          files: ["**/internal/schedule/adapter/postgres/**", "!$test"]
+          allow:
+            - "$gostd"
+            - "uuid"
+            - "tcalendar/backend/internal/schedule/domain"
+            - "tcalendar/backend/internal/schedule/app"
+            - "tcalendar/backend/internal/schedule/api"
+            - "tcalendar/backend/internal/schedule/adapter/postgres"
+            - "tcalendar/backend/internal/platform"
+            - "github.com/jackc/pgx/v5"
+        schedule-adapter-jobs:
+          list-mode: strict
+          files: ["**/internal/schedule/adapter/jobs/**", "!$test"]
+          allow:
+            - "$gostd"
+            - "uuid"
+            - "tcalendar/backend/internal/schedule/domain"
+            - "tcalendar/backend/internal/schedule/app"
+            - "tcalendar/backend/internal/schedule/api"
+            - "tcalendar/backend/internal/schedule/adapter/jobs"
+            - "tcalendar/backend/internal/platform"
+            - "github.com/riverqueue/river"
+        schedule-adapter-cross:
+          list-mode: strict
+          files: ["**/internal/schedule/adapter/member/**", "!$test"]
+          allow:
+            - "$gostd"
+            - "uuid"
+            - "tcalendar/backend/internal/schedule/domain"
+            - "tcalendar/backend/internal/schedule/app"
+            - "tcalendar/backend/internal/schedule/api"
+            - "tcalendar/backend/internal/schedule/adapter/member"
+            - "tcalendar/backend/internal/member/api"
+            - "tcalendar/backend/internal/platform"
+        schedule-adapter-root:
+          list-mode: strict
+          files: ["**/internal/schedule/adapter/*.go", "!$test"]
+          allow: ["$gostd", "uuid"]
+
+        sharing-adapter-http:
+          list-mode: strict
+          files: ["**/internal/sharing/adapter/http/**", "!$test"]
+          allow:
+            - "$gostd"
+            - "uuid"
+            - "tcalendar/backend/internal/sharing/domain"
+            - "tcalendar/backend/internal/sharing/app"
+            - "tcalendar/backend/internal/sharing/api"
+            - "tcalendar/backend/internal/sharing/adapter/http"
+            - "tcalendar/backend/internal/member/api"
+            - "tcalendar/backend/internal/schedule/api"
+            - "tcalendar/backend/internal/platform"
+            - "github.com/gin-gonic/gin"
+        sharing-adapter-postgres:
+          list-mode: strict
+          files: ["**/internal/sharing/adapter/postgres/**", "!$test"]
+          allow:
+            - "$gostd"
+            - "uuid"
+            - "tcalendar/backend/internal/sharing/domain"
+            - "tcalendar/backend/internal/sharing/app"
+            - "tcalendar/backend/internal/sharing/api"
+            - "tcalendar/backend/internal/sharing/adapter/postgres"
+            - "tcalendar/backend/internal/member/api"
+            - "tcalendar/backend/internal/schedule/api"
+            - "tcalendar/backend/internal/platform"
+            - "github.com/jackc/pgx/v5"
+        sharing-adapter-jobs:
+          list-mode: strict
+          files: ["**/internal/sharing/adapter/jobs/**", "!$test"]
+          allow:
+            - "$gostd"
+            - "uuid"
+            - "tcalendar/backend/internal/sharing/domain"
+            - "tcalendar/backend/internal/sharing/app"
+            - "tcalendar/backend/internal/sharing/api"
+            - "tcalendar/backend/internal/sharing/adapter/jobs"
+            - "tcalendar/backend/internal/member/api"
+            - "tcalendar/backend/internal/schedule/api"
+            - "tcalendar/backend/internal/platform"
+            - "github.com/riverqueue/river"
+        sharing-adapter-cross:
+          # adapter/member, adapter/schedule(DEP-03). schedule의 공유 범위 포트 구현(역방향)도 여기다.
+          list-mode: strict
+          files: ["**/internal/sharing/adapter/member/**", "**/internal/sharing/adapter/schedule/**", "!$test"]
+          allow:
+            - "$gostd"
+            - "uuid"
+            - "tcalendar/backend/internal/sharing/domain"
+            - "tcalendar/backend/internal/sharing/app"
+            - "tcalendar/backend/internal/sharing/api"
+            - "tcalendar/backend/internal/sharing/adapter/member"
+            - "tcalendar/backend/internal/sharing/adapter/schedule"
+            - "tcalendar/backend/internal/member/api"
+            - "tcalendar/backend/internal/schedule/api"
+            - "tcalendar/backend/internal/platform"
+        sharing-adapter-root:
+          list-mode: strict
+          files: ["**/internal/sharing/adapter/*.go", "!$test"]
+          allow: ["$gostd", "uuid"]
+
+        # ---- platform: 표준 라이브러리, platform 하위 패키지, DEP-06이 정한 외부 모듈. 컨텍스트 금지 ----
+        platform-http-and-auth:
+          list-mode: strict
+          files: ["**/internal/platform/httpx/**", "**/internal/platform/auth/**", "!$test"]
+          allow:
+            - "$gostd"
+            - "uuid"
+            - "tcalendar/backend/internal/platform"
+            - "github.com/gin-gonic/gin"
+            - "github.com/golang-jwt/jwt"
+            - "golang.org/x/crypto"
+            - "github.com/prometheus/client_golang"
+          deny:
+            - {pkg: "tcalendar/backend/internal/member", desc: "DEP-01 platform은 컨텍스트를 가져오지 않는다"}
+            - {pkg: "tcalendar/backend/internal/schedule", desc: "DEP-01 platform은 컨텍스트를 가져오지 않는다"}
+            - {pkg: "tcalendar/backend/internal/sharing", desc: "DEP-01 platform은 컨텍스트를 가져오지 않는다"}
+        platform-db:
+          list-mode: strict
+          files: ["**/internal/platform/db/**", "!$test"]
+          # goose: 마이그레이션 실행(db.Migrate)은 DB 기반의 일이다(OPS-08, BE-03)
+          allow: ["$gostd", "uuid", "tcalendar/backend/internal/platform", "github.com/jackc/pgx/v5", "github.com/pressly/goose/v3"]
+          deny:
+            - {pkg: "tcalendar/backend/internal/member", desc: "DEP-01 platform은 컨텍스트를 가져오지 않는다"}
+            - {pkg: "tcalendar/backend/internal/schedule", desc: "DEP-01 platform은 컨텍스트를 가져오지 않는다"}
+            - {pkg: "tcalendar/backend/internal/sharing", desc: "DEP-01 platform은 컨텍스트를 가져오지 않는다"}
+        platform-jobs:
+          list-mode: strict
+          files: ["**/internal/platform/jobs/**", "!$test"]
+          allow:
+            - "$gostd"
+            - "uuid"
+            - "tcalendar/backend/internal/platform"
+            - "github.com/riverqueue/river"
+            - "github.com/jackc/pgx/v5"
+            - "github.com/prometheus/client_golang"
+          deny:
+            - {pkg: "tcalendar/backend/internal/member", desc: "DEP-01 platform은 컨텍스트를 가져오지 않는다"}
+            - {pkg: "tcalendar/backend/internal/schedule", desc: "DEP-01 platform은 컨텍스트를 가져오지 않는다"}
+            - {pkg: "tcalendar/backend/internal/sharing", desc: "DEP-01 platform은 컨텍스트를 가져오지 않는다"}
+        platform-mail:
+          list-mode: strict
+          files: ["**/internal/platform/mail/**", "!$test"]
+          allow: ["$gostd", "uuid", "tcalendar/backend/internal/platform", "github.com/wneessen/go-mail"]
+          deny:
+            - {pkg: "tcalendar/backend/internal/member", desc: "DEP-01 platform은 컨텍스트를 가져오지 않는다"}
+            - {pkg: "tcalendar/backend/internal/schedule", desc: "DEP-01 platform은 컨텍스트를 가져오지 않는다"}
+            - {pkg: "tcalendar/backend/internal/sharing", desc: "DEP-01 platform은 컨텍스트를 가져오지 않는다"}
+        platform-plain:
+          # 외부 모듈을 쓰는 패키지가 정해져 있으므로(DEP-06) 나머지는 표준 라이브러리와 platform만.
+          list-mode: strict
+          files:
+            - "**/internal/platform/events/**"
+            - "**/internal/platform/clock/**"
+            - "**/internal/platform/config/**"
+            - "**/internal/platform/logging/**"
+            - "!$test"
+          allow: ["$gostd", "uuid", "tcalendar/backend/internal/platform"]
+          deny:
+            - {pkg: "tcalendar/backend/internal/member", desc: "DEP-01 platform은 컨텍스트를 가져오지 않는다"}
+            - {pkg: "tcalendar/backend/internal/schedule", desc: "DEP-01 platform은 컨텍스트를 가져오지 않는다"}
+            - {pkg: "tcalendar/backend/internal/sharing", desc: "DEP-01 platform은 컨텍스트를 가져오지 않는다"}
+
+        # ---- consistency(DEP-04 예외, Q-254): 컨텍스트 전부 금지, 자기 sqlc·pgx·River·Prometheus 허용 ----
+        consistency:
+          list-mode: strict
+          files: ["**/internal/consistency/**", "!$test"]
+          allow:
+            - "$gostd"
+            - "uuid"
+            - "tcalendar/backend/internal/consistency"
+            - "tcalendar/backend/internal/platform/db"
+            - "tcalendar/backend/internal/platform/jobs"
+            - "tcalendar/backend/internal/platform/clock"
+            - "github.com/jackc/pgx/v5"
+            - "github.com/riverqueue/river"
+            - "github.com/prometheus/client_golang"
+          deny:
+            - {pkg: "tcalendar/backend/internal/member", desc: "Q-254 consistency는 어떤 컨텍스트 패키지도 가져오지 않는다"}
+            - {pkg: "tcalendar/backend/internal/schedule", desc: "Q-254 consistency는 어떤 컨텍스트 패키지도 가져오지 않는다"}
+            - {pkg: "tcalendar/backend/internal/sharing", desc: "Q-254 consistency는 어떤 컨텍스트 패키지도 가져오지 않는다"}
+        consistency-importers:
+          # 조립 루트(cmd/tcalendar) 말고는 consistency를 가져오지 않는다. internal 아래 다른 패키지는 전부 거부.
+          list-mode: lax
+          files: ["**/internal/**", "!**/internal/consistency/**", "!**/internal/testkit/**", "!$test"]
+          deny:
+            - {pkg: "tcalendar/backend/internal/consistency", desc: "Q-254 internal/consistency는 조립 루트(cmd/tcalendar)만 가져온다"}
+
+        # ---- testkit: 시험 전용. 운영 코드에서 가져오기 금지(시험 파일은 허용) ------------
+        # testkit 자신은 pgx·goose를 쓴다(DB-02). 시험 헬퍼라 3.1절 표의 "전부" 허용을 따른다.
+        no-testkit-in-production:
+          list-mode: lax
+          files: ["$all", "!$test", "!**/internal/testkit/**"]
+          deny:
+            - {pkg: "tcalendar/backend/internal/testkit", desc: "3.1절 testkit은 시험 전용이다. 운영 코드에서 가져오지 않는다"}
+
+        # ---- db(embed 패키지): 표준 라이브러리만 ----------------------------------
+        db-embed:
+          list-mode: strict
+          files: ["**/backend/db/*.go", "!$test"]
+          allow: ["$gostd"]
+
+    forbidigo:
+      # 표현식 텍스트가 아니라 타입 정보로 매칭한다(별칭 import도 잡는다).
+      analyze-types: true
+      exclude-godoc-examples: false
+      forbid:
+        # CODE-09, Q-241: 현재 시각은 주입된 시계로만. platform/clock만 예외(exclusions 참고)
+        - pattern: '^time\.(Now|Since|Until)$'
+          msg: "CODE-09 time.Now·Since·Until은 platform/clock 밖에서 쓰지 않는다. 주입된 clock.Clock을 쓴다"
+        # OPS-01: 환경 변수는 platform/config만 읽는다. 조립 루트는 os.LookupEnv를 값으로 주입만 한다
+        - pattern: '^os\.(Getenv|LookupEnv|Environ|ExpandEnv)$'
+          msg: "OPS-01 환경 변수는 platform/config만 읽는다. 값은 config.Load(lookup)로 주입한다"
+        # DEP-05: 트랜잭션 없는 풀 직접 접근 금지. platform/db만 예외, adapter/postgres는 생성 코드 DBTX로 접근
+        - pattern: '^pgxpool\.(Pool|New|NewWithConfig)$'
+          msg: "DEP-05 pgxpool.Pool은 platform/db 밖에서 직접 쓰지 않는다. 저장소는 context의 트랜잭션(sqlc DBTX)을 쓴다"
+        # CODE-08: 로그는 요청 범위 slog 로거로만
+        - pattern: '^log\.(Print|Printf|Println|Fatal|Fatalf|Fatalln|Panic|Panicf|Panicln|SetOutput|SetFlags|SetPrefix|Default|New)$'
+          msg: "CODE-08 표준 log 패키지를 쓰지 않는다. log/slog 로거를 쓴다"
+        - pattern: '^fmt\.(Print|Printf|Println)$'
+          msg: "CODE-08 fmt.Print*로 출력하지 않는다. slog를 쓴다(명령 사용법은 fmt.Fprint로 stderr에 쓴다)"
+        - pattern: '^slog\.(Default|SetDefault|Info|Warn|Error|Debug|InfoContext|WarnContext|ErrorContext|DebugContext|Log|LogAttrs)$'
+          msg: "CODE-08 전역 slog를 쓰지 않는다. 주입된 *slog.Logger를 쓴다"
+
+    sloglint:
+      no-mixed-args: true      # key-value와 slog.Attr 혼용 금지
+      static-msg: true         # CODE-08 메시지는 상수 문자열
+      key-naming-case: snake   # CODE-08 키는 snake_case
+      # context: scope 등은 요청 범위 로거 도입(BE-04) 뒤에 켠다
+
+    revive:
+      # CODE-05: 공개 식별자 문서 주석. 규칙은 이것만 켠다(적용 범위는 exclusions에서 domain·app·api로 한정)
+      rules:
+        - name: exported
+          arguments:
+            - "checkPrivateReceivers"
+            - "sayRepetitiveInsteadOfStutters"
+
+    godox:
+      # CODE-05: TODO는 근거 ID나 이슈를 붙인다. godox는 형식을 못 보므로 ID 없는 TODO를 아래 exclusions의
+      # 텍스트 규칙으로 구분한다: `TODO(Q-1): ...` 형태만 통과시킨다.
+      keywords: ["TODO", "FIXME", "BUG", "HACK", "XXX"]
+
+  exclusions:
+    # 생성 코드(sqlc)는 린트하지 않는다.
+    generated: strict
+    presets:
+      - std-error-handling
+    paths:
+      - "internal/[^/]+/adapter/postgres/sqlc/"
+      - "internal/consistency/sqlc/"
+    rules:
+      # revive exported: domain·app·api 패키지만(CODE-05). 그 밖과 시험 파일은 제외
+      - linters: [revive]
+        path-except: 'internal/[^/]+/(domain|app|api)/'
+      - linters: [revive]
+        path: '_test\.go$'
+      # 한글 주석은 식별자 뒤에 조사가 바로 붙어("Member는 ...") "Name ..." 형식 검사와 맞지 않는다.
+      # 문서 주석이 있는지만 본다(CODE-05).
+      - linters: [revive]
+        text: 'should be of the form'
+
+      # godox: `TODO(근거ID): ...`는 허용하고 ID 없는 TODO만 보고한다(CODE-05)
+      - linters: [godox]
+        text: '"\s*(?:TODO|FIXME|BUG|HACK|XXX)\((?:[A-Z]+-\d+|#\d+)'
+
+      # forbidigo 예외 경로. 메시지의 규칙 ID와 식별자로 구분한다.
+      # CODE-09: platform/clock 구현만 time.Now를 호출한다
+      - linters: [forbidigo]
+        path: 'internal/platform/clock/clock\.go$'
+        text: 'time\.Now'
+      # OPS-01: platform/config(읽는 곳), 조립 루트 main.go(os.LookupEnv를 주입), testkit(시험 DB 주소)
+      - linters: [forbidigo]
+        path: 'internal/platform/config/'
+        text: 'OPS-01'
+      - linters: [forbidigo]
+        path: 'cmd/tcalendar/main\.go$'
+        text: 'OPS-01'
+      - linters: [forbidigo]
+        path: 'internal/testkit/'
+        text: 'OPS-01'
+      # DEP-05: platform/db와 testkit(시험 DB 준비)
+      - linters: [forbidigo]
+        path: 'internal/platform/db/'
+        text: 'DEP-05'
+      # River 마이그레이션(jobs.MigrateRiver)은 풀을 인자로 받아 River 드라이버에 넘긴다(BE-03)
+      - linters: [forbidigo]
+        path: 'internal/platform/jobs/'
+        text: 'DEP-05'
+      - linters: [forbidigo]
+        path: 'internal/testkit/'
+        text: 'DEP-05'
+      # 시험 파일: 통합 시험이 시험 DB 풀을 직접 만든다(DEP-05)·시험 DB 주소를 읽는다(OPS-01).
+      # 시계(CODE-09)와 로그·출력(CODE-08)은 시험에서도 막는다
+      - linters: [forbidigo]
+        path: '_test\.go$'
+        text: 'DEP-05|OPS-01'

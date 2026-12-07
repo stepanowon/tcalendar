@@ -2,9 +2,9 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | v0.5 (초안) |
+| 문서 버전 | v0.8 (초안) |
 | 작성일 | 2026-12-06 |
-| 최종 수정일 | 2026-12-06 |
+| 최종 수정일 | 2026-12-07 |
 | 변경 이력 | 아래 "변경 이력" 표 참조 |
 | 입력 문서 | [도메인 정의서](1-domain-definition.md) v0.11 · [PRD](2-prd.md) v0.7 · [사용자 시나리오](3-user-scenario.md) v0.2 · [와이어프레임](4-wireframe.md) v0.5 · [아키텍처](5-architecture.md) v0.5 · [데이터 모델](6-erd.md) v0.3(Q-187 정렬 키 예외, Q-191 정합성 점검 반영) · [API 설계](7-api-design.md) v0.3. 상위 근거는 아키텍처 문서 4장(배포 구성), 5장(백엔드 구조), 6장(프론트엔드 구조), 7장(횡단 관심사), 8장(기술 스택), 9장(ADR)이다. 버전은 읽은 시점의 것이며, 도메인 정의서 v0.10의 변경(반복 일정의 입력 기준 일시 기억, 탈퇴 시 보낸 요청 메시지 삭제)과 같은 때 진행 중인 공유 종료 사유(RevokeReason) 영문 값 통일(도메인 정의서 v0.11, 데이터 모델·API 설계 동반 개정)은 이 문서의 원칙 수준에 영향이 없다(CODE-04는 통일된 값을 따른다). |
 | 범위 안내 | 구현을 시작하기 전에 사람과 AI 에이전트가 같은 기준으로 코드를 배치하고 작성하고 검증하도록 원칙, 강제 수단, 디렉터리 구조를 정한다. 아키텍처 결정(모듈러 모놀리스, 계층과 의존 방향, 기술 선택, 정적 내보내기 등)은 바꾸지 않고 구현 규칙으로 구체화한다. 테이블·API 계약·화면은 각 원본 문서가 정하며 여기서는 ID로 참조만 한다. 아키텍처 문서와 다르게 정해야 할 것은 바꾸지 않고 8.3절 미결 사항에 둔다. |
@@ -20,6 +20,9 @@
 | v0.3 | 2026-12-06 | 구현 단계 결정 4건 확정: 정합성 점검 C4 위치(Q-255), Go 모듈 경로 유지(Q-256), 스크립트 언어 Go(Q-257), Dependabot으로 의존성 자동 갱신(Q-258). 디렉터리 트리와 표에 `.github/dependabot.yml` 추가, 8.4절에서 확정된 2행 삭제 | Q-255~Q-258 |
 | v0.4 | 2026-12-06 | 커버리지 기준을 변경 코드 90% 이상으로 바꿈(Q-273, Q-245 대체, TEST-07). 로그 출력 위치 변경 반영(아키텍처 Q-272, OPS-06: 백엔드 운영은 파일 날짜 롤링, 프론트엔드 운영은 로깅 안 함). 디렉터리 트리에 `internal/platform/logging/` 추가 | Q-272, Q-273 |
 | v0.5 | 2026-12-06 | 프론트엔드 트리에 `shared/ui/tokens/`·`shared/ui/fonts/` 추가, CODE-10(시각 표현 값은 의미 토큰만, 색 하드코딩 금지 린트) 추가(Q-299, 스타일 가이드 제안 확정) | Q-299, CODE-10 |
+| v0.6 | 2026-12-07 | 3.1절 허용표 조정(BE-25 구현 중 DEP-03과 허용표 충돌을 사용자가 허용 추가로 결정, Q-302): `X/app`이 `X/api`의 경계 타입(DEP-03 역방향 포트가 주고받는 타입)을 가져올 수 있게 하고, 이때 `X/api`는 `X/app`을 가져오지 않아 같은 컨텍스트 안 app↔api 순환을 금지한다. `X/api`의 `X/app` 가져오기는 이를 어기지 않는 경우로 조건을 명시. DEP-03에 연결 문구 추가 | Q-302, DEP-03, 3.1 |
+| v0.7 | 2026-12-07 | 8.4절의 "SCR-09·SCR-10 오버레이의 검색 파라미터 이름과 형식"을 FE-14 구현 중 확정해 8.1절 Q-303으로 옮김(`?schedule=new`·`?schedule=<id>`·`&edit=1`, 일자·시각 채우기 파라미터) | Q-303, Q-166, FE-14 |
+| v0.8 | 2026-12-07 | Q-303을 보완해 반복 일정 회차 상세의 검색 파라미터 `occurrence=YYYY-MM-DD`를 Q-305로 확정(FE-16 구현 중) | Q-305, Q-303, FE-16 |
 
 ---
 
@@ -77,8 +80,8 @@
 | 패키지 | 가져올 수 있는 것 | 가져올 수 없는 것 |
 |---|---|---|
 | `internal/X/domain` | Go 표준 라이브러리, `X/domain`의 하위 패키지(예: `schedule/domain/localtime`) | 외부 모듈 전부, `platform`, 다른 컨텍스트, `X/app`·`X/adapter`·`X/api` |
-| `internal/X/app` | `X/domain`, `Y/api`, Go 표준 라이브러리 | `platform`, `X/adapter`, `Y/domain`·`Y/app`·`Y/adapter`, Gin·pgx·River 등 외부 모듈 |
-| `internal/X/api` | `X/app`, `X/domain`, Go 표준 라이브러리 | `X/adapter`, `platform`, 다른 컨텍스트 |
+| `internal/X/app` | `X/domain`, `Y/api`, `X/api`의 경계 타입(DEP-03 역방향 포트가 주고받는 타입. 이때 `X/api`는 `X/app`을 가져오지 않아 순환이 없어야 한다, Q-302), Go 표준 라이브러리 | `platform`, `X/adapter`, `Y/domain`·`Y/app`·`Y/adapter`, Gin·pgx·River 등 외부 모듈 |
+| `internal/X/api` | `X/domain`, Go 표준 라이브러리, `X/app`(단 `X/app`이 `X/api`를 가져오는 컨텍스트는 제외. 같은 컨텍스트 안 app↔api 순환 금지, Q-302) | `X/adapter`, `platform`, 다른 컨텍스트 |
 | `internal/X/adapter/...` | `X/app`, `X/domain`, `Y/api`, `platform/...`, DEP-06이 허용한 외부 모듈 | `Y/domain`·`Y/app`·`Y/adapter`, 다른 컨텍스트의 sqlc 생성 코드 |
 | `internal/platform/...` | Go 표준 라이브러리, 외부 모듈, `platform`의 다른 하위 패키지 | 모든 컨텍스트 패키지 |
 | `internal/consistency/...` | Go 표준 라이브러리, `platform/db`·`platform/jobs`·`platform/clock`, 자기 `sqlc/` 생성 코드, pgx·River·Prometheus | 모든 컨텍스트 패키지(`domain`·`app`·`adapter`·`api` 전부), 다른 sqlc 생성 코드. 쓰기 SQL([결정] Q-254, DEP-04 예외) |
@@ -89,7 +92,7 @@
 |---|---|---|---|
 | DEP-01 | 컨텍스트 간 컴파일 의존은 `sharing → schedule → member` 한 방향만 둔다. `member`는 다른 컨텍스트를 가져오지 않는다. `platform`은 어떤 컨텍스트도 가져오지 않는다 | ADR-01, 아키텍처 5.3절 | golangci-lint `depguard`(컨텍스트별 규칙), `go build`(순환 금지) |
 | DEP-02 | 계층은 위 허용표를 따른다. `domain`은 표준 라이브러리만 쓴다(UUID는 Go 1.27 표준 `uuid`). `app`은 기술 기반이 필요하면(트랜잭션 실행, 시계, 이벤트 발행, 작업 등록) **자기 `app`에 포트 인터페이스를 선언**하고 `platform` 구현을 조립 루트에서 주입받는다 | 아키텍처 5.2절(app의 의존 대상은 자기 domain과 다른 컨텍스트 api뿐) | `depguard` |
-| DEP-03 | 컨텍스트 간 조회 포트는 소비자 `app`이 선언한다. 순방향(소비자 → 제공자)은 **소비자의 `adapter/<제공자>`가 제공자 `api`를 호출**해 구현한다(예: `schedule/adapter/member`). 역방향(아키텍처 5.3절의 "ACTIVE 공유 범위"처럼 제공자가 의존 방향상 소비자보다 위인 경우)만 **제공자의 `adapter/<소비자>`가 구현**하고, 그 포트가 주고받는 경계 타입은 소비자 `api`에 둔다(예: 공유 범위 타입은 `schedule/api`, 구현은 `sharing/adapter/schedule`) | 아키텍처 5.3·5.4절, ADR-08 | `depguard`, 리뷰 |
+| DEP-03 | 컨텍스트 간 조회 포트는 소비자 `app`이 선언한다. 순방향(소비자 → 제공자)은 **소비자의 `adapter/<제공자>`가 제공자 `api`를 호출**해 구현한다(예: `schedule/adapter/member`). 역방향(아키텍처 5.3절의 "ACTIVE 공유 범위"처럼 제공자가 의존 방향상 소비자보다 위인 경우)만 **제공자의 `adapter/<소비자>`가 구현**하고, 그 포트가 주고받는 경계 타입은 소비자 `api`에 둔다(예: 공유 범위 타입은 `schedule/api`, 구현은 `sharing/adapter/schedule`). 소비자 `app`이 소비자 `api`의 경계 타입을 쓰는 것은 3.1절 허용표가 허용하며(Q-302), 그 `api`는 `app`을 가져오지 않는다(예: `schedule/api`는 표준 라이브러리와 uuid만 쓴다. `member/api`는 `member/app`·`domain`을 쓰므로 `member/app`이 `member/api`를 가져오지 않는다) | 아키텍처 5.3·5.4절, ADR-08 | `depguard`, 리뷰 |
 | DEP-04 | 컨텍스트 간 통신은 세 방식만 쓴다: (1) 동기 조회 포트 (2) 같은 트랜잭션 안의 동기 도메인 이벤트(아키텍처 5.4절의 4종만) (3) River 아웃박스 작업(메일만). 다른 컨텍스트의 테이블을 SQL로 읽거나 쓰지 않는다. 쿼리 파일 `db/queries/X.sql`은 데이터 모델 2.1절에서 X가 소유한 테이블만 참조한다. **유일한 예외**는 데이터 모델 Q-191의 정합성 점검 중 SQL로 하는 C1, C2, C3, C5이며, 읽기 전용 점검 패키지 `internal/consistency`와 쿼리 파일 `db/queries/consistency.sql`에만 둔다(아래 조건, [결정] Q-254). 조건: (1) `SELECT`만 쓰고 쓰기 SQL(`INSERT`, `UPDATE`, `DELETE`, `MERGE`, DDL, `SELECT ... FOR UPDATE/SHARE`)을 두지 않으며, 점검은 읽기 전용 트랜잭션(`READ ONLY`)에서 실행한다 (2) 어느 컨텍스트의 `domain`·`app`·`adapter`·`api`도 가져오지 않고, 다른 패키지도 `internal/consistency`를 가져오지 않는다(조립 루트만 예외) (3) 결과는 WARN 로그(레코드 ID만)와 지표·경보로만 내고 자동 수정하지 않는다(데이터 모델 Q-191). 도메인 계산이 필요한 C4(파생 값 표본 재계산)는 예외가 아니며 `schedule/adapter/jobs`가 한다 | 아키텍처 P3, 5.3·5.4절, ADR-07, ADR-08, 데이터 모델 Q-191·4.6절 | sqlc 설정을 컨텍스트별로 분리(생성 코드가 다른 컨텍스트 패키지에 없음), `depguard`(`internal/consistency` 전용 규칙: 컨텍스트 패키지 전부 거부, 다른 패키지의 `internal/consistency` 가져오기 거부, `cmd/tcalendar`만 허용), `scripts/` 테이블 소유 점검([결정] Q-249. `consistency.sql`은 소유 검사 대신 `SELECT` 전용 검사), 읽기 전용 트랜잭션(쓰기 시도는 DB가 25006으로 거부), 리뷰 |
 | DEP-05 | **유스케이스 메서드 1개 = 트랜잭션 1개.** 트랜잭션은 `app` 서비스 메서드가 시작·종료한다. 핸들러, 저장소, 이벤트 구독자는 트랜잭션을 시작하지 않고 전달받은 `context.Context`의 트랜잭션을 쓴다. 이벤트 구독 순서는 조립 루트에서만 등록한다(탈퇴 순서는 아키텍처 5.5절) | ADR-08, 아키텍처 5.5절, Q-186(잠금 순서) | 저장소 함수 시그니처(트랜잭션 없는 풀 직접 접근 금지, `forbidigo`로 `pgxpool.Pool` 직접 호출을 `platform/db` 밖에서 금지), 통합 시험 |
 | DEP-06 | 외부 라이브러리는 정해진 패키지에서만 가져온다: Gin → `X/adapter/http`, `platform/httpx`, `platform/auth` · pgx, sqlc 생성 코드 → `X/adapter/postgres`, `platform/db`, `internal/consistency`(자기 생성 코드만, Q-254) · River → `X/adapter/jobs`, `platform/jobs`, `internal/consistency`(점검 주기 작업 워커) · go-mail → `platform/mail` · golang-jwt → `platform/auth` · argon2(`x/crypto`) → `platform/auth`(`member/app`의 해시 포트 구현) · Prometheus → `platform/httpx`, `platform/jobs`, `internal/consistency`(점검 결과 지표) | 교체·업그레이드 영향 범위를 한정한다(ADR-09, ADR-10, ADR-11) | `depguard`(모듈별 허용 경로) |
@@ -507,6 +510,9 @@ frontend/
 | Q-258 | 의존성 자동 갱신은 어떻게 하는가? (v0.3, 사용자 확인) | Dependabot을 쓴다. `.github/dependabot.yml`에서 Go 모듈(`backend/`), npm(`frontend/`), GitHub Actions(커밋 SHA 고정 포함)를 매주 갱신 PR로 받는다. 갱신 PR도 일반 PR과 같은 필수 검사와 리뷰(TEST-08)를 거치며 자동 병합하지 않는다 | DEP-12, OPS-05, Q-253 |
 | Q-273 | 커버리지 기준은? (v0.4, 사용자 결정, Q-245 대체) | 문장 기준으로 Task나 PR이 만들거나 바꾼 코드의 커버리지가 90% 이상이어야 한다. 생성 코드와 실행 로직이 없는 조립 코드는 집계에서 빼고, 뺀 대상을 PR에 적는다. 마이그레이션 SQL·설정처럼 잴 수 없는 산출물은 완료 조건 검증으로 판정한다. `schedule/domain/localtime`은 DST·시간대 계산이 몰려 있어 95% 이상을 유지한다. 근거: develop-task 스킬의 Task 단위 검증 기준과 맞춘다 | TEST-07, Q-245, .claude/skills/develop-task |
 | Q-299 | 디자인 토큰을 어디에 두고 어떻게 강제하는가? (v0.5, 스타일 가이드 v0.1 제안을 사용자 확정) | 토큰은 `src/shared/ui/tokens/`, 자체 호스팅 글꼴은 `src/shared/ui/fonts/`에 둔다. 색 값은 토큰 폴더 밖에서 쓰지 않고 ESLint로 막는다(CODE-10). 컴포넌트는 의미 토큰만 쓴다 | CODE-10, 스타일 가이드 8장 |
+| Q-302 | `X/app`이 같은 컨텍스트 `X/api`의 경계 타입을 가져올 수 있는가? (v0.6, BE-25 구현 중 DEP-03과 3.1절 표가 충돌해 사용자 결정, 2026-12-07) | 가져올 수 있다. 3.1절 `X/app` 행에 `X/api`의 경계 타입을 추가한다. 같은 컨텍스트 안 `X/app`↔`X/api` 순환은 금지하므로, `X/app`이 가져오는 `X/api`(예: `schedule/api`)는 `X/app`을 가져오지 않고, `X/api`가 `X/app`을 가져오는 컨텍스트(예: `member/api`의 `active.go`·조회 파사드)에서는 `X/app`이 `X/api`를 가져오지 않는다. `backend/.golangci.yml`의 schedule-app depguard 허용 목록에는 `schedule/api`가 이미 추가되어 있다 | DEP-03, 3.1, BE-25 |
+| Q-303 | SCR-09·SCR-10 오버레이의 검색 파라미터 이름과 형식은? (v0.7, 8.4절 항목을 FE-14 구현 중 확정, 2026-12-07) | 일정 ID는 `schedule` 하나로 둔다. 등록은 `?schedule=new`(선택으로 `startDate=YYYY-MM-DD`, `startTime=HH:mm`를 붙여 값을 채움, 이름은 API 필드와 같음), 상세(SCR-09)는 `?schedule=<일정 UUID>`, 편집(SCR-10)은 `?schedule=<일정 UUID>&edit=1`이다. 모르는 값, UUID가 아닌 ID, 잘못된 일자·시각은 열지 않거나 채우지 않는다. 열 때는 기록을 쌓고(뒤로 가기로 닫힘), 닫을 때는 현재 기록을 바꾼다(뒤로 가기가 폼을 다시 열지 않음). 필터 파라미터(API 설계 2.6절)와 겹치지 않고 열고 닫을 때 보존한다. 근거: 정적 내보내기라 동적 경로를 쓸 수 없고(DEP-10, Q-166), 상세와 편집이 같은 ID를 공유해 오가기 쉽다. 상수는 `shared/ui`의 `nav.ts`에 두어 `[+ 일정]`(AppShell)과 `features/schedule`이 함께 쓴다 | Q-166, DEP-10, 8.4 |
+| Q-305 | 반복 일정의 특정 회차 상세(SCR-09)는 어떤 검색 파라미터로 여는가? (v0.8, Q-303 보완, FE-16 구현 중 확정, 2026-12-07) | `?schedule=<일정 UUID>&occurrence=YYYY-MM-DD`(회차 시작 일자, EP-43의 회차 지정과 같은 값)이다. 값이 없거나 형식이 틀리면 서버의 기본 회차(Q-217)를 연다. 처음 열 때는 기록을 쌓고, 상세 안에서 이전·다음 회차로 옮길 때는 현재 기록을 바꾸며, 닫거나 편집(`edit=1`)을 열 때는 `occurrence`를 지운다. 상수는 Q-303의 다른 오버레이 파라미터와 같은 곳(`features/schedule`의 `overlayParams.ts`)에 둔다 | 회차 이동마다 기록이 쌓이면 뒤로 가기가 회차를 하나씩 되돌려 닫기 어렵다. 편집은 일정 전체 단위라 회차가 필요 없다 | Q-303, Q-217, EP-43, FE-16 |
 
 ### 8.2 [가정] 목록 (A-xx)
 
@@ -542,7 +548,6 @@ frontend/
 | 사항 | 근거 |
 |---|---|
 | `.golangci.yml`의 depguard 규칙 본문(컨텍스트 × 계층 나열)과 ESLint 기능별 `files` 설정 본문 | DEP-01~DEP-10 |
-| SCR-09·SCR-10 오버레이의 검색 파라미터 이름과 형식 | Q-166, API 설계 9.4절 |
 | 커서 인코딩·서명 방식, 조건 지문 계산 | API 설계 Q-205, 9.4절 |
 | NFR-10·NFR-12 지연 측정 방법(합성 데이터 생성기, 부하 도구)과 NFR-29 최소 응답 시간 값 | 아키텍처 10.6절, 데이터 모델 10.6절 |
 | 직전 OpenAPI 대비 깨는 변경 자동 감지 도구 | Q-201, OPS-09 |

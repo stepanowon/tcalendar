@@ -1,0 +1,72 @@
+# sqlc 설정(ADR-09, DEP-04, DEP-12). 실행: cd backend && go tool sqlc generate
+#
+# 컨텍스트마다 sql 블록 1개를 두고 queries와 out을 분리한다(DEP-04: 생성 코드가 다른 컨텍스트 패키지에 생기지 않음).
+#   member   : DB-05 (이 파일 최초 작성)
+#   schedule : DB-06에서 추가(db/queries/schedule.sql → internal/schedule/adapter/postgres/sqlc). DB-07·DB-08이 같은 파일에 쿼리 추가
+#   sharing  : DB-09에서 추가(db/queries/sharing.sql → internal/sharing/adapter/postgres/sqlc). schema는 00003_sharing.sql만이라
+#              members·categories 모델 타입이 생기지 않고, 그 테이블을 참조하는 쿼리는 generate가 거부한다(DEP-04)
+#
+# schema는 goose 마이그레이션 파일을 그대로 읽는다. sqlc는 `-- +goose Down` 아래 문장을 무시한다.
+# 블록마다 schema를 그 컨텍스트의 마이그레이션 파일로 한정한다(DEP-04). 디렉터리 전체를 주면 다른 컨텍스트
+# 테이블의 모델 타입(Category, Share 등)이 생성 코드에 생기고, 다른 컨텍스트 테이블을 참조하는 쿼리도
+# generate 단계에서 잡히지 않는다. 회원 테이블을 바꾸는 마이그레이션이 추가되면 이 목록에 덧붙인다.
+#
+# 타입 매핑 결정(아래 overrides, 모든 블록 공통):
+#   uuid NOT NULL        → uuid.UUID(Go 1.27 표준 라이브러리 "uuid", ADR-05·아키텍처 8장).
+#                          외부 UUID 라이브러리를 들이지 않는다. pgx/v5는 [16]byte를 바탕으로 한
+#                          이름 있는 배열 타입을 uuid로 인코딩·스캔한다(pgtype underlying array 처리).
+#   uuid NULL            → pgtype.UUID(sqlc 기본값 유지). 현재 회원 테이블에는 NULL 허용 uuid 컬럼이 없다.
+#   timestamptz NOT NULL → time.Time(pgtype.Timestamptz 대신). 업무 시각은 애플리케이션 시계 $now로 넣는다(Q-185).
+#   timestamptz NULL     → pgtype.Timestamptz(sqlc 기본값 유지, Valid로 NULL 구분).
+#   date                 → pgtype.Date(sqlc 기본값 유지, 종일 일정의 무한대 값 표현 가능, 데이터 모델 5.1절).
+#   그 밖의 NULL 허용 타입(text 등) → pgtype.*(sqlc 기본값 유지). 상태상 값이 반드시 있는 입력(가입 때의
+#                          이메일·표시 이름 등)은 쿼리에서 sqlc.arg(x)::text로 형변환해 매개변수를 string으로 받는다.
+version: "2"
+sql:
+  - engine: "postgresql"
+    schema:
+      - "db/migrations/00001_member.sql"
+    queries: "db/queries/member.sql"
+    gen:
+      go:
+        package: "sqlc"
+        out: "internal/member/adapter/postgres/sqlc"
+        sql_package: "pgx/v5"
+        emit_json_tags: false
+        emit_interface: false
+        emit_empty_slices: true
+  - engine: "postgresql"
+    schema:
+      - "db/migrations/00002_schedule.sql"
+    queries: "db/queries/schedule.sql"
+    gen:
+      go:
+        package: "sqlc"
+        out: "internal/schedule/adapter/postgres/sqlc"
+        sql_package: "pgx/v5"
+        emit_json_tags: false
+        emit_interface: false
+        emit_empty_slices: true
+  - engine: "postgresql"
+    schema:
+      - "db/migrations/00003_sharing.sql"
+    queries: "db/queries/sharing.sql"
+    gen:
+      go:
+        package: "sqlc"
+        out: "internal/sharing/adapter/postgres/sqlc"
+        sql_package: "pgx/v5"
+        emit_json_tags: false
+        emit_interface: false
+        emit_empty_slices: true
+overrides:
+  go:
+    overrides:
+      - db_type: "uuid"
+        go_type:
+          import: "uuid"
+          type: "UUID"
+      - db_type: "timestamptz"
+        go_type:
+          import: "time"
+          type: "Time"

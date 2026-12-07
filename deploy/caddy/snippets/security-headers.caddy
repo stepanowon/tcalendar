@@ -1,0 +1,13 @@
+# 공통 보안 헤더 조각(아키텍처 7.6절·NFR-28, OPS-02). 로컬·운영 Caddyfile이 함께 import한다.
+# Referrer-Policy: no-referrer는 URL 프래그먼트의 링크 값이 어디로도 새지 않게 하는 방어선이다(NFR-28).
+(security_headers) {
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		Cross-Origin-Resource-Policy "same-origin"
+		-Server
+	}
+}

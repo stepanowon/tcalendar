@@ -1,2 +1,15 @@
 # 외부 서비스 참고 캡처(저장소에 올리지 않음)
 .reference/
+
+# frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/coverage/
+frontend/next-env.d.ts
+frontend/*.tsbuildinfo
+
+# 로컬 설정·비밀(OPS-01). 예시 파일만 저장소에 둔다
+.env
+.env.*
+!.env.example

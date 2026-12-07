@@ -1,0 +1,143 @@
+/*
+ * Tailwind v4 @theme: 의미 토큰이 유틸리티가 된다. 팔레트는 var()로만 가리킨다 (스타일 가이드 8.1절).
+ * 'tailwindcss' 불러오기는 src/app/globals.css가 한다.
+ */
+@theme {
+  --color-*: initial; /* Tailwind 기본 색 제거 */
+  --color-transparent: transparent;
+  --color-current: currentcolor;
+
+  /* 배경 */
+  --color-bg-page: var(--palette-gray-50);
+  --color-bg-surface: var(--palette-gray-0);
+  --color-bg-subtle: var(--palette-gray-100);
+  --color-bg-muted: var(--palette-gray-200);
+  --color-bg-inverse: var(--palette-gray-900);
+  --color-bg-scrim: var(--palette-scrim);
+
+  /* 구분선 */
+  --color-border-subtle: var(--palette-gray-200);
+  --color-border-default: var(--palette-gray-300);
+  --color-border-input: var(--palette-gray-500);
+
+  /* 글자 */
+  --color-text-primary: var(--palette-gray-900);
+  --color-text-secondary: var(--palette-gray-700);
+  --color-text-muted: var(--palette-gray-600);
+  --color-text-disabled: var(--palette-gray-400);
+  --color-text-inverse: var(--palette-gray-0);
+  --color-text-link: var(--palette-blue-600);
+  --color-text-link-hover: var(--palette-blue-700);
+
+  /* 강조 */
+  --color-accent: var(--palette-blue-600);
+  --color-accent-hover: var(--palette-blue-700);
+  --color-accent-active: var(--palette-blue-800);
+  --color-accent-subtle: var(--palette-blue-50);
+  --color-focus-ring: var(--palette-blue-600);
+
+  /* 안내 */
+  --color-success-fg: var(--palette-green-700);
+  --color-success-bg: var(--palette-green-50);
+  --color-warning-fg: var(--palette-amber-800);
+  --color-warning-bg: var(--palette-amber-50);
+  --color-error-fg: var(--palette-red-600);
+  --color-error-bg: var(--palette-red-50);
+  --color-error-solid: var(--palette-red-600);
+  --color-error-solid-hover: var(--palette-red-800);
+  --color-info-fg: var(--palette-blue-700);
+  --color-info-bg: var(--palette-blue-50);
+
+  /* 진행 상태(3.3절) */
+  --color-status-todo-fg: var(--palette-gray-700);
+  --color-status-todo-bg: var(--palette-gray-100);
+  --color-status-doing-fg: var(--palette-blue-700);
+  --color-status-doing-bg: var(--palette-blue-50);
+  --color-status-done-fg: var(--palette-green-700);
+  --color-status-done-bg: var(--palette-green-50);
+  --color-status-overdue-fg: var(--palette-red-600);
+  --color-status-overdue-bg: var(--palette-red-50);
+
+  /* 일요일·공휴일·오늘·선택(3.4절) */
+  --color-sunday: var(--palette-red-600);
+  --color-holiday: var(--palette-red-600);
+  --color-bg-today: var(--palette-blue-25);
+  --color-today-pill: var(--palette-blue-600);
+  --color-today-pill-fg: var(--palette-gray-0);
+  --color-bg-selected: var(--palette-blue-50);
+  --color-selected-ring: var(--palette-blue-600);
+  --color-now-line: var(--palette-red-600);
+
+  /* 내 일정·공유받은 일정(3.5절) */
+  --color-event-own-bg: var(--palette-blue-100);
+  --color-event-own-bg-hover: var(--palette-blue-150);
+  --color-event-own-border: var(--palette-blue-600);
+  --color-event-own-fg: var(--palette-blue-900);
+  --color-event-own-badge: var(--palette-blue-600);
+  --color-event-shared-bg: var(--palette-orange-50);
+  --color-event-shared-bg-hover: var(--palette-orange-100);
+  --color-event-shared-border: var(--palette-orange-700);
+  --color-event-shared-fg: var(--palette-orange-900);
+  --color-event-shared-badge: var(--palette-orange-700);
+
+  /* 카테고리 색 세트(확장용, 3.6절) */
+  --color-category-1: var(--palette-category-1);
+  --color-category-2: var(--palette-category-2);
+  --color-category-3: var(--palette-category-3);
+  --color-category-4: var(--palette-category-4);
+  --color-category-5: var(--palette-category-5);
+  --color-category-6: var(--palette-category-6);
+  --color-category-7: var(--palette-category-7);
+  --color-category-8: var(--palette-category-8);
+  --color-category-9: var(--palette-category-9);
+  --color-category-10: var(--palette-category-10);
+
+  /* 중단점(4.3절, 5.2절) */
+  --breakpoint-*: initial;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+
+  /* 글꼴(4.1절) */
+  --font-sans:
+    'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+    'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+
+  /* 글자 크기(4.2절) */
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-md: 0.875rem;
+  --text-md--line-height: 1.25rem;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.125rem;
+  --text-xl--line-height: 1.625rem;
+  --text-2xl: 1.375rem;
+  --text-2xl--line-height: 1.875rem;
+
+  /* 모서리 반경(5.3절) */
+  --radius-*: initial;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-full: 9999px;
+
+  --shadow-*: initial;
+  --shadow-none: none;
+  --shadow-raised: 0 2px 8px rgb(27 35 48 / 0.12);
+  --shadow-overlay: 0 8px 24px rgb(27 35 48 / 0.16);
+}
+
+/* 밀도에 따라 바뀌는 본문·컨트롤 글자 크기(4.2절 text-body, text-control) */
+@utility text-body {
+  font-size: var(--text-body);
+  line-height: 1.25rem;
+}
+
+@utility text-control {
+  font-size: var(--text-control);
+  line-height: 1.25rem;
+}

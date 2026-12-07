@@ -1,0 +1,103 @@
+/*
+ * 디자인 토큰: 팔레트(원시 값)와 밀도 전환 변수. HEX는 이 디렉터리에만 둔다 (CODE-10, Q-299).
+ * 근거: docs/10-style-guide.md 3.1절, 3.6절, 5.3절, 5.4절, 8.1절
+ */
+:root {
+  color-scheme: light;
+
+  /* 중립(3.1절) */
+  --palette-gray-0: #ffffff;
+  --palette-gray-50: #f7f8fa;
+  --palette-gray-100: #f0f2f5;
+  --palette-gray-200: #e4e7ec;
+  --palette-gray-300: #cbd0d8;
+  --palette-gray-400: #9aa3b0;
+  --palette-gray-500: #7a8494;
+  --palette-gray-600: #5b6474;
+  --palette-gray-700: #4b5565;
+  --palette-gray-900: #1b2330;
+
+  /* 강조: 코발트 블루 */
+  --palette-blue-25: #f0f5fe;
+  --palette-blue-50: #e8f0fc;
+  --palette-blue-100: #dce8fb;
+  --palette-blue-150: #cfe0f9;
+  --palette-blue-600: #1c5fc4;
+  --palette-blue-700: #164ca0;
+  --palette-blue-800: #103a7d;
+  --palette-blue-900: #0f2e5e;
+
+  --palette-red-50: #fdecea;
+  --palette-red-600: #b42318;
+  --palette-red-800: #912018;
+  --palette-green-50: #e6f4ea;
+  --palette-green-700: #17703a;
+  --palette-amber-50: #fff4db;
+  --palette-amber-800: #7a4100;
+  --palette-orange-50: #fff0dd;
+  --palette-orange-100: #ffe6c7;
+  --palette-orange-700: #a84a00;
+  --palette-orange-900: #4a2200;
+
+  /* 가림막(3.2절) */
+  --palette-scrim: rgb(27 35 48 / 0.48);
+
+  /* 카테고리 색 세트: MVP에서는 쓰지 않는 확장용(3.6절) */
+  --palette-category-1: #c62828;
+  --palette-category-2: #b34700;
+  --palette-category-3: #8a6500;
+  --palette-category-4: #1e7a3c;
+  --palette-category-5: #0b7285;
+  --palette-category-6: #1c5fc4;
+  --palette-category-7: #7b3fb5;
+  --palette-category-8: #b0306e;
+  --palette-category-9: #7a5230;
+  --palette-category-10: #5b6474;
+
+  /* 상단 바 높이와 하단 탭 바 높이(5.2절) */
+  --size-topbar: 3rem;
+  --size-tabbar: 3.5rem;
+
+  /* 터치 대상 최소 크기(NFR-33) */
+  --size-touch: 2.75rem;
+
+  /* 아이콘(5.6절) */
+  --size-icon-xs: 0.75rem;
+  --size-icon-sm: 1rem;
+  --size-icon-md: 1.25rem;
+
+  /* 층(5.3절) */
+  --z-grid-sticky: 10;
+  --z-bar: 20;
+  --z-popover: 30;
+  --z-scrim: 40;
+  --z-dialog: 50;
+  --z-toast: 60;
+
+  /* 움직임(5.7절) */
+  --duration-fast: 120ms;
+  --duration-sheet: 200ms;
+
+  /* 밀도: 기본은 터치형(5.4절) */
+  --size-control-sm: 2.75rem;
+  --size-control-md: 2.75rem;
+  --size-control-lg: 3rem;
+  --text-control: 1rem;
+  --text-body: 0.875rem;
+}
+
+/* 조밀형은 마우스 환경의 데스크톱에서만 */
+@media (min-width: 64rem) and (pointer: fine) {
+  :root {
+    --size-control-sm: 1.75rem;
+    --size-control-md: 2rem;
+    --size-control-lg: 2.5rem;
+    --text-control: 0.8125rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --text-body: 0.8125rem;
+  }
+}

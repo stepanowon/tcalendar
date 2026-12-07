@@ -1,0 +1,125 @@
+# TCalendar 로컬 개발 구성(아키텍처 4.3절, 구조 원칙 Q-247).
+# dev 프로필: docker compose -f deploy/compose.yaml --profile dev up postgres
+# 전체: docker compose -f deploy/compose.yaml --profile dev up -d --build  (https://localhost:9443)
+# 로컬에 PostgreSQL 18을 직접 설치해 5432를 쓰는 경우와 겹치지 않게 호스트 포트 기본값은 5433이다.
+name: tcalendar
+
+services:
+  postgres:
+    profiles: ["dev"]
+    # 태그와 다이제스트로 고정한다(DEP-12).
+    image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    environment:
+      POSTGRES_DB: tcalendar
+      POSTGRES_USER: ${TC_DEV_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${TC_DEV_DB_PASSWORD:-postgres}
+      # 세션 시간대는 UTC(데이터 모델 Q-185). 애플리케이션 풀도 TimeZone=UTC로 연결한다.
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      - "127.0.0.1:${TC_DEV_DB_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  # 개발용 SMTP 수신기. 보낸 메일은 웹 UI(8025)에서 확인한다(아키텍처 4.3절). 외부로 발송하지 않는다.
+  mailpit:
+    profiles: ["dev"]
+    # 태그와 다이제스트로 고정한다(DEP-12).
+    image: axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+    ports:
+      - "127.0.0.1:${TC_DEV_SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${TC_DEV_MAILPIT_UI_PORT:-8025}:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 3s
+
+  # 마이그레이션(goose, River)을 먼저 적용하고 끝난다. app은 이것이 성공한 뒤 시작한다(아키텍처 4.3절 배포 순서).
+  migrate:
+    profiles: ["dev"]
+    build:
+      context: ../backend
+      dockerfile: ../deploy/docker/backend.Dockerfile
+    command: ["migrate"]
+    environment: &app-env
+      TC_ENV: development
+      TC_DATABASE_URL: postgres://${TC_DEV_DB_USER:-postgres}:${TC_DEV_DB_PASSWORD:-postgres}@postgres:5432/tcalendar?sslmode=disable
+      # serve 필수 설정(BE-13 ValidateServe). 서명 키는 저장소에 두지 않고 deploy/.env에서 받는다(OPS-01).
+      TC_HTTP_ADDR: ":8080"
+      TC_PUBLIC_ORIGIN: https://localhost:${TC_DEV_HTTPS_PORT:-9443}
+      TC_TRUSTED_PROXIES: ${TC_DEV_TRUSTED_PROXIES:-}
+      TC_JWT_KEY_ID: ${TC_DEV_JWT_KEY_ID:-dev-1}
+      TC_JWT_SECRET: ${TC_DEV_JWT_SECRET:?deploy/.env에 TC_DEV_JWT_SECRET(32바이트 이상)를 넣는다}
+      # 메일은 개발용 Mailpit으로 제출한다(TLS 없음, BE-12). 운영은 실제 SMTP 사업자 값을 주입한다.
+      TC_SMTP_HOST: mailpit
+      TC_SMTP_PORT: "1025"
+      TC_SMTP_TLS: none
+      TC_SMTP_FROM: ${TC_DEV_SMTP_FROM:-TCalendar <no-reply@tcalendar.localhost>}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  # Go 애플리케이션(serve). 호스트에 직접 열지 않고 Caddy가 /api로 전달한다.
+  app:
+    profiles: ["dev"]
+    build:
+      context: ../backend
+      dockerfile: ../deploy/docker/backend.Dockerfile
+    command: ["serve"]
+    environment: *app-env
+    expose:
+      - "8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_healthy
+
+  # Next.js 개발 서버(npm run dev). 호스트에 직접 열지 않고 Caddy가 /로 전달한다.
+  frontend:
+    profiles: ["dev"]
+    build:
+      context: ../frontend
+      dockerfile: ../deploy/docker/frontend-dev.Dockerfile
+    working_dir: /app
+    volumes:
+      - ../frontend:/app
+      # 호스트(Windows 등)의 node_modules·.next가 컨테이너 것을 덮지 않게 한다.
+      - frontend_node_modules:/app/node_modules
+      - frontend_next:/app/.next
+    environment:
+      WATCHPACK_POLLING: "true"
+    expose:
+      - "3000"
+
+  # 로컬 같은 출처 프록시. https://localhost:9443 (Q-252). 내부 CA 인증서는 caddy_data 볼륨에 저장된다.
+  caddy:
+    profiles: ["dev"]
+    # 태그와 다이제스트로 고정한다(DEP-12).
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile.local", "--adapter", "caddyfile"]
+    ports:
+      - "127.0.0.1:${TC_DEV_HTTPS_PORT:-9443}:443"
+    volumes:
+      - ./caddy:/etc/caddy:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+      - frontend
+
+volumes:
+  pgdata:
+  frontend_node_modules:
+  frontend_next:
+  caddy_data:
+  caddy_config:

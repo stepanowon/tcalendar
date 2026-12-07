@@ -1,0 +1,5 @@
+# frontend-dev.Dockerfile 전용 제외 목록(BuildKit). package*.json, .npmrc만 필요하다.
+*
+!package.json
+!package-lock.json
+!.npmrc

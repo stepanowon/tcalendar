@@ -1,0 +1,57 @@
+/*
+ * FullCalendar v7 적용(스타일 가이드 7.9절, Q-291). 라이브러리 CSS는 `components` 층에 불러와
+ * Tailwind 유틸리티(`utilities` 층, 일정 칩·칸 클래스)가 이긴다. 색 값은 의미 토큰만 가리킨다(CODE-10).
+ * 라이브러리 기본 팔레트(palette.css, HEX)는 불러오지 않고 아래에서 토큰으로 정한다.
+ */
+@import '@fullcalendar/react/skeleton.css' layer(components);
+@import '@fullcalendar/react/themes/classic/theme.css' layer(components);
+
+.tc-calendar {
+  --fc-classic-primary: var(--color-event-own-bg);
+  --fc-classic-primary-foreground: var(--color-event-own-fg);
+  --fc-classic-event: var(--color-event-own-bg);
+  --fc-classic-event-contrast: var(--color-event-own-fg);
+  --fc-classic-background-event: var(--color-bg-selected);
+  --fc-classic-background-event-opacity: 100%;
+  --fc-classic-background-event-foreground-opacity: 100%;
+  --fc-classic-highlight: var(--color-bg-selected);
+  --fc-classic-today: var(--color-bg-today);
+  --fc-classic-now: var(--color-now-line);
+  --fc-classic-small-dot-width: 8px;
+  --fc-classic-large-dot-width: 10px;
+  --fc-classic-background: var(--color-bg-surface);
+  --fc-classic-faint: var(--color-bg-subtle);
+  --fc-classic-muted: var(--color-bg-subtle);
+  --fc-classic-strong: var(--color-bg-muted);
+  --fc-classic-foreground: var(--color-text-primary);
+  --fc-classic-faint-foreground: var(--color-text-muted);
+  --fc-classic-muted-foreground: var(--color-text-muted);
+  --fc-classic-border: var(--color-border-subtle);
+  --fc-classic-border-style: solid;
+  --fc-classic-strong-border: var(--color-border-default);
+  --fc-classic-ring-color: var(--color-focus-ring);
+  --fc-classic-button: var(--color-bg-surface);
+  --fc-classic-button-border: var(--color-border-input);
+  --fc-classic-button-strong: var(--color-bg-subtle);
+  --fc-classic-button-strong-border: var(--color-border-input);
+  --fc-classic-button-outline: var(--color-focus-ring);
+  --fc-classic-button-foreground: var(--color-text-primary);
+  --fc-sticky-header-footer-z: 10;
+  --fc-popover-z: 30;
+}
+
+/*
+ * 터치 끌기(AC-30, Q-87, 와이어프레임 6.6절 ①). 길게 누르기 전의 쓸기는 화면 스크롤이므로 칩의 touch-action은
+ * 기본 이동(pan)만 허용하고 확대는 막는다. 길게 눌러 끌기가 시작되면 라이브러리와 useTouchScrollLock이
+ * touchmove를 막아 스크롤을 멈춘다. 길게 누를 때 나오는 글자 선택·iOS 호출 메뉴는 끈다.
+ */
+.tc-calendar [class*='cursor-grab'] {
+  touch-action: pan-x pan-y;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.tc-calendar[data-dragging] {
+  touch-action: none;
+  overscroll-behavior: contain;
+}

@@ -1,0 +1,46 @@
+@import 'tailwindcss';
+@import '../shared/ui/tokens/tokens.css';
+@import '../shared/ui/tokens/theme.css';
+@import '../shared/ui/fonts/pretendard.css';
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-bg-page);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.25rem;
+    /* 한국어는 단어 단위로 줄바꿈한다(4.4절) */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    /* 페이지 전체 가로 스크롤 없음(NFR-02). 격자 안쪽 스크롤은 각 격자가 맡는다 */
+    overflow-x: clip;
+  }
+
+  /* 모든 대화형 요소에 포커스 윤곽(6.1절, NFR-31) */
+  :focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* 숫자는 고정폭(4.3절) */
+  time,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
