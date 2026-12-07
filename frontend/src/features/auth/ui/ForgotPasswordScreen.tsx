@@ -36,7 +36,12 @@ export function ForgotPasswordScreen() {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-xl font-bold text-text-primary">비밀번호 재설정</h1>
-      <form onSubmit={(e) => void onSubmit(e)} noValidate className="flex flex-col gap-4">
+      <form
+        method="post"
+        onSubmit={(e) => void onSubmit(e)}
+        noValidate
+        className="flex flex-col gap-4"
+      >
         <TextField
           label="로그인 식별자 또는 이메일"
           id="forgot-loginIdOrEmail"

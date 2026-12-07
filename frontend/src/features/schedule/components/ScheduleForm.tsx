@@ -208,6 +208,7 @@ export function ScheduleForm({
   return (
     <>
       <form
+        method="post"
         id={SCHEDULE_FORM_ID}
         onSubmit={(e) => void onSubmit(e)}
         noValidate

@@ -95,7 +95,7 @@ export function SendRequestScreen() {
     <div className="mx-auto w-full max-w-2xl space-y-6">
       <h1 className="text-xl font-semibold text-text-primary">{requestFormLabels.heading}</h1>
 
-      <form onSubmit={(e) => void submitFind(e)} noValidate className="space-y-2">
+      <form method="post" onSubmit={(e) => void submitFind(e)} noValidate className="space-y-2">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
           <div className="min-w-0 flex-1">
             <TextField
@@ -117,7 +117,7 @@ export function SendRequestScreen() {
       </form>
 
       {found ? (
-        <form onSubmit={(e) => void submitSend(e)} noValidate className="space-y-4">
+        <form method="post" onSubmit={(e) => void submitSend(e)} noValidate className="space-y-4">
           <p className="wrap-anywhere text-body text-text-primary">
             {requestFormLabels.foundPrefix}{' '}
             <span className="font-semibold">{found.displayName}</span>

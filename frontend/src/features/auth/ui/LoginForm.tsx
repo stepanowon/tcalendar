@@ -43,7 +43,12 @@ export function LoginForm({ next }: { next?: string | null }) {
   );
 
   return (
-    <form onSubmit={(e) => void onSubmit(e)} noValidate className="flex flex-col gap-4">
+    <form
+      method="post"
+      onSubmit={(e) => void onSubmit(e)}
+      noValidate
+      className="flex flex-col gap-4"
+    >
       <ErrorSummary errors={summary} />
       <TextField
         label={LABELS.loginId}

@@ -75,7 +75,7 @@ export function CategoryNameForm({
   });
 
   return (
-    <form onSubmit={(e) => void submit(e)} noValidate className="space-y-2">
+    <form method="post" onSubmit={(e) => void submit(e)} noValidate className="space-y-2">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
         <div className="min-w-0 flex-1">
           <TextField

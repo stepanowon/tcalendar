@@ -55,7 +55,7 @@ export function EmailSection({ open }: { open: boolean }) {
   });
 
   return (
-    <form onSubmit={(e) => void submit(e)} noValidate className="space-y-4">
+    <form method="post" onSubmit={(e) => void submit(e)} noValidate className="space-y-4">
       <TextField
         type="email"
         label={securityLabels.newEmail}

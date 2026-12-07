@@ -78,7 +78,12 @@ export function SignupScreen() {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-xl font-bold text-text-primary">회원 가입</h1>
-      <form onSubmit={(e) => void onSubmit(e)} noValidate className="flex flex-col gap-4">
+      <form
+        method="post"
+        onSubmit={(e) => void onSubmit(e)}
+        noValidate
+        className="flex flex-col gap-4"
+      >
         <ErrorSummary errors={summary} />
         {formError ? (
           <div ref={formErrorRef} tabIndex={-1} className="outline-none">

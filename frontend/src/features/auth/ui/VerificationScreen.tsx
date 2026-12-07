@@ -59,7 +59,12 @@ export function VerificationScreen() {
         </>
       ) : null}
 
-      <form onSubmit={(e) => void onSubmit(e)} noValidate className="flex flex-col gap-4">
+      <form
+        method="post"
+        onSubmit={(e) => void onSubmit(e)}
+        noValidate
+        className="flex flex-col gap-4"
+      >
         <h2 className="text-base font-bold text-text-primary">메일이 오지 않나요?</h2>
         <TextField
           label="로그인 식별자"

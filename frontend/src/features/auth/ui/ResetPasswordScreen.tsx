@@ -86,7 +86,12 @@ export function ResetPasswordScreen() {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-xl font-bold text-text-primary">새 비밀번호 설정</h1>
-      <form onSubmit={(e) => void onSubmit(e)} noValidate className="flex flex-col gap-4">
+      <form
+        method="post"
+        onSubmit={(e) => void onSubmit(e)}
+        noValidate
+        className="flex flex-col gap-4"
+      >
         <ErrorSummary
           errors={message ? [{ inputId: PASSWORD_ID, label: '새 비밀번호', message }] : []}
         />

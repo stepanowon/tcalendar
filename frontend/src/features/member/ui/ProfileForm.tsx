@@ -59,7 +59,7 @@ export function ProfileForm({ member, timeZones }: { member: Member; timeZones: 
   });
 
   return (
-    <form onSubmit={(e) => void submit(e)} noValidate className="space-y-4">
+    <form method="post" onSubmit={(e) => void submit(e)} noValidate className="space-y-4">
       <TextField
         label={memberLabels.displayName}
         required
