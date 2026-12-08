@@ -1,9 +1,9 @@
 {
   "vp": "mobile",
   "group": "category",
-  "suffix": "11",
-  "finishedAt": "2026-12-07T06:14:15.766Z",
-  "seconds": 63,
+  "suffix": "52",
+  "finishedAt": "2026-12-08T02:51:23.693Z",
+  "seconds": 50,
   "results": [
     {
       "sc": "SC-20",
@@ -82,7 +82,7 @@
       "step": "2 삭제 확정",
       "expect": "일정 4건은 '기본'으로 옮겨지고, 지수와의 관계는 {출장}, 도윤과의 관계는 철회됨(범위 소멸)",
       "result": "PASS",
-      "note": "{\"receiving\":[{\"shareId\":\"01a24f23-4458-792c-b920-4fe813ecb5f1\",\"sharer\":{\"displayName\":\"김민호\",\"loginId\":null,\"withdrawn\":false},\"scope\":[{\"id\":\"01a24f23-428c-7f5e-8e20-dbc6f318e691\",\"name\":\"출장\",\"initi",
+      "note": "{\"receiving\":[{\"shareId\":\"01a2538f-f16f-7cf6-a864-980b966b8009\",\"sharer\":{\"displayName\":\"김민호\",\"loginId\":null,\"withdrawn\":false},\"scope\":[{\"id\":\"01a2538f-f0eb-7952-bfb4-9f4242953a51\",\"name\":\"출장\",\"initi",
       "shot": "SC-21_deleted.png"
     },
     {
@@ -98,7 +98,7 @@
       "step": "4 도윤 조회",
       "expect": "민호의 일정과 공유자 '김민호'가 사라지고 공유 관계 화면에 철회됨(범위 소멸)",
       "result": "PASS",
-      "note": "공유 받은 받은 요청 보낸 요청 보낸 요청 관계 공유 관계 공유받는 중 (0) 공유받는 관계가 없습니다. 내가 공유 중 (0) 공유 중인 관계가 없습니다. 철회된 관계 기록 (1) 김민호 철회됨 | 종료 사유: 범위 소멸 철회 시각 2026-12-07 15:14",
+      "note": "공유 받은 받은 요청 보낸 요청 보낸 요청 관계 공유 관계 공유받는 중 (0) 공유받는 관계가 없습니다. 내가 공유 중 (0) 공유 중인 관계가 없습니다. 철회된 관계 기록 (1) 김민호 철회됨 | 종료 사유: 범위 소멸 철회 시각 2026-12-08 11:51",
       "shot": "SC-21_scope_vanished.png"
     }
   ]
