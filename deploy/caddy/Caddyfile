@@ -4,6 +4,11 @@
 #   TC_SITE_ADDRESS      서비스 도메인(예: calendar.example.com). Caddy가 공인 인증서를 자동으로 받는다.
 #   TC_CSP_SCRIPT_HASHES 정적 내보내기 산출물의 인라인 스크립트 해시 목록(예: 'sha256-...' 'sha256-...'). 없으면 빈 값.
 # 정적 자산은 /srv/tcalendar/web(배포 스크립트가 마지막에 바꾸는 링크, Next.js 정적 내보내기 out/), /api는 Go 인스턴스 2개(8081, 8082)로 보낸다.
+# 인증서: 사이트 주소가 도메인이면 Caddy가 공인 인증서를 자동으로 받고 갱신한다(deploy/tls-certificate.md).
+
+# 서버별 전역 옵션(ACME 이메일, 시험용 CA, DNS 인증 등). 배포가 덮어쓰지 않는 곳이며 없으면 건너뛴다.
+# 전역 옵션 블록은 Caddyfile의 맨 앞이어야 하므로 이 import를 첫 줄에 둔다.
+import /etc/caddy/tcalendar.d/*.caddy
 
 import snippets/*.caddy
 

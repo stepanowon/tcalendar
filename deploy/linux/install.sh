@@ -44,6 +44,8 @@ EOF
 
 # Caddy 설정(운영 Caddyfile과 공통 조각)
 install -d -o root -g root -m 0755 /etc/caddy/snippets
+# 서버별 Caddy 전역 옵션(ACME 이메일 등, deploy/tls-certificate.md). 배포가 덮어쓰지 않는다.
+install -d -o root -g root -m 0755 /etc/caddy/tcalendar.d
 install -o root -g root -m 0644 "${caddy_src}/Caddyfile" /etc/caddy/Caddyfile
 install -o root -g root -m 0644 "${caddy_src}"/snippets/*.caddy /etc/caddy/snippets/
 

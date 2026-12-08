@@ -19,6 +19,7 @@
 | `/srv/tcalendar/web` | Caddy가 내보내는 정적 자산(심볼릭 링크) |
 | `/etc/tcalendar/tcalendar.env` | Go 애플리케이션 환경 변수(비밀 포함, `root:tcalendar 0640`). 예시: `linux/tcalendar.env.example` |
 | `/etc/caddy/tcalendar.env` | Caddy가 쓰는 값(`TC_SITE_ADDRESS`, `TC_CSP_SCRIPT_HASHES`). 예시: `linux/caddy.env.example` |
+| `/etc/caddy/tcalendar.d/*.caddy` | 서버별 Caddy 전역 옵션(ACME 이메일, 시험용 CA, DNS 인증). 배포가 덮어쓰지 않는다([tls-certificate.md](tls-certificate.md)) |
 | `/var/log/tcalendar/` | 애플리케이션 로그 파일(일 단위, `TC_LOG_RETENTION_DAYS` 동안 보존) |
 | `/var/log/caddy/tcalendar-access.log` | Caddy 접근 로그 |
 
@@ -47,7 +48,7 @@ deploy/build-release.sh            # 버전을 비우면 git describe 값
    `tcalendar` 시스템 계정, 디렉터리, systemd 유닛, Caddy 설정과 drop-in(`/etc/systemd/system/caddy.service.d/tcalendar.conf`)을 설치하고 서비스를 부팅 시 시작하도록 켠다. 다시 실행해도 되며 있는 환경 파일은 덮어쓰지 않는다.
 4. 환경 파일을 채운다.
    - `/etc/tcalendar/tcalendar.env`: `TC_DATABASE_URL`, `TC_PUBLIC_ORIGIN`, `TC_JWT_KEY_ID`·`TC_JWT_SECRET`(32바이트 이상, 예: `openssl rand -base64 48`), SMTP 값. `TC_HTTP_ADDR`는 넣지 않는다(유닛 이름의 포트를 쓴다).
-   - `/etc/caddy/tcalendar.env`: `TC_SITE_ADDRESS`(서비스 도메인). Caddy가 공인 인증서를 자동으로 받으므로 80·443 포트를 연다.
+   - `/etc/caddy/tcalendar.env`: `TC_SITE_ADDRESS`(서비스 도메인). Caddy가 공인 인증서를 자동으로 받으므로 80·443 포트를 연다. DNS·방화벽 준비, ACME 이메일, 시험용 CA, 발급 확인은 [tls-certificate.md](tls-certificate.md)를 본다.
 
 ## 3. 배포
 

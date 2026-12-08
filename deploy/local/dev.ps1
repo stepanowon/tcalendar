@@ -20,10 +20,13 @@
   다시 빌드하고, 성공하면 마이그레이션을 적용한 뒤 Go 서버를 새 바이너리로 바꿔 띄운다. 빌드가 실패하면
   지금 서버를 그대로 두고 오류를 watch 로그에 남긴다. 프론트엔드는 Next.js 개발 서버가 스스로 다시 읽는다.
   pwsh deploy/local/dev.ps1 down       # 띄운 프로세스를 모두 끝낸다(DB 데이터는 그대로)
+  pwsh deploy/local/dev.ps1 run api    # 구성 요소 하나를 이 셸에서 포그라운드로 실행(api | web | caddy | mailpit).
+                                       # 출력은 콘솔로 나오고 셸을 끝내면 함께 끝난다. 도구·IDE의 작업으로 띄울 때 쓴다.
+                                       # run api는 소스 감시도 함께 한다(-NoWatch로 끔). status·down은 그대로 쓴다.
 #>
 param(
   [Parameter(Position = 0)]
-  [ValidateSet('up', 'down', 'status', 'restart-api', 'restart-web', 'migrate', 'logs', 'watch-api')]
+  [ValidateSet('up', 'down', 'status', 'restart-api', 'restart-web', 'migrate', 'logs', 'watch-api', 'run')]
   [string]$Command = 'up',
   [Parameter(Position = 1)]
   [ValidateSet('api', 'watch', 'web', 'caddy', 'mailpit')]
@@ -371,6 +374,111 @@ function Show-Status {
   if ($UseMailpit) { Write-Host "메일 확인  http://127.0.0.1:$($Cfg.MailpitPort)" }
 }
 
+# ---------------------------------------------------------------- 포그라운드 실행(run)
+# 이 셸 프로세스를 구성 요소의 PID로 기록해 status·down이 그대로 동작하게 한다(down은 이 셸과 자식을 함께 끝낸다).
+function Register-Foreground([string[]]$Names) {
+  foreach ($n in $Names) { Set-Content -Path (Get-PidFile $n) -Value $PID -NoNewline }
+}
+function Unregister-Foreground([string[]]$Names) {
+  foreach ($n in $Names) {
+    $file = Get-PidFile $n
+    if ((Test-Path $file) -and ((Get-Content $file -Raw) -eq "$PID")) { Remove-Item $file -ErrorAction SilentlyContinue }
+  }
+}
+
+function Start-ServeChild {
+  Write-WatchLog 'api serve 시작'
+  return Start-Process -FilePath $ApiBin -ArgumentList 'serve' -WorkingDirectory $Repo -NoNewWindow -PassThru
+}
+
+function Stop-ServeChild($Child) {
+  if ($Child -and -not $Child.HasExited) {
+    Stop-Process -Id $Child.Id -Force -ErrorAction SilentlyContinue
+    $Child.WaitForExit(5000) | Out-Null
+  }
+}
+
+function Invoke-RunApi {
+  if (Get-Running 'api') { throw 'api가 이미 실행 중이다. 먼저 dev.ps1 down' }
+  Assert-PortFree ([int]$Cfg.ApiPort) 'Go 애플리케이션'
+  Initialize-Database
+  Set-AppEnvironment
+  Invoke-Migrate (Build-Api)
+  $names = $NoWatch ? @('api') : @('api', 'watch')
+  Register-Foreground $names
+  $child = Start-ServeChild
+  try {
+    if ($NoWatch) { $child.WaitForExit(); return }
+    Write-WatchLog 'backend/ 감시 시작(.go, .sql, go.mod, go.sum)'
+    $last = Get-BackendFingerprint
+    $reported = $false
+    while ($true) {
+      Start-Sleep -Milliseconds 1000
+      if ($child.HasExited -and -not $reported) {
+        Write-WatchLog "api serve 종료(코드 $($child.ExitCode)). 소스를 고치면 다시 빌드해 띄운다."
+        $reported = $true
+      }
+      $now = Get-BackendFingerprint
+      if ($now -eq $last) { continue }
+      do { $last = $now; Start-Sleep -Milliseconds 600; $now = Get-BackendFingerprint } while ($now -ne $last)
+      Write-WatchLog '소스 변경 감지: 다시 빌드'
+      $next = Join-Path $RunDir "tcalendar-next$ExeSuffix"
+      try { Build-Api $next | Out-Null }
+      catch { Write-WatchLog '빌드 실패: 지금 서버를 그대로 둔다. 소스를 고치면 다시 빌드한다.'; continue }
+      Stop-ServeChild $child
+      for ($i = 0; $i -lt 20; $i++) {
+        try { Move-Item -Force $next $ApiBin -ErrorAction Stop; break } catch { Start-Sleep -Milliseconds 250 }
+      }
+      try { Invoke-Migrate $ApiBin } catch { Write-WatchLog "마이그레이션 실패: $($_.Exception.Message)"; continue }
+      $child = Start-ServeChild
+      $reported = $false
+    }
+  }
+  finally {
+    Stop-ServeChild $child
+    Unregister-Foreground $names
+  }
+}
+
+function Invoke-RunTool([string]$Name, [string]$File, [string[]]$Arguments, [string]$WorkDir) {
+  if (Get-Running $Name) { throw "$Name 이(가) 이미 실행 중이다. 먼저 dev.ps1 down" }
+  Register-Foreground @($Name)
+  Push-Location $WorkDir
+  try { & $File @Arguments }
+  finally { Pop-Location; Unregister-Foreground @($Name) }
+}
+
+function Invoke-Run {
+  [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+  switch ($Name) {
+    'api' { Invoke-RunApi }
+    'web' {
+      Assert-PortFree ([int]$Cfg.WebPort) 'Next.js 개발 서버'
+      $npm = Find-Tool 'npm' @() 'Node 24(npm 포함)를 설치한다.'
+      $front = Join-Path $Repo 'frontend'
+      if (-not (Test-Path (Join-Path $front 'node_modules'))) {
+        Push-Location $front
+        try { & $npm ci; if ($LASTEXITCODE -ne 0) { throw 'npm ci 실패' } } finally { Pop-Location }
+      }
+      Invoke-RunTool 'web' $npm @('run', 'dev', '--', '--hostname', '127.0.0.1', '--port', $Cfg.WebPort) $front
+    }
+    'caddy' {
+      Assert-PortFree ([int]$Cfg.HttpsPort) 'Caddy'
+      $caddy = Find-Tool 'caddy' @() 'Caddy를 설치한다(예: winget install CaddyServer.Caddy).'
+      $env:TC_DEV_HTTPS_PORT = $Cfg.HttpsPort
+      $env:TC_DEV_API_UPSTREAM = "127.0.0.1:$($Cfg.ApiPort)"
+      $env:TC_DEV_WEB_UPSTREAM = "127.0.0.1:$($Cfg.WebPort)"
+      Invoke-RunTool 'caddy' $caddy @('run', '--config', 'Caddyfile.local', '--adapter', 'caddyfile') (Join-Path $Repo 'deploy' 'caddy')
+    }
+    'mailpit' {
+      if (-not $UseMailpit) { Write-Host "메일은 실제 SMTP($($Cfg.MailHost))로 보낸다. Mailpit을 띄우지 않는다."; return }
+      Assert-PortFree ([int]$Cfg.SmtpPort) 'Mailpit SMTP'
+      $mailpit = Find-Tool 'mailpit' @() 'Mailpit을 설치한다(예: winget install axllent.mailpit).'
+      Invoke-RunTool 'mailpit' $mailpit @('--smtp', "127.0.0.1:$($Cfg.SmtpPort)", '--listen', "127.0.0.1:$($Cfg.MailpitPort)") $Repo
+    }
+  }
+}
+
 # ---------------------------------------------------------------- 명령
 switch ($Command) {
   'up' {
@@ -403,6 +511,7 @@ switch ($Command) {
     Invoke-Migrate (Build-Api)
   }
   'watch-api' { Invoke-WatchApi }
+  'run' { Invoke-Run }
   'logs' {
     $log = Get-LogFile $Name
     if (-not (Test-Path $log)) { throw "$Name 로그가 없다($log)" }

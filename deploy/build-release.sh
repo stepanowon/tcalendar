@@ -33,7 +33,7 @@ cp -R "${repo}/frontend/out" "${stage}/web"
 
 echo "3/3 배포 구성 묶기"
 cp -R "${repo}/deploy/caddy" "${repo}/deploy/linux" "${stage}/deploy/"
-cp "${repo}/deploy/README.md" "${stage}/deploy/README.md"
+cp "${repo}/deploy/README.md" "${repo}/deploy/tls-certificate.md" "${stage}/deploy/"
 chmod +x "${stage}/deploy/linux/"*.sh "${stage}/bin/tcalendar"
 
 tar -C "${repo}/dist" -czf "${repo}/dist/${name}.tar.gz" "${name}"

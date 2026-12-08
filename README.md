@@ -85,6 +85,19 @@ pwsh deploy/local/dev.ps1 migrate       # 마이그레이션만 적용
 pwsh deploy/local/dev.ps1 down          # 모두 중지(DB 데이터는 PostgreSQL에 남는다)
 ```
 
+#### 구성 요소를 하나씩 포그라운드로 실행 (`run`)
+
+`up`은 프로세스를 셸에서 떼어 띄우므로 세션을 닫아도 계속 돈다. 터미널 탭, IDE 작업, Claude Code 백그라운드 작업처럼 실행 도구가 프로세스를 직접 관리하게 하려면 구성 요소마다 `run`으로 띄운다. 출력은 그 콘솔로 나오고, 셸을 끝내면 함께 끝난다.
+
+```powershell
+pwsh deploy/local/dev.ps1 run api      # DB 준비·빌드·마이그레이션 후 serve, 소스 감시 포함(-NoWatch로 끔)
+pwsh deploy/local/dev.ps1 run web      # Next.js 개발 서버
+pwsh deploy/local/dev.ps1 run caddy    # https://localhost:9443
+pwsh deploy/local/dev.ps1 run mailpit  # 실제 SMTP를 지정하지 않았을 때만
+```
+
+`status`와 `down`은 두 방식 모두에 쓴다.
+
 #### 코드 변경 반영
 
 - **백엔드**는 저장하면 자동으로 반영된다. `up`이 띄운 감시 프로세스(`watch`)가 `backend/` 아래 `.go`, `.sql`(마이그레이션·쿼리), `go.mod`, `go.sum`의 변경을 1초 간격으로 확인한다. 바뀌면 새 바이너리를 빌드하고, 성공하면 서버를 멈춘 뒤 마이그레이션을 적용하고 새 바이너리로 다시 띄운다(보통 10초 안팎, 그동안 API는 잠시 응답하지 않는다).
@@ -202,7 +215,7 @@ npm run test:coverage
 
 ## 운영 배포
 
-운영은 Linux 서버(systemd)에 컨테이너 없이 올린다(아키텍처 Q-307). 자세한 절차는 [deploy/README.md](deploy/README.md)를 본다.
+운영은 Linux 서버(systemd)에 컨테이너 없이 올린다(아키텍처 Q-307). 자세한 절차는 [deploy/README.md](deploy/README.md)를, 공인 무료 인증서(Let's Encrypt) 적용은 [deploy/tls-certificate.md](deploy/tls-certificate.md)를 본다.
 
 ```bash
 deploy/build-release.sh                      # dist/tcalendar-<버전>-linux-amd64.tar.gz 생성
