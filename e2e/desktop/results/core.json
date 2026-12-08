@@ -39,7 +39,7 @@
     },
     {
       "sc": "SC-01",
-      "step": "3x 하이드레이션 전 제출(결함 재현)",
+      "step": "3x 하이드레이션 전 제출(결함 1 회귀 확인)",
       "expect": "화면이 막 열린 직후 로그인을 눌러도 비밀번호가 주소(URL)에 남지 않는다",
       "result": "PASS",
       "note": "제출 뒤 URL: https://localhost:9443/login",

@@ -213,7 +213,7 @@ async (page) => {
       const s = await shot(minho.p, 'verify_done');
       return { ok: /인증/.test(t) && /\/login|verify-email/.test(minho.p.url()), note: `메일 제목: ${m.subject} / 화면: ${t.slice(0, 150)} / URL ${minho.p.url()}`, shot: s };
     });
-    await check('3x 하이드레이션 전 제출(결함 재현)', '화면이 막 열린 직후 로그인을 눌러도 비밀번호가 주소(URL)에 남지 않는다', async () => {
+    await check('3x 하이드레이션 전 제출(결함 1 회귀 확인)', '화면이 막 열린 직후 로그인을 눌러도 비밀번호가 주소(URL)에 남지 않는다', async () => {
       const u = await newUser('Asia/Seoul');
       await u.p.goto(O + '/login');
       await u.p.getByLabel('로그인 식별자').fill(minho.loginId);
@@ -1241,7 +1241,7 @@ async (page) => {
       const all15 = steps.every((t) => Number(t.slice(3)) % 15 === 0);
       return { ok: found && all15 && it.period.start === '2027-03-09T14:00:00+09:00' && it.period.end === '2027-03-09T15:00:00+09:00', note: `끌기 중 라벨 변화: ${steps.join(' → ')} / 저장 ${it.period.start}`, shot: `${sh}, ${sh2}` };
     });
-    await check('4b 제자리에 놓기(결함 재현)', '일정을 끌고 나갔다가 같은 자리에 놓으면 시각이 바뀌지 않는다(칩의 가운데·위쪽·아래쪽 어디를 잡아도)', async () => {
+    await check('4b 제자리에 놓기(결함 2 회귀 확인)', '일정을 끌고 나갔다가 같은 자리에 놓으면 시각이 바뀌지 않는다(칩의 가운데·위쪽·아래쪽 어디를 잡아도)', async () => {
       const res = [];
       let sh = '';
       for (const grab of ['center', 'top', 'bottom']) {
