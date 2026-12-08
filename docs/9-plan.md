@@ -2,11 +2,11 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | v0.5 (초안) |
+| 문서 버전 | v0.6 (초안) |
 | 작성일 | 2026-12-06 |
-| 최종 수정일 | 2026-12-07 |
+| 최종 수정일 | 2026-12-08 |
 | 변경 이력 | 아래 "변경 이력" 표 참조 |
-| 입력 문서 | [도메인 정의서](1-domain-definition.md) v0.11 · [PRD](2-prd.md) v0.7 · [사용자 시나리오](3-user-scenario.md) v0.2 · [와이어프레임](4-wireframe.md) v0.6 · [아키텍처](5-architecture.md) v0.5 · [데이터 모델](6-erd.md) v0.3 · [API 설계](7-api-design.md) v0.3 · [프로젝트 구조 원칙](8-project-principle.md) v0.5 |
+| 입력 문서 | [도메인 정의서](1-domain-definition.md) v0.11 · [PRD](2-prd.md) v0.7 · [사용자 시나리오](3-user-scenario.md) v0.2 · [와이어프레임](4-wireframe.md) v0.6 · [아키텍처](5-architecture.md) v0.6 · [데이터 모델](6-erd.md) v0.3 · [API 설계](7-api-design.md) v0.3 · [프로젝트 구조 원칙](8-project-principle.md) v0.9 |
 | 범위 안내 | MVP(Q-60)를 구현하는 데이터베이스·백엔드·프론트엔드 작업을 1~3일 단위 Task로 나누고, 수행 작업·완료 조건·선행 관계·마일스톤을 정한다. 테스트 코드와 테스트 환경, CI 워크플로, 배포·호스팅·인프라, 모니터링·경보·로그 수집, 운영 점검 작업은 다루지 않고 7.4절에 별도 계획으로 넘긴다. 규칙과 요구사항은 다시 쓰지 않고 ID로 참조한다. |
 | 표기 | **[결정]** 입력 문서에 없던 정책으로 이해관계자가 확정한 것(7.1절 Q-xx, v0.1 기준 없음). **[가정]** 입력 문서에 없어 계획 수립에 필요해 직접 정한 값이나 해석(7.2절 A-xx). 확정이 필요하다. 모든 Task의 "예상 규모(일)"는 [가정] A-121이다. 표기가 없는 항목은 입력 문서의 규칙·요구사항·결정이다. |
 | ID 체계 | 이 문서에서 정의: **DB-xx** 데이터베이스 Task, **BE-xx** 백엔드 Task, **FE-xx** 프론트엔드 Task(번호는 대체로 진행 순서). 참조: **BR-xx**, **UC-xx**(도메인 정의서) · **FR-xx**, **AC-xx**, **NFR-xx**, 마일스톤 **M1~M4**(PRD) · **SC-xx**(사용자 시나리오) · **SCR-xx**(와이어프레임) · **ADR-xx**(아키텍처) · **EP-xx**와 오류 코드(API 설계) · **PR-xx**, **DEP-xx**, **CODE-xx**, **OPS-xx**(프로젝트 구조 원칙) · **Q-xx** 결정, **A-xx** 가정(모든 문서에 걸친 하나의 순번). 번호: docs/ 전체에서 마지막으로 쓴 결정은 Q-271(도메인 정의서 v0.11, 예약 범위 Q-243~Q-269 포함), 가정은 예약 범위 끝 A-120(프로젝트 구조 원칙 A-111~A-120)이므로 이 문서는 Q-272, A-121부터 매긴다. |
@@ -20,6 +20,7 @@
 | v0.3 | 2026-12-06 | FE-04에 스타일 가이드 토큰(`shared/ui/tokens`, `shared/ui/fonts`)과 색 하드코딩 금지 린트(CODE-10, Q-299), FE-19에 오늘 강조·현재 시각 선(Q-298) 반영. 입력 문서 버전 갱신(와이어프레임 v0.6, 구조 원칙 v0.5) | Q-298, Q-299, FE-04, FE-19 |
 | v0.4 | 2026-12-06 | 구현 중 확인한 완료 조건 문구 정정(정책 변경 없음): DB-01의 마이그레이션 상태 확인을 `goose version`으로(goose v3.28은 빈 디렉터리에서 `status`가 오류), BE-08의 엔드포인트 수를 API 설계 3.2절대로 21개로(EP-01~03, EP-10~16, EP-20~25, EP-30~34) | DB-01, BE-08 |
 | v0.5 | 2026-12-07 | BE-25 완료 조건 2 문구 정정: BE-18 구독자가 `schedule/app`에서 `member/api` 이벤트 타입을 받고, 원칙 3.1절 표가 app의 Y/api 가져오기를 허용하므로(원칙 v0.6, Q-302) `member/api` 호출 위치(조회 포트는 어댑터만)와 `schedule/app`의 허용 범위(이벤트 타입만)를 구분해 적음 | BE-25, BE-18, DEP-03, Q-302 |
+| v0.6 | 2026-12-08 | 컨테이너를 쓰지 않기로 함(사용자 결정, 아키텍처 v0.6 Q-307·Q-308, 원칙 v0.9 Q-309). 로컬 실행 구성을 `deploy/compose.yaml`에서 호스트 설치 도구 + `deploy/local/dev.ps1`로 바꾸고 DB-01·BE-06·BE-07의 수행 작업·완료 조건을 고쳐 다시 확인함(완료 유지). 1.3·1.4절, A-127, 7.4절 테스트 환경·배포·인프라 행 수정. 운영 Caddyfile·systemd 유닛·설치·배포 스크립트·릴리스 빌드 스크립트는 이번 변경에서 Task 밖으로 추가(7.4절 배포·인프라 행에 기록) | Q-307, Q-308, Q-309, A-127, DB-01, BE-06, BE-07 |
 
 ---
 
@@ -46,15 +47,15 @@
 
 | 포함 | 제외(7.4절 별도 계획) |
 |---|---|
-| goose 마이그레이션 3개, sqlc 쿼리 파일과 생성 코드(DB) | 테스트 코드 작성(단위·통합·계약·E2E·접근성), 테스트 환경 구성(`internal/testkit`, `contract/test-vectors`, `vitest.config.ts`, `playwright.config.ts`, Compose `e2e` 프로필) |
+| goose 마이그레이션 3개, sqlc 쿼리 파일과 생성 코드(DB) | 테스트 코드 작성(단위·통합·계약·E2E·접근성), 테스트 환경 구성(`internal/testkit`, `contract/test-vectors`, `vitest.config.ts`, `playwright.config.ts`, CI의 E2E 실행 구성) |
 | 컨텍스트별 도메인·유스케이스·어댑터, `platform` 기반, 주기 작업과 메일 워커(BE) | CI 워크플로(`.github/workflows/`), PR 템플릿, Dependabot, 브랜치 보호 규칙 |
-| 화면 17개, 공통 레이아웃·컴포넌트, API 클라이언트(FE) | 배포·호스팅·인프라(Dockerfile, 운영 Caddyfile, 이미지 등록, 배포 파이프라인) |
+| 화면 17개, 공통 레이아웃·컴포넌트, API 클라이언트(FE) | 배포·호스팅·인프라(배포 워크플로, 서버 준비, 비밀 주입). 운영 Caddyfile·systemd 유닛·설치·배포 스크립트·릴리스 빌드는 v0.6에서 Task 밖으로 추가했다(7.4절) |
 | 코드 안 횡단 관심사: 설정 읽기, 로깅 호출(접근 로그, 요청 ID), 요청 제한, CSRF, 오류 응답 | 모니터링·경보·로그 수집(Prometheus 지표, 경보, 생존·준비 확인 엔드포인트) |
 | 구현에 필요한 생성물과 구조 강제 설정: sqlc 생성, OpenAPI 명세와 TS 타입 생성, depguard·forbidigo·ESLint 경계 규칙, 로컬 같은 출처 실행 구성([가정] A-127) | 운영 점검(정합성 점검 C1~C5, 비기능 측정, 취약점 점검, [가정] A-128) |
 
 ### 1.4 Task ID 체계
 - **DB-xx**: `backend/db/migrations/`, `backend/db/queries/`, `backend/sqlc.yaml`, sqlc 생성 코드, 로컬 PostgreSQL 구성.
-- **BE-xx**: `backend/`의 Go 코드, `contract/openapi/openapi.yaml`, 로컬 같은 출처 실행 구성(`deploy/compose.yaml` dev 프로필, `deploy/caddy/Caddyfile.local`).
+- **BE-xx**: `backend/`의 Go 코드, `contract/openapi/openapi.yaml`, 로컬 같은 출처 실행 구성(`deploy/local/dev.ps1`, `deploy/caddy/Caddyfile.local`, v0.6부터 컨테이너 없음).
 - **FE-xx**: `frontend/`의 Next.js 코드와 설정, `scripts/`의 프론트 금지 파일 점검.
 - 한 Task는 한 영역만 바꾼다. 다른 영역의 Task를 선행으로 둘 수 있다(예: BE가 DB를, FE가 BE를 선행으로 둠).
 
@@ -349,11 +350,11 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
 - 근거: 데이터 모델 1.4절·10.1절·Q-185, ADR-09, OPS-08, DEP-12, Q-247
 - 선행 Task: BE-01
 - 수행 작업:
-  - `deploy/compose.yaml`에 `dev` 프로필 `postgres` 서비스 추가(PostgreSQL 18, 이미지 태그와 다이제스트 고정, 볼륨, `pg_isready` 상태 확인). 접속 정보는 `TC_DATABASE_URL` 형식으로 `.env.example`에 키만 둔다
+  - 로컬 PostgreSQL 18은 개발 기기에 직접 설치한다(v0.6, 아키텍처 Q-308). 로컬 실행 스크립트 `deploy/local/dev.ps1`이 `deploy/.env`의 `TC_DEV_DB_*`로 접속해 DB(`tcalendar`)가 없으면 만들고 `TC_DATABASE_URL`을 만들어 넘긴다. 키는 `deploy/.env.example`과 `backend/.env.example`에 둔다
   - `backend/db/migrations/`, `backend/db/queries/`, `backend/db/embed.go`(마이그레이션 파일 embed) 생성
   - goose 실행 방법을 `go tool goose`(BE-01의 `tool` 지시어)로 고정
 - 완료 조건:
-  - [x] `docker compose --profile dev up postgres`로 PostgreSQL 18이 뜨고 상태 확인이 healthy가 된다 (Q-247)
+  - [x] `pwsh deploy/local/dev.ps1 migrate`가 호스트의 PostgreSQL 18에 접속해 DB를 만들거나 확인하고 마이그레이션을 오류 없이 마친다 (Q-247, Q-308)
   - [x] 빈 마이그레이션 디렉터리에 `go tool goose version`이 DB에 연결해 버전 0을 오류 없이 보인다(goose v3.28의 `status`는 마이그레이션 파일이 없으면 "no migration files found"로 끝나므로 `status`는 DB-02 이후 확인) (OPS-08)
   - [x] `backend/db/embed.go`가 `go build ./...`에 포함되어 빌드된다 (데이터 모델 10.1절)
 
@@ -549,7 +550,7 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
   - `internal/platform/events`: 프로세스 내 동기 이벤트 디스패처(조립 루트에서 등록한 순서대로 같은 트랜잭션에서 실행, 구독자 오류 시 전체 되돌림)
   - `internal/platform/jobs`: River 클라이언트, 트랜잭션 안 작업 등록, 주기 작업 등록(리더 선출), 작업 인자 규칙(레코드 ID와 받는 주소만)
   - `internal/platform/mail`: go-mail SMTP 제출(587 STARTTLS / 465 TLS 설정), 텍스트 템플릿 렌더링
-  - `deploy/compose.yaml` dev 프로필에 Mailpit 추가
+  - 로컬 실행 스크립트(`deploy/local/dev.ps1`)가 호스트에 설치한 Mailpit을 띄운다(v0.6, 실제 SMTP를 지정하지 않았을 때)
 - 완료 조건:
   - [x] 트랜잭션 안에서 등록한 작업이 커밋되면 실행되고, 되돌리면 실행되지 않는다 (ADR-07)
   - [x] 구독자 하나가 오류를 내면 발행한 트랜잭션 전체가 되돌려진다 (ADR-08)
@@ -560,10 +561,10 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
 - 근거: 아키텍처 4.3절·6.1절, ADR-02, OPS-02, Q-252, NFR-24, [가정] A-127
 - 선행 Task: BE-01, DB-01, FE-01
 - 수행 작업:
-  - `deploy/compose.yaml` dev 프로필에 Go 애플리케이션(`serve`), Next.js 개발 서버, Caddy 추가
+  - `deploy/local/dev.ps1`(PowerShell 7)이 Go 애플리케이션(빌드·`migrate`·`serve`, `backend/` 소스가 바뀌면 다시 빌드해 자동 재시작), Next.js 개발 서버, Caddy를 호스트 프로세스로 띄우고 끝낸다(`up`·`down`·`status`·`restart-api`·`restart-web`·`logs`). Go와 Next.js 개발 서버는 루프백에만 연다(v0.6, 아키텍처 Q-308)
   - `deploy/caddy/Caddyfile.local`(`/` → Next.js 개발 서버, `/api` → Go), `deploy/caddy/snippets/`(보안 헤더, `Referrer-Policy: no-referrer`, CSP 초안, `/api` 전달 규칙). 운영 `Caddyfile`은 제외(7.4절)
 - 완료 조건:
-  - [x] `docker compose --profile dev up` 후 한 출처에서 `/`는 웹 앱, `/api/v1/...`은 Go가 응답한다 (ADR-02, Q-252)
+  - [x] `pwsh deploy/local/dev.ps1 up` 후 한 출처(`https://localhost:9443`)에서 `/`는 웹 앱, `/api/v1/...`은 Go가 응답한다 (ADR-02, Q-252, Q-308)
   - [x] 응답에 snippets의 보안 헤더와 `Referrer-Policy: no-referrer`가 붙는다 (OPS-02, 아키텍처 7.6절)
   - [x] `frontend/next.config.ts`에 `rewrites`·`redirects`·`headers`가 없다 (OPS-02)
 
@@ -1530,7 +1531,7 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
 | A-124 | 카테고리 삭제(FR-13)와 탈퇴(FR-06)의 공유 처리(범위 제외·철회, 대기 요청 취소, 메시지 삭제, 삭제 영향의 공유 부분)와 00003_sharing.sql은 M4에서 한다. M1은 이벤트 발행과 일정 컨텍스트 처리까지다 | Q-96의 진행 순서(공유는 마지막)와 테이블 선행 관계. 결과로 AC-10, AC-16, AC-17의 공유 부분은 M4에서 완료된다 | DB-04, BE-19, BE-20, BE-40 |
 | A-125 | sqlc 입력 쿼리 파일(`db/queries/*.sql`)과 생성 코드는 DB 영역 Task로 두고, 저장소 구현은 BE 영역에 둔다 | 데이터 모델 8장(주요 조회와 인덱스)이 쿼리 골격을 정하고, 실행 계획 정책이 DB·BE를 나누라고 한다 | DB-05~DB-09, BE-10, BE-25, BE-34 |
 | A-126 | OpenAPI 명세(`contract/openapi/openapi.yaml`) 작성은 BE 영역 Task로 두고 마일스톤별 3개(BE-08, BE-21, BE-32)로 나눈다 | API 설계 9.4절이 구현 단계로 넘겼고 프론트 타입 생성(FE-03)의 선행이다 | BE-08, BE-21, BE-32, FE-03 |
-| A-127 | 로컬 개발 구성(`deploy/compose.yaml` dev 프로필, `deploy/caddy/Caddyfile.local`, `deploy/caddy/snippets/`)은 같은 출처 쿠키·CSRF 동작을 확인하는 데 필요한 구현 설정으로 보아 포함한다. 운영 Caddyfile, Dockerfile, `e2e` 프로필은 제외한다 | 아키텍처 4.3절·Q-252. 실행 계획 정책은 배포·인프라를 제외하나 로컬 실행 없이는 완료 조건을 확인할 수 없다 | DB-01, BE-06, BE-07 |
+| A-127 | 로컬 개발 구성(v0.6부터 `deploy/local/dev.ps1`, `deploy/.env.example`, `deploy/caddy/Caddyfile.local`, `deploy/caddy/snippets/`)은 같은 출처 쿠키·CSRF 동작을 확인하는 데 필요한 구현 설정으로 보아 포함한다. 운영 배포 구성은 Task에서 제외한다(v0.6에서 Task 밖으로 추가, 7.4절) | 아키텍처 4.3절·Q-252. 실행 계획 정책은 배포·인프라를 제외하나 로컬 실행 없이는 완료 조건을 확인할 수 없다 | DB-01, BE-06, BE-07 |
 | A-128 | 정합성 점검(데이터 모델 Q-191의 C1~C5: `internal/consistency`, `db/queries/consistency.sql`, sqlc `consistency` 블록과 depguard 전용 규칙, `schedule/adapter/jobs`의 C4)은 "운영 점검 작업"으로 보아 이 계획에서 제외하고 별도 계획으로 넘긴다 | 실행 계획 정책의 제외 범위. 결과를 경보로만 내는 운영 점검이다 | 7.4절 |
 | A-129 | 지표(Prometheus), 생존·준비 확인 엔드포인트, 경보는 모니터링으로 보아 제외하고, 접근 로그·요청 ID·오류 로그 호출은 포함한다 | 실행 계획 정책(로깅 호출은 구현 Task에 포함) | BE-04, 7.4절 |
 | A-130 | `scripts/` 점검 중 구조 강제(테이블 소유 DEP-04, 금지 파일 DEP-10)는 스크립트 작성까지 포함하고, AC 추적 점검(TEST-02)과 CI 연결은 제외한다 | 사용자 지시: 의존 방향 린터 설정은 포함, CI·테스트 구성은 제외 | BE-02, FE-02 |
@@ -1561,8 +1562,8 @@ BE-01(1.5) → DB-01(1) → DB-02(2) → DB-03(2) → DB-06(1) → BE-18(2) → 
 | 계획 | 작업 | 근거 |
 |---|---|---|
 | 테스트 계획 | 백엔드 단위 시험(`domain`, `localtime` 표 기반, `app`), DB 통합 시험(제약 → 오류 매핑, NFR-14 동시 요청 100건, 마이그레이션 Up/Down/Up), 계약 시험(kin-openapi), 프론트 단위 시험(Vitest·Testing Library), E2E·접근성(Playwright, axe, SC-01~SC-03), AC 연결(TEST-02, 각 Task "근거"의 AC 목록이 입력) | TEST-01~TEST-07, Q-240, Q-243, Q-244, Q-247 |
-| 테스트 환경 | `internal/testkit`, `contract/test-vectors/`(NFR-43 공통 벡터), `vitest.config.ts`, `playwright.config.ts`, `frontend/tests/`, Compose `e2e` 프로필, 커버리지 하한(Q-273, 변경 코드 90%) | TEST-04~TEST-07, Q-250 |
+| 테스트 환경 | `internal/testkit`, `contract/test-vectors/`(NFR-43 공통 벡터), `vitest.config.ts`, `playwright.config.ts`, `frontend/tests/`, CI E2E 실행 구성(러너에 설치한 PostgreSQL 18·Caddy·Mailpit과 릴리스 묶음, Q-309), 커버리지 하한(Q-273, 변경 코드 90%) | TEST-04~TEST-07, Q-250 |
 | CI | `.github/workflows/pr.yml`, `main-nightly.yml`, PR 템플릿, `dependabot.yml`, 브랜치 보호 규칙, 생성물 최신성 점검 단계, `scripts/` 점검의 CI 연결과 AC 추적 점검 | TEST-08, TEST-09, Q-251, Q-253, Q-258 |
-| 배포·인프라 | `deploy/docker/backend.Dockerfile`, `proxy.Dockerfile`, 운영·스테이징 `deploy/caddy/Caddyfile`, 이미지 등록, 배포 워크플로(마이그레이션 → Go 순차 교체 → 프록시), 비밀 저장소 주입, JWT 키 교체 절차, 호스팅·메일 사업자·도메인 결정 | OPS-09, 아키텍처 4장·10.5절, Q-137 |
+| 배포·인프라 | 컨테이너 없음(Q-307). v0.6에서 추가함: 운영·스테이징 `deploy/caddy/Caddyfile`, systemd 유닛(`deploy/linux/tcalendar@.service`, `tcalendar-migrate.service`), 서버 준비·배포·롤백 스크립트(`deploy/linux/install.sh`, `deploy.sh`), 릴리스 묶음 빌드(`deploy/build-release.sh`), 환경 파일 예시. 남은 작업: CI 배포 워크플로(묶음을 서버로 옮겨 `deploy.sh` 실행), 서버 비밀 주입 절차, JWT 키 교체 절차, 호스팅·메일 사업자·도메인 결정 | OPS-09, 아키텍처 4장·10.5절, Q-307 |
 | 모니터링 | Prometheus 지표(경로별 지연, 오류율, DB 풀, 작업 큐 지연, 메일 성공·실패), 경보 3종, 생존·준비 확인 엔드포인트(내부 포트), 로그 수집·30일 보존 | OPS-07, 아키텍처 7.11절, Q-135, [가정] A-129 |
 | 운영 점검 | 정합성 점검 C1·C2·C3·C5(`internal/consistency`, `consistency.sql`, sqlc 블록, depguard 전용 규칙), C4 표본 재계산(`schedule/adapter/jobs`), NFR-10·NFR-12 지연 측정과 합성 데이터, NFR-29 응답 시간 차 측정과 최소 응답 시간, Lighthouse LCP(NFR-11), `govulncheck`·`npm audit`, 실기기 브라우저 수동 점검 | 데이터 모델 Q-191·4.6절, Q-254, Q-255, OPS-05, [가정] A-128 |

@@ -1,0 +1,38 @@
+# TCalendar Go 애플리케이션(serve) 인스턴스. 인스턴스 이름이 수신 포트다: tcalendar@8081, tcalendar@8082(아키텍처 4.3절, Q-307).
+# 루프백에만 열고 Caddy가 /api로 나눠 보낸다. 설정·비밀은 /etc/tcalendar/tcalendar.env에서 받는다(OPS-01).
+# 같은 변수를 EnvironmentFile과 Environment에 함께 두면 EnvironmentFile 값이 이기므로 TC_HTTP_ADDR는 환경 파일에 넣지 않는다.
+[Unit]
+Description=TCalendar API (127.0.0.1:%i)
+Documentation=file:///srv/tcalendar/current/deploy/README.md
+After=network-online.target postgresql.service tcalendar-migrate.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tcalendar
+Group=tcalendar
+EnvironmentFile=/etc/tcalendar/tcalendar.env
+Environment=TC_HTTP_ADDR=127.0.0.1:%i
+ExecStart=/srv/tcalendar/current/bin/tcalendar serve
+# SIGTERM을 받으면 진행 중인 요청과 작업을 마무리하고 끝낸다(cmd/tcalendar main.go).
+KillSignal=SIGTERM
+TimeoutStopSec=30
+Restart=on-failure
+RestartSec=3
+
+# 격리: 로그 디렉터리 외에는 쓰지 않는다(TC_LOG_DIR=/var/log/tcalendar).
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+ReadWritePaths=/var/log/tcalendar
+
+[Install]
+WantedBy=multi-user.target

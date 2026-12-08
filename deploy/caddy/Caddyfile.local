@@ -1,23 +1,30 @@
-# 로컬 개발용 Caddyfile(아키텍처 4.3절, Q-252, OPS-02).
+# 로컬 개발용 Caddyfile(아키텍처 4.3절, Q-252, OPS-02). 호스트에 직접 설치한 Caddy로 실행한다(deploy/local/dev.ps1).
 # 한 출처 https://localhost:<TC_DEV_HTTPS_PORT, 기본 9443>에서 `/`는 Next.js 개발 서버, `/api`는 Go로 전달한다.
 # 운영과 다른 점은 TLS(내부 CA)와 상위 대상(개발 서버)뿐이고, 헤더·CSP·/api 규칙은 snippets를 공유한다.
 # Refresh Token 쿠키가 __Secure- 접두라 HTTPS가 필요하다.
+# 상위 주소는 dev.ps1이 환경 변수로 넘긴다(기본 Go 127.0.0.1:8080, Next.js 127.0.0.1:3000).
 {
 	admin off
+	# 루프백에만 열고, 80 포트(HTTP → HTTPS 전환)는 쓰지 않는다. 다른 로컬 프로그램과 포트가 겹치지 않게 한다.
+	default_bind 127.0.0.1 [::1]
+	auto_https disable_redirects
+	# 내부 CA 루트 인증서를 시스템 신뢰 저장소에 자동 설치하지 않는다(관리자 권한 창 방지).
+	# 브라우저 경고를 없애려면 한 번만 `caddy trust`를 실행한다(README 2절).
+	skip_install_trust
 }
 
-import /etc/caddy/snippets/*.caddy
+import snippets/*.caddy
 
-https://localhost {
+https://localhost:{$TC_DEV_HTTPS_PORT:9443} {
 	tls internal
 
 	import security_headers
 	# Next.js 개발 서버(HMR, React 개발 모드)는 인라인 스크립트와 eval을 쓴다. 로컬에서만 완화한다.
 	import csp "'unsafe-inline' 'unsafe-eval'" "'unsafe-inline'"
 
-	import api_proxy app:8080
+	import api_proxy {$TC_DEV_API_UPSTREAM:127.0.0.1:8080}
 
 	handle {
-		reverse_proxy frontend:3000
+		reverse_proxy {$TC_DEV_WEB_UPSTREAM:127.0.0.1:3000}
 	}
 }

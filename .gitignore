@@ -13,3 +13,9 @@ frontend/*.tsbuildinfo
 .env
 .env.*
 !.env.example
+
+# 배포 묶음(deploy/build-release.sh)
+dist/
+
+# 로컬 개발 실행 상태(deploy/local/dev.ps1의 PID·로그·빌드 산출물)
+deploy/local/.run/

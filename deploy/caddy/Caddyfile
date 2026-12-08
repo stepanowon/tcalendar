@@ -1,0 +1,43 @@
+# 운영·스테이징 Caddyfile(아키텍처 4.3절, OPS-02, OPS-09). Linux 서버에 패키지로 설치한 Caddy가 읽는다.
+# 설치 위치: /etc/caddy/Caddyfile(조각은 /etc/caddy/snippets/). deploy/linux/install.sh와 deploy.sh가 복사한다.
+# 값은 Caddy systemd 서비스의 환경 파일(/etc/caddy/tcalendar.env)에서 받는다.
+#   TC_SITE_ADDRESS      서비스 도메인(예: calendar.example.com). Caddy가 공인 인증서를 자동으로 받는다.
+#   TC_CSP_SCRIPT_HASHES 정적 내보내기 산출물의 인라인 스크립트 해시 목록(예: 'sha256-...' 'sha256-...'). 없으면 빈 값.
+# 정적 자산은 /srv/tcalendar/web(배포 스크립트가 마지막에 바꾸는 링크, Next.js 정적 내보내기 out/), /api는 Go 인스턴스 2개(8081, 8082)로 보낸다.
+
+import snippets/*.caddy
+
+{$TC_SITE_ADDRESS} {
+	encode zstd gzip
+
+	import security_headers
+	import hsts
+	import csp "{$TC_CSP_SCRIPT_HASHES}" ""
+
+	import api_proxy 127.0.0.1:8081 127.0.0.1:8082
+
+	handle {
+		root * /srv/tcalendar/web
+		# 정적 내보내기는 /calendar → calendar.html로 만든다. 없는 경로는 404.html.
+		try_files {path} {path}.html {path}/index.html
+		file_server
+		# 해시가 붙은 빌드 산출물은 오래 캐시하고, 나머지(HTML 등)는 매번 확인한다(배포 직후 새 버전 반영).
+		@hashed path /_next/static/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@unhashed not path /_next/static/*
+		header @unhashed Cache-Control "no-cache"
+	}
+
+	handle_errors 404 {
+		root * /srv/tcalendar/web
+		rewrite * /404.html
+		file_server
+	}
+
+	log {
+		output file /var/log/caddy/tcalendar-access.log {
+			roll_keep_for 720h
+		}
+		format json
+	}
+}

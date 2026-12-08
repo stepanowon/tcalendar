@@ -46,8 +46,9 @@ const (
 	devSMTPPort = 1025
 	devSMTPFrom = "TCalendar <no-reply@tcalendar.localhost>"
 
-	// DefaultHTTPAddr는 TC_HTTP_ADDR의 기본값이다. 컨테이너에서는 모든 인터페이스의 8080이다.
-	DefaultHTTPAddr = ":8080"
+	// DefaultHTTPAddr는 TC_HTTP_ADDR의 기본값이다. 같은 호스트의 Caddy만 /api로 전달하므로 루프백에만 연다
+	// (Caddy를 거치지 않은 직접 접근은 보안 헤더·CSP가 빠진다). 운영 인스턴스는 systemd 유닛이 포트를 정한다(Q-307).
+	DefaultHTTPAddr = "127.0.0.1:8080"
 	minJWTSecretLen = 32
 )
 

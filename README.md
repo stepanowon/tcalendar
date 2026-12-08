@@ -11,13 +11,22 @@
 
 ## 개발 모드 실행
 
+컨테이너(Docker)는 쓰지 않는다. 필요한 프로그램을 개발 기기에 직접 설치하고 실행 스크립트 `deploy/local/dev.ps1` 하나로 띄운다(아키텍처 Q-308).
+
 ### 준비물
 
-| 도구 | 버전 | 용도 |
-|---|---|---|
-| Docker Desktop(또는 Docker Engine + Compose v2) | 최신 | 개발 환경 전체 실행(필수) |
-| Go | 1.27 (toolchain go1.27.4) | 호스트에서 백엔드 직접 실행·시험(선택) |
-| Node.js | 24.x | 호스트에서 린트·시험·타입 생성(선택) |
+| 도구 | 버전 | 용도 | 설치 예(Windows, winget) |
+|---|---|---|---|
+| PostgreSQL | 18.x | 데이터베이스(서비스로 실행) | `winget install PostgreSQL.PostgreSQL.18` |
+| Go | 1.27 (toolchain go1.27.4) | 백엔드 빌드·실행·시험 | `winget install GoLang.Go` |
+| Node.js | 24.x | Next.js 개발 서버, 린트·시험 | `winget install OpenJS.NodeJS.LTS` |
+| Caddy | 2.11.x | 같은 출처 HTTPS 프록시 | `winget install CaddyServer.Caddy` |
+| Mailpit | 1.x | 개발용 메일 수신기 | `winget install axllent.mailpit` |
+| PowerShell | 7.x | 실행 스크립트 | `winget install Microsoft.PowerShell` |
+
+- macOS·Linux에서는 같은 프로그램을 Homebrew나 배포판 패키지로 설치하고 `pwsh`로 같은 스크립트를 실행한다.
+- `psql`, `go`, `npm`, `caddy`, `mailpit`이 `PATH`에 있어야 한다(winget은 설치 후 새 터미널부터 `PATH`에 잡힌다). PostgreSQL의 `bin` 폴더는 직접 `PATH`에 넣어야 할 수 있다.
+- PostgreSQL은 `localhost:5432`, 사용자·비밀번호 `postgres`를 기본으로 본다. 다르면 `deploy/.env`의 `TC_DEV_DB_*`를 고친다.
 
 ### 1. 환경 파일 만들기 (처음 한 번)
 
@@ -33,23 +42,23 @@ openssl rand -base64 48
 
 `deploy/.env`는 로컬 전용 파일이라 커밋하지 않는다(`.gitignore`에 들어 있다).
 
-### 2. 전체 실행 (권장)
+### 2. 전체 실행
 
-```bash
-cd deploy
-docker compose --profile dev up -d --build
+```powershell
+pwsh deploy/local/dev.ps1 up
 ```
 
-`dev` 프로필은 다음 컨테이너를 띄운다.
+`up`은 다음을 차례로 한다.
 
-| 서비스 | 역할 | 개발 모드 동작 |
+| 순서 | 대상 | 동작 |
 |---|---|---|
-| `postgres` | PostgreSQL 18 | 데이터는 볼륨에 남는다 |
-| `mailpit` | 개발용 메일 수신기 | 외부로 메일을 보내지 않는다 |
-| `migrate` | 마이그레이션(goose, River) 적용 후 종료 | `app`보다 먼저 실행된다 |
-| `app` | 백엔드 API 서버(`serve`) | `TC_ENV=development`이라 로그를 콘솔에 남긴다 |
-| `frontend` | Next.js 개발 서버(`next dev`) | 소스를 고치면 바로 반영된다(핫 리로드) |
-| `caddy` | 같은 출처 HTTPS 프록시 | `/api`는 `app`으로, 나머지는 `frontend`로 보낸다 |
+| 1 | PostgreSQL | `deploy/.env`의 접속 정보로 연결하고 DB(`tcalendar`)가 없으면 만든다 |
+| 2 | Mailpit | 실제 SMTP를 지정하지 않았으면 SMTP `127.0.0.1:1025`, 웹 화면 `127.0.0.1:8025`로 띄운다 |
+| 3 | Go 백엔드 | `deploy/local/.run/tcalendar.exe`로 빌드하고 `migrate`(goose, River) 뒤 `serve`를 `127.0.0.1:8080`에 띄운다. 소스 감시 프로세스(`watch`)도 함께 띄운다(아래 "코드 변경 반영") |
+| 4 | Next.js 개발 서버 | `node_modules`가 없으면 `npm ci` 후 `127.0.0.1:3000`에 띄운다(핫 리로드) |
+| 5 | Caddy | `deploy/caddy/Caddyfile.local`로 `https://localhost:9443`을 연다. `/api`는 Go로, 나머지는 개발 서버로 보낸다 |
+
+프로세스 번호와 로그는 `deploy/local/.run/`에 남는다(커밋하지 않음).
 
 ### 3. 접속 주소
 
@@ -57,30 +66,32 @@ docker compose --profile dev up -d --build
 |---|---|
 | https://localhost:9443 | 애플리케이션(화면과 `/api`가 같은 출처) |
 | http://127.0.0.1:8025 | Mailpit 웹 화면(가입 인증, 비밀번호 재설정 메일 확인) |
-| `127.0.0.1:5433` | PostgreSQL (사용자·비밀번호 `postgres`, DB `tcalendar`) |
+| `localhost:5432` | PostgreSQL (기본 사용자·비밀번호 `postgres`, DB `tcalendar`) |
 | `127.0.0.1:1025` | Mailpit SMTP |
 
-- 포트는 `deploy/.env`의 `TC_DEV_HTTPS_PORT`, `TC_DEV_DB_PORT`, `TC_DEV_SMTP_PORT`, `TC_DEV_MAILPIT_UI_PORT`로 바꿀 수 있다.
-- Caddy는 자체 내부 인증서(`tls internal`)를 쓴다. 처음 접속할 때 브라우저가 경고를 보이면 예외로 허용한다.
+- 포트는 `deploy/.env`의 `TC_DEV_HTTPS_PORT`, `TC_DEV_API_PORT`, `TC_DEV_WEB_PORT`, `TC_DEV_DB_PORT`, `TC_DEV_SMTP_PORT`, `TC_DEV_MAILPIT_UI_PORT`로 바꿀 수 있다.
+- Caddy는 자체 내부 인증서(`tls internal`)를 쓰고 시스템 신뢰 저장소에 설치하지 않는다. 처음 접속할 때 브라우저가 경고를 보이면 예외로 허용하거나, 한 번 `caddy trust`를 실행해 로컬 루트 인증서를 신뢰하게 한다.
 - 가입하면 인증 메일이 Mailpit으로 온다. 메일 안의 링크를 열어 인증을 마친 뒤 로그인한다.
 
 ### 4. 자주 쓰는 명령
 
-`deploy/` 디렉터리에서 실행한다.
-
-```bash
-docker compose --profile dev ps                       # 상태 확인
-docker compose --profile dev logs -f app              # 백엔드 로그
-docker compose --profile dev logs -f frontend         # 프론트엔드 개발 서버 로그
-docker compose --profile dev up -d --build migrate app   # 백엔드 코드를 바꾼 뒤 다시 빌드
-docker compose --profile dev restart frontend         # 새 파일·라우트가 반영되지 않을 때
-docker compose --profile dev down                     # 중지(데이터 유지)
-docker compose --profile dev down -v                  # 중지하고 DB·인증서 볼륨까지 삭제
+```powershell
+pwsh deploy/local/dev.ps1 status        # 각 프로세스 상태
+pwsh deploy/local/dev.ps1 logs watch -Follow   # 백엔드 자동 재빌드·재시작 기록 보기
+pwsh deploy/local/dev.ps1 logs api      # 로그 보기(api | watch | web | caddy | mailpit), -Follow로 계속 보기
+pwsh deploy/local/dev.ps1 restart-api   # 백엔드 코드·마이그레이션을 바꾼 뒤 다시 빌드·적용·시작
+pwsh deploy/local/dev.ps1 restart-web   # 새 파일·라우트가 반영되지 않을 때 개발 서버 재시작
+pwsh deploy/local/dev.ps1 migrate       # 마이그레이션만 적용
+pwsh deploy/local/dev.ps1 down          # 모두 중지(DB 데이터는 PostgreSQL에 남는다)
 ```
 
-- **백엔드**는 컨테이너 이미지로 빌드되므로 코드를 바꾸면 `up -d --build`로 다시 빌드해야 한다. 마이그레이션 파일을 바꿨다면 `migrate`도 함께 다시 실행한다.
-- **프론트엔드**는 `../frontend`를 볼륨으로 연결하고 파일 감시(`WATCHPACK_POLLING`)를 켜 두어 저장하면 바로 반영된다. Windows에서 새 파일이 인식되지 않으면 `restart frontend`를 한다.
-- `package.json`의 의존성을 바꿨다면 `docker compose --profile dev up -d --build frontend`로 이미지를 다시 만든다.
+#### 코드 변경 반영
+
+- **백엔드**는 저장하면 자동으로 반영된다. `up`이 띄운 감시 프로세스(`watch`)가 `backend/` 아래 `.go`, `.sql`(마이그레이션·쿼리), `go.mod`, `go.sum`의 변경을 1초 간격으로 확인한다. 바뀌면 새 바이너리를 빌드하고, 성공하면 서버를 멈춘 뒤 마이그레이션을 적용하고 새 바이너리로 다시 띄운다(보통 10초 안팎, 그동안 API는 잠시 응답하지 않는다).
+- 빌드가 실패하면 지금 서버를 그대로 둔다. 컴파일 오류는 `deploy/local/.run/watch.log.err`에 남고, 소스를 고쳐 저장하면 다시 빌드한다.
+- 감시를 원하지 않으면 `up -NoWatch`로 띄우고 바꾼 뒤 `restart-api`를 실행한다. `deploy/.env`를 바꿨을 때도 `restart-api`가 필요하다(감시 대상이 아니다).
+- **프론트엔드**는 저장하면 바로 반영된다. `package.json`의 의존성을 바꿨다면 `frontend/`에서 `npm ci` 후 `restart-web`을 한다.
+- DB를 처음부터 다시 만들려면 `down` 후 `psql -U postgres -c "DROP DATABASE tcalendar"`를 하고 다시 `up`한다.
 
 ### 메일을 실제 주소로 보내기 (Gmail SMTP)
 
@@ -98,7 +109,7 @@ docker compose --profile dev down -v                  # 중지하고 DB·인증�
    TC_DEV_SMTP_FROM=TCalendar <Gmail 주소>
    ```
 
-3. 백엔드를 다시 만든다: `docker compose --profile dev up -d app`
+3. 백엔드를 다시 시작한다: `pwsh deploy/local/dev.ps1 restart-api`(Mailpit 대신 지정한 SMTP를 쓴다)
 
 - 보내는 사람은 로그인한 Gmail 주소여야 한다. Gmail은 하루 발송량이 제한되므로 개인 시험용으로만 쓴다.
 - 메일 속 링크는 `TC_PUBLIC_ORIGIN`(기본 `https://localhost:9443`)을 가리키므로 이 컴퓨터에서 열어야 한다.
@@ -125,32 +136,33 @@ curl -k https://localhost:9443/api/v1/auth/sessions \
 
 엔드포인트와 요청 형식은 `contract/openapi/openapi.yaml`과 `docs/7-api-design.md`를 본다.
 
-### 6. 백엔드를 호스트에서 직접 실행 (선택)
+### 6. 백엔드를 직접 실행 (디버거를 붙일 때)
 
-디버거를 붙이거나 빌드 없이 빠르게 고쳐 보려면 Compose의 `postgres`와 `mailpit`만 띄우고 백엔드를 호스트에서 실행한다.
+`dev.ps1`이 띄운 백엔드 대신 IDE나 `go run`으로 띄울 수 있다. Caddy는 `127.0.0.1:8080`으로 보내므로 같은 포트에 띄우면 화면(https://localhost:9443)도 그 서버를 쓴다.
 
 ```bash
-cd deploy && docker compose --profile dev up -d postgres mailpit && cd ../backend
-
+pwsh deploy/local/dev.ps1 up            # 전체를 띄운 뒤
+# dev.ps1이 띄운 백엔드만 끈다: deploy/local/.run/api.pid의 프로세스를 끝낸다
+cd backend
 export TC_ENV=development
-export TC_HTTP_ADDR=:8080
-export TC_DATABASE_URL='postgres://postgres:postgres@localhost:5433/tcalendar?sslmode=disable'
+export TC_HTTP_ADDR=127.0.0.1:8080
+export TC_DATABASE_URL='postgres://postgres:postgres@localhost:5432/tcalendar?sslmode=disable&timezone=UTC'
 export TC_PUBLIC_ORIGIN=https://localhost:9443
+export TC_TRUSTED_PROXIES=127.0.0.1,::1
 export TC_JWT_KEY_ID=dev-1
 export TC_JWT_SECRET='<deploy/.env의 TC_DEV_JWT_SECRET 값>'
-export TC_SMTP_HOST=localhost TC_SMTP_PORT=1025 TC_SMTP_TLS=none
+export TC_SMTP_HOST=127.0.0.1 TC_SMTP_PORT=1025 TC_SMTP_TLS=none
 export TC_SMTP_FROM='TCalendar <no-reply@tcalendar.localhost>'
 
 go run ./cmd/tcalendar migrate
 go run ./cmd/tcalendar serve
 ```
 
-- 이 서버는 `http://localhost:8080`에서 API만 제공한다. 호출할 때는 5절의 헤더를 붙인다.
-- Caddy는 컨테이너 `app:8080`으로만 보낸다. 따라서 https://localhost:9443 의 화면은 호스트에서 띄운 서버를 쓰지 않는다. 화면까지 함께 개발하려면 2절 방식을 쓴다.
+PowerShell에서는 `export` 대신 `$env:TC_ENV = 'development'`처럼 쓴다. 끝나면 `pwsh deploy/local/dev.ps1 restart-api`로 스크립트의 백엔드로 되돌린다.
 
-### 7. 프론트엔드를 호스트에서 실행할 때 주의
+### 7. 프론트엔드만 띄울 때 주의
 
-`frontend/`에서 `npm run dev`로 http://localhost:3000 에 띄울 수는 있지만 API는 동작하지 않는다. 화면은 같은 출처의 `/api/v1/...`를 부르는데, 정적 내보내기 원칙(ADR-02, OPS-02) 때문에 Next.js에 프록시(`rewrites`)를 두지 않기 때문이다. 화면 개발은 2절의 Compose 방식(https://localhost:9443)으로 한다.
+`frontend/`에서 `npm run dev`로 http://localhost:3000 에 바로 접속하면 API가 동작하지 않는다. 화면은 같은 출처의 `/api/v1/...`를 부르는데, 정적 내보내기 원칙(ADR-02, OPS-02) 때문에 Next.js에 프록시(`rewrites`)를 두지 않기 때문이다. 화면 개발은 Caddy를 거치는 https://localhost:9443 으로 한다.
 
 호스트의 Node.js는 다음 작업에 쓴다.
 
@@ -172,13 +184,13 @@ cd backend
 go vet ./...
 golangci-lint run
 go test ./...                                    # 단위 시험
-TC_TEST_DATABASE_URL='postgres://postgres:postgres@localhost:5433/postgres?sslmode=disable' \
+TC_TEST_DATABASE_URL='postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable' \
   go test -tags integration -p 1 ./...           # 통합 시험(실제 PostgreSQL 필요)
 ```
 
-- 통합 시험은 `TC_TEST_DATABASE_URL`이 가리키는 서버에 시험용 DB를 만들어 쓴다. Compose의 `postgres`(5433)를 써도 된다.
+- 통합 시험은 `TC_TEST_DATABASE_URL`이 가리키는 서버에 시험용 DB를 만들어 쓴다. 개발용으로 설치한 PostgreSQL 18(5432)을 그대로 써도 된다.
 - 메일 시험은 `TC_TEST_SMTP_ADDR=localhost:1025`, `TC_TEST_MAILPIT_URL=http://localhost:8025`를 함께 주면 Mailpit으로 실제 발송을 확인한다.
-- 시간대 계산은 `TZ=UTC`와 `TZ=America/New_York`에서 모두 통과해야 한다.
+- 시간대 계산은 `TZ=UTC`와 `TZ=America/New_York`에서 모두 통과해야 한다. Windows의 Go는 `TZ`를 무시하므로 `America/New_York` 실행은 WSL(예: Ubuntu 24.04에 Go 설치)에서 `TZ=America/New_York go test ./...`로 한다.
 
 ### 프론트엔드
 
@@ -186,4 +198,16 @@ TC_TEST_DATABASE_URL='postgres://postgres:postgres@localhost:5433/postgres?sslmo
 cd frontend
 npm test
 npm run test:coverage
+```
+
+## 운영 배포
+
+운영은 Linux 서버(systemd)에 컨테이너 없이 올린다(아키텍처 Q-307). 자세한 절차는 [deploy/README.md](deploy/README.md)를 본다.
+
+```bash
+deploy/build-release.sh                      # dist/tcalendar-<버전>-linux-amd64.tar.gz 생성
+# 서버에서 묶음을 푼 디렉터리에서
+sudo ./deploy/linux/install.sh               # 최초 한 번: 사용자·디렉터리·systemd 유닛·Caddy 설정 설치
+sudo ./deploy/linux/deploy.sh ../tcalendar-<버전>-linux-amd64.tar.gz   # 배포마다
+sudo /srv/tcalendar/current/deploy/linux/deploy.sh --rollback   # 직전 릴리스로 되돌림
 ```

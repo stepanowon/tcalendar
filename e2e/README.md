@@ -9,6 +9,8 @@
 | 데스크톱 1440×900, 마우스 | 144 | 141 | 0 | 3 | [desktop/report.md](desktop/report.md) |
 | 모바일 375×812, 터치 | 144 | 142 | 0 | 2 | [mobile/report.md](mobile/report.md) |
 
+컨테이너를 걷어 낸 뒤(2026-12-08) `deploy/local/dev.ps1`로 띄운 호스트 구성에서 두 화면의 6개 묶음을 모두 다시 실행했고 결과는 위와 같다.
+
 E2E에서 앱 결함 2건을 찾았고(두 화면 공통) 둘 다 수정했다. 수정 뒤 해당 묶음(결함 1은 core, 결함 2는 schedule·view)을 다시 실행해 결함을 재현하던 단계가 통과하는 것을 확인했다. 두 단계는 회귀 확인 단계로 남겨 두었다.
 
 | 등급 | 결함 | 확인 단계 |
@@ -32,9 +34,9 @@ E2E에서 앱 결함 2건을 찾았고(두 화면 공통) 둘 다 수정했다. 
 
 ## 다시 실행하는 방법
 
-1. 개발 스택을 띄운다(`README.md`의 개발 모드 실행). 메일은 Mailpit으로 받아야 하므로 `deploy/.env`의 Gmail(`TC_DEV_MAIL_*`) 설정을 끄고 `docker compose --profile dev up -d app`을 실행한다.
+1. 개발 스택을 띄운다(`README.md` 2절). 메일은 Mailpit으로 받아야 하므로 `deploy/.env`의 실제 SMTP(`TC_DEV_MAIL_*`) 설정을 주석 처리한 뒤 `pwsh deploy/local/dev.ps1 restart-api`(처음이면 `up`)를 실행한다. `dev.ps1 status`에 mailpit이 "실행 중"이어야 한다.
 2. Playwright MCP에서 페이지를 `about:blank#<desktop|mobile>:<묶음>:<접미사>`로 연다. 접미사는 시험 계정 식별자 끝에 붙는 값이므로 실행할 때마다 새 값을 쓴다(예 `about:blank#mobile:core:21`).
-3. `browser_run_code_unsafe`에 `filename: e2e/runner.js`를 넘겨 실행한다. 결과는 `e2e/<화면>/results/<묶음>.json`에, 캡처는 `e2e/<화면>/screenshots/`에 저장된다.
+3. `browser_run_code_unsafe`에 `filename: e2e/runner.js`를 넘겨 실행한다. 결과는 `e2e/<화면>/results/<묶음>.json`에, 캡처는 `e2e/<화면>/screenshots/`에 저장된다. 모든 요청이 같은 주소(127.0.0.1)에서 오므로 IP별 요청 제한(가입·로그인, 20회 후 3초에 1회 회복)에 걸리지 않도록 묶음 사이에 1분쯤 쉰다. 제한에 걸리면 가입 메일이 오지 않아 단계가 "중단"으로 끝난다.
 4. `python e2e/make_report.py desktop`, `python e2e/make_report.py mobile`로 보고서를 다시 만든다.
 
 실행할 때마다 시험 계정(`<이름>_<d|m><접미사>`, 이메일 `@example.com`)이 개발 DB에 새로 생긴다.

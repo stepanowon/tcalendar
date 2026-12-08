@@ -38,8 +38,8 @@ func TestLoad_OPS01_ServeKeysAreParsed(t *testing.T) {
 		env   map[string]string
 		check func(t *testing.T, c config.Config)
 	}{
-		{"기본값: HTTP 주소 :8080, 선택 키 없음", serveEnv(nil), func(t *testing.T, c config.Config) {
-			if c.HTTPAddr != ":8080" {
+		{"기본값: HTTP 주소 127.0.0.1:8080(루프백만), 선택 키 없음", serveEnv(nil), func(t *testing.T, c config.Config) {
+			if c.HTTPAddr != "127.0.0.1:8080" {
 				t.Errorf("HTTPAddr = %q", c.HTTPAddr)
 			}
 			if c.PublicOrigin != "https://tcalendar.example" || c.JWTKeyID != "k1" || c.JWTSecret != cfgSecret1 {

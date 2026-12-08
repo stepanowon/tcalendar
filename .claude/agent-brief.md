@@ -31,8 +31,9 @@
 
 ## 시간대 두 번 실행(중요)
 - Windows의 Go는 `TZ` 환경 변수를 무시한다(time.Local은 항상 시스템 시간대 KST). 호스트에서 `TZ=America/New_York go test`는 의미가 없다.
-- 기본 실행은 호스트에서 한다(로컬 KST, UTC 아님). America/New_York 실행은 Linux 컨테이너에서 한다(Git Bash 기준):
-  `MSYS_NO_PATHCONV=1 docker run --rm -v "D:/dev/workspace/ai/tcalendar:/src" -v "C:/Users/stepa/go/pkg/mod:/go/pkg/mod" -v tc-gobuild:/root/.cache/go-build -w /src/backend -e TZ=America/New_York -e CGO_ENABLED=0 -e TC_TEST_DATABASE_URL='postgres://postgres:postgres@host.docker.internal:5432/postgres?sslmode=disable' golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 go test -tags integration -count=1 -p 1 -timeout 1800s <패키지>`
-- Mailpit이 필요하면 `-e TC_TEST_SMTP_ADDR=host.docker.internal:1025 -e TC_TEST_MAILPIT_URL=http://host.docker.internal:8025`를 더한다.
+- 기본 실행은 호스트에서 한다(로컬 KST, UTC 아님). America/New_York 실행은 WSL `Ubuntu-24.04`에서 한다(컨테이너는 쓰지 않는다, Q-308). WSL은 미러 네트워크 모드라 호스트의 PostgreSQL·Mailpit에 `127.0.0.1`로 닿는다.
+  - 처음 한 번 WSL에 Go 1.27.4를 설치한다: `wsl -d Ubuntu-24.04 -- bash -lc 'curl -fsSL https://go.dev/dl/go1.27.4.linux-amd64.tar.gz | sudo tar -C /usr/local -xz'`
+  - 실행: `wsl -d Ubuntu-24.04 --cd /mnt/d/dev/workspace/ai/tcalendar/backend -- env PATH=/usr/local/go/bin:/usr/bin:/bin TZ=America/New_York CGO_ENABLED=0 GOWORK=off TC_TEST_DATABASE_URL='postgres://postgres:postgres@127.0.0.1:5432/postgres?sslmode=disable' go test -tags integration -count=1 -p 1 -timeout 1800s <패키지>`
+- Mailpit이 필요하면 `TC_TEST_SMTP_ADDR=127.0.0.1:1025 TC_TEST_MAILPIT_URL=http://127.0.0.1:8025`를 `env` 뒤에 더한다(먼저 `pwsh deploy/local/dev.ps1 up`으로 Mailpit을 띄운다).
 - 시험 코드는 time.Local에 기대지 말고 시간대를 이름으로 명시한다.
 - sqlc는 `cd backend && GOWORK=off go tool sqlc generate`로 실행한다.

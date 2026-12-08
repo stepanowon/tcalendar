@@ -2,14 +2,14 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | v0.8 (초안) |
+| 문서 버전 | v0.9 (초안) |
 | 작성일 | 2026-12-06 |
-| 최종 수정일 | 2026-12-07 |
+| 최종 수정일 | 2026-12-08 |
 | 변경 이력 | 아래 "변경 이력" 표 참조 |
-| 입력 문서 | [도메인 정의서](1-domain-definition.md) v0.11 · [PRD](2-prd.md) v0.7 · [사용자 시나리오](3-user-scenario.md) v0.2 · [와이어프레임](4-wireframe.md) v0.5 · [아키텍처](5-architecture.md) v0.5 · [데이터 모델](6-erd.md) v0.3(Q-187 정렬 키 예외, Q-191 정합성 점검 반영) · [API 설계](7-api-design.md) v0.3. 상위 근거는 아키텍처 문서 4장(배포 구성), 5장(백엔드 구조), 6장(프론트엔드 구조), 7장(횡단 관심사), 8장(기술 스택), 9장(ADR)이다. 버전은 읽은 시점의 것이며, 도메인 정의서 v0.10의 변경(반복 일정의 입력 기준 일시 기억, 탈퇴 시 보낸 요청 메시지 삭제)과 같은 때 진행 중인 공유 종료 사유(RevokeReason) 영문 값 통일(도메인 정의서 v0.11, 데이터 모델·API 설계 동반 개정)은 이 문서의 원칙 수준에 영향이 없다(CODE-04는 통일된 값을 따른다). |
+| 입력 문서 | [도메인 정의서](1-domain-definition.md) v0.11 · [PRD](2-prd.md) v0.7 · [사용자 시나리오](3-user-scenario.md) v0.2 · [와이어프레임](4-wireframe.md) v0.5 · [아키텍처](5-architecture.md) v0.6 · [데이터 모델](6-erd.md) v0.3(Q-187 정렬 키 예외, Q-191 정합성 점검 반영) · [API 설계](7-api-design.md) v0.3. 상위 근거는 아키텍처 문서 4장(배포 구성), 5장(백엔드 구조), 6장(프론트엔드 구조), 7장(횡단 관심사), 8장(기술 스택), 9장(ADR)이다. 버전은 읽은 시점의 것이며, 도메인 정의서 v0.10의 변경(반복 일정의 입력 기준 일시 기억, 탈퇴 시 보낸 요청 메시지 삭제)과 같은 때 진행 중인 공유 종료 사유(RevokeReason) 영문 값 통일(도메인 정의서 v0.11, 데이터 모델·API 설계 동반 개정)은 이 문서의 원칙 수준에 영향이 없다(CODE-04는 통일된 값을 따른다). |
 | 범위 안내 | 구현을 시작하기 전에 사람과 AI 에이전트가 같은 기준으로 코드를 배치하고 작성하고 검증하도록 원칙, 강제 수단, 디렉터리 구조를 정한다. 아키텍처 결정(모듈러 모놀리스, 계층과 의존 방향, 기술 선택, 정적 내보내기 등)은 바꾸지 않고 구현 규칙으로 구체화한다. 테이블·API 계약·화면은 각 원본 문서가 정하며 여기서는 ID로 참조만 한다. 아키텍처 문서와 다르게 정해야 할 것은 바꾸지 않고 8.3절 미결 사항에 둔다. |
 | 표기 | **[결정]** 입력 문서에 없던 구현 수준 정책으로 이 문서가 정하고 사용자가 확정한 것(8.1절 Q-xx에 근거). **[가정]** 입력 문서에 없어 직접 정한 값이나 도구로 확정이 필요한 것. 8.2절(A-xx)에 모은다(v0.2 기준 없음). 표기가 없는 항목은 입력 문서의 결정을 구현 규칙으로 옮긴 것이다. |
-| ID 체계 | 이 문서에서 정의: **PR-xx** 최상위 원칙, **DEP-xx** 의존성·레이어 원칙, **CODE-xx** 코드·네이밍 원칙, **TEST-xx** 테스트·품질 원칙, **OPS-xx** 설정·보안·운영 원칙. PR-xx 접두사는 사용자 시나리오의 페르소나 P-xx, 아키텍처 2.1절의 원칙 P1~P8과 구별하려는 것이다(v0.1의 P-xx를 v0.2에서 PR-xx로 바꿈, 번호는 같다). 참조: **BR-xx**, **UC-xx**(도메인 정의서) · **FR-xx**, **AC-xx**, **NFR-xx**(PRD) · **SC-xx**(사용자 시나리오) · **SCR-xx**(와이어프레임) · **ADR-xx**(아키텍처) · **EP-xx**와 오류 코드(API 설계) · **Q-xx** 결정, **A-xx** 가정(모든 문서에 걸친 하나의 순번). **번호 예약: 다른 문서와 겹치지 않도록 이 문서의 새 결정은 Q-235~Q-242(v0.1), Q-243~Q-269(v0.2부터, 아키텍처 v0.4의 Q-252 포함), 새 가정은 A-111~A-120 범위에서 매긴다(v0.1: Q-235~Q-242, A-111~A-119 / v0.2: Q-243~Q-254).** |
+| ID 체계 | 이 문서에서 정의: **PR-xx** 최상위 원칙, **DEP-xx** 의존성·레이어 원칙, **CODE-xx** 코드·네이밍 원칙, **TEST-xx** 테스트·품질 원칙, **OPS-xx** 설정·보안·운영 원칙. PR-xx 접두사는 사용자 시나리오의 페르소나 P-xx, 아키텍처 2.1절의 원칙 P1~P8과 구별하려는 것이다(v0.1의 P-xx를 v0.2에서 PR-xx로 바꿈, 번호는 같다). 참조: **BR-xx**, **UC-xx**(도메인 정의서) · **FR-xx**, **AC-xx**, **NFR-xx**(PRD) · **SC-xx**(사용자 시나리오) · **SCR-xx**(와이어프레임) · **ADR-xx**(아키텍처) · **EP-xx**와 오류 코드(API 설계) · **Q-xx** 결정, **A-xx** 가정(모든 문서에 걸친 하나의 순번). **번호 예약: 다른 문서와 겹치지 않도록 이 문서의 새 결정은 Q-235~Q-242(v0.1), Q-243~Q-269(v0.2부터, 아키텍처 v0.4의 Q-252 포함), 새 가정은 A-111~A-120 범위에서 매긴다(v0.1: Q-235~Q-242, A-111~A-119 / v0.2: Q-243~Q-254 / v0.9: Q-309, 그때까지 쓰인 마지막 번호 다음).** |
 
 ### 변경 이력
 
@@ -23,6 +23,7 @@
 | v0.6 | 2026-12-07 | 3.1절 허용표 조정(BE-25 구현 중 DEP-03과 허용표 충돌을 사용자가 허용 추가로 결정, Q-302): `X/app`이 `X/api`의 경계 타입(DEP-03 역방향 포트가 주고받는 타입)을 가져올 수 있게 하고, 이때 `X/api`는 `X/app`을 가져오지 않아 같은 컨텍스트 안 app↔api 순환을 금지한다. `X/api`의 `X/app` 가져오기는 이를 어기지 않는 경우로 조건을 명시. DEP-03에 연결 문구 추가 | Q-302, DEP-03, 3.1 |
 | v0.7 | 2026-12-07 | 8.4절의 "SCR-09·SCR-10 오버레이의 검색 파라미터 이름과 형식"을 FE-14 구현 중 확정해 8.1절 Q-303으로 옮김(`?schedule=new`·`?schedule=<id>`·`&edit=1`, 일자·시각 채우기 파라미터) | Q-303, Q-166, FE-14 |
 | v0.8 | 2026-12-07 | Q-303을 보완해 반복 일정 회차 상세의 검색 파라미터 `occurrence=YYYY-MM-DD`를 Q-305로 확정(FE-16 구현 중) | Q-305, Q-303, FE-16 |
+| v0.9 | 2026-12-08 | 컨테이너를 쓰지 않기로 함(사용자 결정, 아키텍처 v0.6 Q-307·Q-308). CI도 서비스 컨테이너·이미지 빌드 없이 러너에 PostgreSQL 18·Caddy·Mailpit을 설치하고 릴리스 묶음을 빌드해 E2E에 쓴다(Q-309). OPS-02·OPS-09, 5.2·5.3절, 7.1절 `deploy/` 트리·표, Q-247·Q-250·Q-253 갱신, 8.4절 배포 워크플로 항목 수정 | Q-309, Q-307, Q-308, Q-247, Q-250, Q-253 |
 
 ---
 
@@ -124,7 +125,7 @@
 | ID | 원칙 | 근거 | 강제 수단 |
 |---|---|---|---|
 | DEP-11 | 쓸 수 있는 라이브러리는 아키텍처 8장 표와 이 문서가 확정한 도구(Q-243 Vitest·Testing Library, Q-244 openapi-typescript·kin-openapi·govulncheck, Q-246 Prettier)뿐이다. 새 라이브러리는 (1) 표준 라이브러리나 이미 쓰는 라이브러리로 할 수 없고 (2) 최근 1년 안에 출시가 있으며 (3) 라이선스가 MIT·BSD·Apache-2.0 계열이고 (4) 프론트엔드면 첫 화면 번들에 넣지 않을 수 있을 때만 들이며, 아키텍처 8장 개정(또는 이 문서의 결정 추가)과 같은 PR에서 추가한다. 시간대 계산 라이브러리(rrule, Luxon, Moment, Day.js 등)와 전역 상태 라이브러리는 들이지 않는다. GitHub Actions의 외부 액션도 같은 기준을 따르며 커밋 SHA로 고정한다(5.3절) | PR-04, ADR-06, ADR-12 | 리뷰(의존성 파일 변경은 문서 변경 동반 필수), ESLint `no-restricted-imports`(금지 패키지 목록) |
-| DEP-12 | 버전을 고정한다. Go: `go.mod`의 `go 1.27`과 `toolchain`, `go.sum` 커밋, 코드 생성·마이그레이션 도구(sqlc, goose)는 `go.mod`의 `tool` 지시어로 고정. River는 버전을 고정하고 올릴 때 River 마이그레이션을 함께 적용(데이터 모델 10.1절). golangci-lint는 CI에서 고정 버전 바이너리. 프론트엔드: `package.json`에 범위 없는 정확한 버전, 잠금 파일 커밋, Node.js 24 LTS를 `engines`와 버전 파일로 지정. 컨테이너 기반 이미지는 태그와 다이제스트로 고정 | 아키텍처 8장, 10.6절(버전 비호환 위험) | CI에서 잠금 파일 기준 설치(`npm ci`, `go mod verify`), 잠금 파일과 선언 불일치 시 실패 |
+| DEP-12 | 버전을 고정한다. Go: `go.mod`의 `go 1.27`과 `toolchain`, `go.sum` 커밋, 코드 생성·마이그레이션 도구(sqlc, goose)는 `go.mod`의 `tool` 지시어로 고정. River는 버전을 고정하고 올릴 때 River 마이그레이션을 함께 적용(데이터 모델 10.1절). golangci-lint는 CI에서 고정 버전 바이너리. 프론트엔드: `package.json`에 범위 없는 정확한 버전, 잠금 파일 커밋, Node.js 24 LTS를 `engines`와 버전 파일로 지정. 개발·CI·운영에 설치하는 외부 프로그램(PostgreSQL 18, Caddy 2.11, Mailpit)은 부 버전까지 README·설치 명령에 적어 맞춘다(컨테이너를 쓰지 않음, Q-307~Q-309) | 아키텍처 8장, 10.6절(버전 비호환 위험) | CI에서 잠금 파일 기준 설치(`npm ci`, `go mod verify`), 잠금 파일과 선언 불일치 시 실패 |
 
 ### 3.4 강제 수단 요약
 
@@ -225,8 +226,8 @@
 | 2 | 정적 점검 | golangci-lint(depguard, forbidigo, sloglint 등), ESLint, `tsc --noEmit`, Prettier 점검, 금지 파일 점검(`route.ts`, 미들웨어 파일, `[` 동적 세그먼트) | PR |
 | 3 | 생성물 최신성 | `sqlc generate`, OpenAPI 타입 생성 후 작업 트리 차이 없음 | PR |
 | 4 | 단위 시험 | `go test`(`TZ` 두 가지), Vitest, 커버리지 하한 | PR |
-| 5 | 통합·계약 시험 | PostgreSQL 18 서비스 + 마이그레이션 적용, `go test -tags integration`(제약 매핑, 동시성 NFR-14, 마이그레이션 Up/Down), OpenAPI 계약 시험 | PR |
-| 6 | 빌드 | `go build`, `next build`(정적 내보내기), 컨테이너 이미지 2개 빌드 | PR |
+| 5 | 통합·계약 시험 | 러너에 설치한 PostgreSQL 18 + 마이그레이션 적용, `go test -tags integration`(제약 매핑, 동시성 NFR-14, 마이그레이션 Up/Down), OpenAPI 계약 시험 | PR |
+| 6 | 빌드 | 릴리스 묶음 빌드(`deploy/build-release.sh`: Go 바이너리 linux/amd64 + `next build` 정적 내보내기 + 배포 구성) | PR |
 | 7 | E2E·접근성(축소) | Chromium 데스크톱 + 320px 모바일, 핵심 여정 SC-01~SC-03과 바뀐 기능의 `@M` 태그, axe | PR |
 | 8 | E2E 전체 | Chromium, Firefox, WebKit 전체 E2E와 axe, AC 추적 점검(TEST-02) | 병합 뒤, 매일 |
 | 9 | 비기능·보안 | Lighthouse 모바일 LCP(NFR-11), NFR-29 응답 시간 차, NFR-10 지연(기준 데이터량 합성 데이터), `govulncheck`, `npm audit`(OPS-05) | 매일, 배포 전 |
@@ -248,17 +249,18 @@
 | `frontend-static` | 1, 2, 3 | `npm ci`, ESLint, `tsc --noEmit`, Prettier 점검, 금지 파일 점검(`scripts/`), OpenAPI 타입 생성 후 차이 없음 | - |
 | `backend-unit` | 4 | 행렬 `TZ: [UTC, America/New_York]`, `go test` + 커버리지 하한(Q-245) | `backend-static` |
 | `frontend-unit` | 4 | Vitest + 커버리지 하한 | `frontend-static` |
-| `backend-integration` | 5 | PostgreSQL 18 서비스 컨테이너에 goose·River 마이그레이션 적용, `go test -tags integration`(제약 매핑, NFR-14 동시성, 마이그레이션 Up/Down/Up, 정합성 점검 쿼리), OpenAPI 계약 시험 | `backend-static` |
-| `build` | 6 | `go build`, `next build`(정적 내보내기, `out/` 확인), 컨테이너 이미지 2개 빌드(PR에서는 레지스트리에 올리지 않고 작업 산출물로 넘김) | 4·5단계 작업 |
-| `e2e-smoke` | 7 | `build`의 이미지 2개 + PostgreSQL 18 + Mailpit을 `deploy/compose.yaml`의 `e2e` 프로필로 띄우고 Playwright(Chromium 데스크톱, 320px 모바일) 핵심 여정·바뀐 기능 `@M` 태그·axe | `build` |
+| `backend-integration` | 5 | 러너에 설치한 PostgreSQL 18(아래 표)에 goose·River 마이그레이션 적용, `go test -tags integration`(제약 매핑, NFR-14 동시성, 마이그레이션 Up/Down/Up, 정합성 점검 쿼리), OpenAPI 계약 시험 | `backend-static` |
+| `build` | 6 | `deploy/build-release.sh`로 릴리스 묶음(`tcalendar-<커밋>-linux-amd64.tar.gz`: Go 바이너리, `out/` 정적 내보내기, `deploy/caddy`·`deploy/linux`)을 만들고 작업 산출물로 넘긴다. 배포에도 같은 묶음을 쓴다(OPS-09) | 4·5단계 작업 |
+| `e2e-smoke` | 7 | `build`의 릴리스 묶음을 풀어 러너에서 직접 띄운다: PostgreSQL 18, Mailpit, `tcalendar migrate`·`serve`(백그라운드), 운영 Caddyfile과 같은 조각을 쓰는 Caddy(`tls internal`, 정적 자산 `web/`). Playwright(Chromium 데스크톱, 320px 모바일) 핵심 여정·바뀐 기능 `@M` 태그·axe | `build` |
 
 **`main-nightly.yml` 작업**: `e2e-full`(8단계, 행렬 `browser: [chromium, firefox, webkit]`, axe), `ac-trace`(8단계, TEST-02 AC 추적 점검), `nonfunctional`(9단계, 기준 데이터량 합성 데이터로 NFR-10·NFR-29 측정, Lighthouse 모바일 LCP), `security`(9단계, `govulncheck`, `npm audit --omit=dev`).
 
 | 항목 | 구성 |
 |---|---|
 | 실행 환경 | `runs-on: ubuntu-24.04`(버전 고정, `ubuntu-latest` 금지). 작업마다 `timeout-minutes`를 둔다 |
-| PostgreSQL 18 서비스 컨테이너 | `services.postgres`: 이미지 `postgres:18`을 다이제스트로 고정(DEP-12), 시험 전용 비밀번호(비밀 아님)를 `env`로, 상태 확인 `pg_isready`(`--health-cmd`, 간격·재시도 지정), 포트 5432를 작업에 연결. 연결 문자열은 `TC_DATABASE_URL`로 넘긴다. 시험마다 트랜잭션 되돌림 또는 별도 스키마(TEST-04) |
-| 캐시 | Go: `actions/setup-go`의 모듈·빌드 캐시(키: `backend/go.sum`) · npm: `actions/setup-node`의 npm 캐시(키: `frontend/package-lock.json`, `node_modules`는 캐시하지 않고 `npm ci`) · golangci-lint: 공식 액션의 분석 캐시 · Playwright 브라우저: `~/.cache/ms-playwright`(키: Playwright 버전) · 컨테이너 빌드: Buildx의 GitHub Actions 캐시(`type=gha`) |
+| PostgreSQL 18(컨테이너 없음, [결정] Q-309) | 작업 첫 단계에서 PostgreSQL 공식 APT 저장소(`apt.postgresql.org`)로 `postgresql-18`을 설치해 시작하고(부 버전 고정, DEP-12), `postgres` 사용자 비밀번호를 시험 전용 값(비밀 아님)으로 정한 뒤 `pg_isready`로 준비를 기다린다. 서버 시간대는 UTC로 둔다. 연결 문자열은 `TC_TEST_DATABASE_URL`(통합 시험)·`TC_DATABASE_URL`(E2E)로 넘긴다. 시험마다 트랜잭션 되돌림 또는 별도 DB(TEST-04) |
+| Caddy·Mailpit(E2E 작업) | 공식 배포판 저장소·릴리스 바이너리를 버전 고정으로 설치한다(DEP-12). Mailpit은 백그라운드 프로세스로 띄우고 메일 링크는 Mailpit API로 얻는다(Q-250) |
+| 캐시 | Go: `actions/setup-go`의 모듈·빌드 캐시(키: `backend/go.sum`) · npm: `actions/setup-node`의 npm 캐시(키: `frontend/package-lock.json`, `node_modules`는 캐시하지 않고 `npm ci`) · golangci-lint: 공식 액션의 분석 캐시 · Playwright 브라우저: `~/.cache/ms-playwright`(키: Playwright 버전) · APT 패키지: 캐시하지 않고 설치(설치 시간이 짧다) |
 | 도구 버전 | Go는 `go.mod`의 `toolchain`, Node.js는 버전 파일(`.nvmrc`)에서 읽는다. 외부 액션은 커밋 SHA로 고정하고 갱신은 PR로 한다(DEP-12) |
 | 권한·보안 | 워크플로 기본 `permissions: contents: read`, 필요한 작업만 넓힌다. PR 워크플로는 비밀 값을 쓰지 않는다(포크 PR 포함). `pull_request_target`은 쓰지 않는다 |
 | 동시 실행 | `concurrency`(그룹: 워크플로 + PR 번호, `cancel-in-progress: true`)로 같은 PR의 이전 실행을 취소한다. `main-nightly`는 취소하지 않는다 |
@@ -273,14 +275,14 @@
 | ID | 원칙 | 근거 | 강제 수단 |
 |---|---|---|---|
 | OPS-01 | **설정과 비밀 분리.** 설정은 환경 변수로만 받고 `platform/config`가 시작 시 한 번 읽어 형식·필수 여부를 검증한다. 빠지거나 틀리면 기동하지 않는다. 다른 패키지는 환경 변수를 직접 읽지 않는다. 비밀(DB 비밀번호, JWT 서명 키 현재·이전, SMTP 자격 증명)은 실행 환경의 비밀 저장소에서 주입하고 저장소·이미지·로그에 두지 않는다. 저장소에는 값 없는 `.env.example`만 둔다 | 아키텍처 7.10절 | `forbidigo`(`os.Getenv`를 `platform/config` 밖에서 금지), 설정 검증 단위 시험, 비밀 탐지 점검(리뷰·`.gitignore`) |
-| OPS-02 | **환경별 설정.** 환경은 로컬, 스테이징, 운영 세 가지다(아키텍처 4.3절). 같은 이미지를 모든 환경에 쓰고 차이는 설정 값으로만 둔다(코드 안 환경 분기 금지). 로컬도 Caddy가 Next.js 개발 서버(`/`)와 Go(`/api`) 앞에서 같은 출처를 제공한다(아키텍처 4.3절, [결정] Q-252). Next.js `rewrites`·`redirects`·`headers` 설정은 쓰지 않는다(`output: 'export'`에서 지원되지 않아 개발에서만 동작하는 경로가 생긴다). 로컬 Caddyfile(`deploy/caddy/Caddyfile.local`)은 운영 Caddyfile과 보안 헤더·CSP·`/api` 경로 규칙 조각을 공유하고, 차이는 TLS(로컬 내부 인증서 또는 HTTP)와 상위 대상(개발 서버, 정적 파일)만 둔다. 스테이징 메일은 샌드박스 또는 허용 수신자 제한이다. 웹 앱 빌드에는 공개 값만 넣는다 | 아키텍처 4.3절, 6.1절, 7.10절, ADR-02, Q-252 | 리뷰, `forbidigo`(환경 이름 문자열 비교 금지는 리뷰), ESLint·리뷰(`next.config.ts`에 `rewrites`·`redirects`·`headers` 없음) |
+| OPS-02 | **환경별 설정.** 환경은 로컬, 스테이징, 운영 세 가지다(아키텍처 4.3절). 같은 릴리스 묶음을 모든 환경(스테이징, 운영)에 쓰고 차이는 설정 값으로만 둔다(코드 안 환경 분기 금지). 컨테이너는 쓰지 않는다(아키텍처 [결정] Q-307, Q-308). 로컬은 호스트에 설치한 PostgreSQL 18·Caddy·Mailpit과 실행 스크립트 `deploy/local/dev.ps1`로 띄운다. 로컬도 Caddy가 Next.js 개발 서버(`/`)와 Go(`/api`) 앞에서 같은 출처를 제공한다(아키텍처 4.3절, [결정] Q-252). Next.js `rewrites`·`redirects`·`headers` 설정은 쓰지 않는다(`output: 'export'`에서 지원되지 않아 개발에서만 동작하는 경로가 생긴다). 로컬 Caddyfile(`deploy/caddy/Caddyfile.local`)은 운영 Caddyfile과 보안 헤더·CSP·`/api` 경로 규칙 조각을 공유하고, 차이는 TLS(로컬 내부 인증서 또는 HTTP)와 상위 대상(개발 서버, 정적 파일)만 둔다. 스테이징 메일은 샌드박스 또는 허용 수신자 제한이다. 웹 앱 빌드에는 공개 값만 넣는다 | 아키텍처 4.3절, 6.1절, 7.10절, ADR-02, Q-252 | 리뷰, `forbidigo`(환경 이름 문자열 비교 금지는 리뷰), ESLint·리뷰(`next.config.ts`에 `rewrites`·`redirects`·`headers` 없음) |
 | OPS-03 | **비밀번호·토큰·링크 처리.** 비밀번호는 argon2id(ADR-11 파라미터, 동시 해시 제한)로만 해시한다. Refresh Token과 링크 값은 SHA-256 해시만 저장하고 비교는 상수 시간으로 한다. 링크 값은 워커가 발송 직전에 만들고 작업 인자·DB·로그에 평문을 두지 않는다. 링크 값은 URL 프래그먼트로만 오가며 화면은 읽은 뒤 주소에서 지우고 메모리에만 둔다(Q-207, Q-222). 쿠키 속성(`__Secure-tc_rt`, Q-203)은 `platform/auth`의 한 함수에서만 만든다. 토큰을 브라우저 저장소(localStorage, sessionStorage, IndexedDB)에 두지 않는다 | NFR-21, NFR-23, NFR-24, NFR-28, ADR-07, ADR-10, ADR-11 | ESLint `no-restricted-globals`(`localStorage`, `sessionStorage`, `indexedDB`), 통합 시험(DB에 평문 링크 0건, 로그 캡처에 토큰 0건), 리뷰 |
 | OPS-04 | **입력 검증과 존재 비노출.** 검증 순서는 형식(422) → 권한·존재(404) → 대상 규칙(422) → 상태 충돌(409)이다(API 설계 2.10절). 형식 검증은 `adapter/http`의 요청 바인딩, 규칙 검증은 `domain`이 한다. 회원 요청 제한은 본문 검증 전에 판정한다(Q-224). 존재 비노출 묶음(API 설계 2.11절)은 같은 응답 함수와 같은 DB 작업 수를 거치고, 응답 시간 차를 시험으로 측정한다(NFR-29) | NFR-22, NFR-26, NFR-29, Q-94, 아키텍처 7.6·7.8절 | 계약 시험(묶음 안 응답 동일), 비기능 측정(5.2절 9단계) |
 | OPS-05 | **의존성 취약점 점검.** Go는 `govulncheck`, 프론트엔드는 `npm audit --omit=dev`로 매일과 배포 전에 점검한다. 호출 경로가 있는 높음 이상 취약점은 배포를 막는다. Next.js 보안 릴리스처럼 아키텍처 8장에 "반영 필요"로 적힌 패치는 구현 시작 때 맞춘다 | 아키텍처 8장, 10.6절, [결정] Q-244 | CI 9단계(`main-nightly.yml`의 `security` 작업) |
 | OPS-06 | **로깅·개인정보 마스킹.** 로그 키는 허용 목록 방식이다: 요청 ID, 경로 템플릿, 메서드, 상태 코드, 지연 시간, 회원 ID(있으면), 오류 코드, 작업 종류·ID·시도 횟수. 요청·응답 본문, 쿠키, Authorization 헤더, 링크 값, 이메일 주소, 비밀번호, 로그인 식별자(이메일을 잘못 넣는 경우가 있음), 표시 이름, 일정 제목·메모, 요청 메시지는 기록하지 않는다. 작업 인자에는 레코드 ID와 받는 주소만 두고 완료 후 24시간에 지운다. 로그 보존은 30일이다. 백엔드 개발 환경은 콘솔, 운영 환경은 파일 시스템(`TC_LOG_DIR`)에 날짜 단위로 롤링하며 보존 기간이 지난 파일을 지운다. 프론트엔드는 `shared/lib` 로거 한 곳만 거치고(`console.*` 직접 호출 금지), 운영 빌드에서는 로깅하지 않는다 | NFR-21, NFR-27, NFR-28, 아키텍처 7.11절, Q-135, Q-272 | 로그 키 허용 목록 단위 시험, `sloglint`, 통합 시험(로그 캡처 점검) |
 | OPS-07 | **관측(지표·추적).** 지표는 Prometheus 형식으로 아키텍처 7.11절 목록(경로별 지연 히스토그램, 오류율, DB 풀 사용률, 작업 큐 지연, 메일 발송 성공·실패)을 내고 경보 3종(메일 최종 실패, 작업 지연 10분 초과, 5xx 1% 초과)을 건다. 추적은 단일 프로세스이므로 분산 추적을 두지 않고, 요청 ID(`X-Request-Id`)를 로그·오류 응답·작업 로그에 이어 붙이는 것으로 한다. 지표, 생존·준비 확인 엔드포인트는 `/api` 밖 내부 포트로 두고 프록시가 외부에 공개하지 않는다 | 아키텍처 7.11절, API 설계 1.3·9.4절, PR-04 | 통합 시험(지표 이름 존재), Caddy 설정 리뷰 |
 | OPS-08 | **마이그레이션.** goose SQL 파일을 `backend/db/migrations`에 5자리 순번으로 둔다. 초기 3개는 데이터 모델 10.1절(`00001_member.sql`, `00002_schedule.sql`, `00003_sharing.sql`)이고 이후는 `{순번}_{컨텍스트}_{내용}.sql`이다. 배포된 파일은 고치지 않고 새 파일로 고친다. 변경은 하위 호환으로만 한다(추가 → 애플리케이션 전환 → 다음 배포에서 제거). 큰 테이블 인덱스는 `NO TRANSACTION`과 `CREATE INDEX CONCURRENTLY`, 제약 추가는 `NOT VALID` 후 `VALIDATE`로 한다. 운영에서 Down을 실행하지 않는다. 확장(extension)을 쓰지 않는다. 적용은 바이너리의 `migrate` 모드가 goose 다음 River 마이그레이션 순으로 한다 | 데이터 모델 10.1절, 아키텍처 4.1·4.3절, [결정] Q-242 | 통합 시험(Up/Down/Up), 리뷰(배포된 파일 수정 금지는 CI에서 기본 브랜치 대비 기존 파일 변경 감지) |
-| OPS-09 | **배포·롤백.** 이미지는 2개(Caddy + 정적 자산, Go 애플리케이션)이고 모든 환경에 같은 이미지를 쓴다. 순서는 마이그레이션 → Go 애플리케이션 순차 교체 → 프록시(정적 자산)다. 새 백엔드는 직전 웹 앱 빌드의 요청을 받아야 한다(Q-201). 롤백은 직전 이미지로 되돌리는 것이며 스키마는 되돌리지 않는다(하위 호환 마이그레이션이 이를 가능하게 한다). JWT 서명 키는 현재·이전 두 개로 무중단 교체한다. tzdata 갱신은 Go 패치 갱신과 재배포로 한다 | 아키텍처 4.3·7.3·7.10절, Q-137, Q-201 | 배포 파이프라인 순서, 계약 시험(직전 버전 OpenAPI 대비 깨는 변경 감지는 구현 단계) |
+| OPS-09 | **배포·롤백.** 배포 단위는 릴리스 묶음 하나(Go 바이너리 + 정적 자산 + `deploy/caddy`·`deploy/linux`, `deploy/build-release.sh`)이고 모든 환경에 같은 묶음을 쓴다. 서버에서는 `deploy/linux/deploy.sh`가 순서를 지킨다: 마이그레이션(systemd `tcalendar-migrate`) → Go 애플리케이션 순차 교체(`tcalendar@8081` → `tcalendar@8082`, 응답 확인) → 프록시(Caddy 설정 다시 읽기, 정적 자산 링크 교체). 새 백엔드는 직전 웹 앱 빌드의 요청을 받아야 한다(Q-201). 롤백은 직전 릴리스 디렉터리로 링크를 되돌리고 Go를 다시 시작하는 것이며(`deploy.sh --rollback`) 스키마는 되돌리지 않는다(하위 호환 마이그레이션이 이를 가능하게 한다). JWT 서명 키는 현재·이전 두 개로 무중단 교체한다. tzdata 갱신은 Go 패치 갱신과 재배포로 한다 | 아키텍처 4.3·7.3·7.10절, Q-307, Q-201 | 배포 스크립트 순서(`deploy/linux/deploy.sh`), 계약 시험(직전 버전 OpenAPI 대비 깨는 변경 감지는 구현 단계) |
 
 ---
 
@@ -306,14 +308,17 @@ tcalendar/
 ├─ contract/
 │  ├─ openapi/openapi.yaml   # API 설계 문서의 기계용 사본(OpenAPI 3.1)
 │  └─ test-vectors/          # 화면·서버 공통 시험 벡터 JSON(코드 포인트 길이 등)
-├─ deploy/
-│  ├─ compose.yaml           # 프로필 dev: PostgreSQL 18, Go, Next.js 개발 서버, Caddy, Mailpit
-│  │                         # 프로필 e2e: PostgreSQL 18, Go 이미지, 프록시 이미지(Caddy + 정적 자산), Mailpit
+├─ deploy/                  # 실행 구성(컨테이너 없음, Q-307·Q-308)
+│  ├─ .env.example           # 로컬 개발 설정 예시(dev.ps1이 읽는 TC_DEV_*)
+│  ├─ build-release.sh       # 릴리스 묶음 빌드: Go 바이너리 + 정적 자산(out/) + 배포 구성
 │  ├─ caddy/
-│  │  ├─ Caddyfile           # 운영·스테이징: TLS, 정적 자산(out/), /api → Go
+│  │  ├─ Caddyfile           # 운영·스테이징: TLS, 정적 자산(/srv/tcalendar/web), /api → Go 2개
 │  │  ├─ Caddyfile.local     # 로컬: / → Next.js 개발 서버, /api → Go (Q-252)
-│  │  └─ snippets/           # 두 Caddyfile이 import하는 공통 조각: 보안 헤더, CSP, /api 전달 규칙
-│  └─ docker/                # backend.Dockerfile, proxy.Dockerfile(Caddy + 정적 자산)
+│  │  └─ snippets/           # 두 Caddyfile이 import하는 공통 조각: 보안 헤더, CSP, HSTS, /api 전달 규칙
+│  ├─ linux/                 # 운영 서버(systemd): tcalendar@.service, tcalendar-migrate.service,
+│  │                         # 환경 파일 예시, install.sh(최초 준비), deploy.sh(배포·롤백)
+│  ├─ local/dev.ps1          # 로컬 개발 실행 스크립트(PowerShell 7): DB 준비, Go·Next.js·Caddy·Mailpit 시작·종료
+│  └─ README.md              # 운영 서버 설치·배포·롤백 안내
 └─ scripts/                  # CI 보조 점검(AC 추적, 금지 파일, 테이블 소유·consistency.sql SELECT 전용, 생성물 최신성)
 ```
 
@@ -323,7 +328,7 @@ tcalendar/
 | `backend/` | Go 애플리케이션 하나(API + 워커 + migrate 모드) | 7.2절 구조 | 프론트엔드 자산, 배포 비밀 |
 | `frontend/` | 정적 내보내기 웹 앱 | 7.3절 구조 | 서버 실행 코드(DEP-10), 비밀 값 |
 | `contract/` | 두 스택이 함께 읽는 계약과 시험 데이터 | OpenAPI, 시험 벡터 JSON | 스택 전용 코드, 생성 코드 |
-| `deploy/` | 실행 구성 | Compose, Caddy 설정(운영·로컬, 공통 조각), Dockerfile | 비밀 값, 환경별 비밀이 담긴 파일, 로컬에서만 쓰는 보안 헤더·CSP 변형(공통 조각을 고친다) |
+| `deploy/` | 실행 구성 | Caddy 설정(운영·로컬, 공통 조각), systemd 유닛과 설치·배포 스크립트, 릴리스 빌드 스크립트, 로컬 실행 스크립트, 설정 예시 파일 | 컨테이너 정의(Dockerfile, Compose), 비밀 값, 환경별 비밀이 담긴 파일, 로컬에서만 쓰는 보안 헤더·CSP 변형(공통 조각을 고친다) |
 | `scripts/` | 저장소 단위 점검 스크립트 | CI가 부르는 작은 점검 | 애플리케이션 로직, 운영 데이터 변경 |
 | `.github/` | CI 워크플로, PR 템플릿, Dependabot 설정 | 5.3절 워크플로, PR 템플릿, `dependabot.yml` | 비밀 값, 점검 로직 본문(`scripts/`에 두고 호출만), 배포 비밀이 필요한 단계의 PR 워크플로 배치 |
 
@@ -496,13 +501,13 @@ frontend/
 | Q-244 | 계약·보안 점검 도구는? (v0.2, A-112 확정) | OpenAPI → TS 타입 생성은 openapi-typescript, 백엔드 응답의 OpenAPI 검증은 kin-openapi(시험 전용 의존성), 취약점 점검은 `govulncheck`와 `npm audit`. 근거: API 설계 9.4절이 OpenAPI 명세와 타입·스키마 일치 검사를 요구하나 도구를 정하지 않았고, 런타임 의존성이 늘지 않는 도구만 골랐다 | TEST-05, OPS-05, DEP-11 |
 | Q-245 | 커버리지 하한은? (v0.2, A-113 확정. v0.4에서 Q-273으로 대체) | 문장 기준으로 백엔드 `domain` 90%, `schedule/domain/localtime` 95%, `app` 80%, 백엔드 전체 70%, 프론트 `shared/lib`·`features/*/schemas` 90%. 근거: 규칙이 몰린 계층을 높게, 생성 코드·어댑터는 통합 시험이 맡으므로 전체는 낮게 잡았다 | TEST-07 |
 | Q-246 | TypeScript 형식 도구와 엄격 설정은? (v0.2, A-114 확정) | Prettier, `tsconfig`에 `strict`와 `noUncheckedIndexedAccess`. 근거: 형식 논쟁을 없애고 배열·맵 접근의 undefined를 타입으로 드러낸다 | CODE-01, DEP-11 |
-| Q-247 | DB 통합 시험 환경은? (v0.2, A-115 확정) | 로컬은 Compose, CI는 GitHub Actions 서비스 컨테이너의 PostgreSQL 18을 쓰고 빌드 태그 `integration`으로 단위 시험과 나눈다. 시험 컨테이너 라이브러리는 들이지 않는다. 근거: 추가 의존성 없이 실제 DB로 제약·잠금을 시험한다(PR-04) | TEST-04, 5.3절 |
+| Q-247 | DB 통합 시험 환경은? (v0.2, A-115 확정. v0.9에서 실행 위치를 Q-309로 갱신) | 로컬은 호스트에 설치한 PostgreSQL 18, CI는 러너에 설치한 PostgreSQL 18을 쓰고(v0.2의 "로컬 Compose, CI 서비스 컨테이너"를 대체) 빌드 태그 `integration`으로 단위 시험과 나눈다. 시험 컨테이너 라이브러리는 들이지 않는다. 근거: 추가 의존성 없이 실제 DB로 제약·잠금을 시험한다(PR-04) | TEST-04, 5.3절 |
 | Q-248 | Go 모듈 경로, 환경 변수 접두사, 프론트 패키지 관리자는? (v0.2, A-116 확정) | Go 모듈 경로 `tcalendar/backend`, 환경 변수 접두사 `TC_`, 프론트 패키지 관리자 npm(Node.js 24 동봉). 저장소 호스팅이 GitHub로 정해졌으나(Q-253) 이 모듈은 외부에서 가져오지 않는 애플리케이션이므로 호스팅 주소를 모듈 경로에 넣지 않는다. 근거: 조직·저장소 이름이 바뀌어도 import 경로와 depguard 규칙이 바뀌지 않는다. 영향: `go get`으로 외부에서 가져올 수 없으나 그럴 필요가 없다 | 4장 이름 규칙 표, DEP-01, OPS-01 |
 | Q-249 | 기존 린터로 표현할 수 없는 저장소 단위 점검은 어디에 두는가? (v0.2, A-117 확정) | 테이블 소유 점검(DEP-04, `consistency.sql`은 `SELECT` 전용 검사), 금지 파일 점검(DEP-10), AC 추적 점검(TEST-02)은 `scripts/`의 작은 스크립트로 하고 워크플로는 호출만 한다. 스크립트 언어(Go 또는 Node.js)는 구현 단계에서 정한다 | DEP-04, DEP-10, TEST-02, 5.3절 |
-| Q-250 | E2E 실행 환경과 실기기 점검은? (v0.2, A-118 확정) | E2E는 로컬 구성(Q-252)과 같은 같은 출처 전체 스택에서 돌리고 메일 링크는 Mailpit API로 얻는다. CI에서는 빌드한 이미지 2개를 Compose `e2e` 프로필로 띄운다. 실기기 Safari(iOS)·Chrome(Android)·Edge는 릴리스 전 수동 점검으로 보완한다. 근거: Caddy가 운영과 같은 보안 헤더·CSP를 재현하고, Playwright 엔진은 NFR-01의 실제 브라우저를 대신하지 못한다. 로컬 같은 출처 구성 자체는 아키텍처 문서의 Q-252가 정한다 | TEST-06, 5.3절, NFR-01, Q-252 |
+| Q-250 | E2E 실행 환경과 실기기 점검은? (v0.2, A-118 확정) | E2E는 로컬 구성(Q-252)과 같은 같은 출처 전체 스택에서 돌리고 메일 링크는 Mailpit API로 얻는다. CI에서는 빌드한 릴리스 묶음을 러너에서 직접 띄운다(v0.9, Q-309). 실기기 Safari(iOS)·Chrome(Android)·Edge는 릴리스 전 수동 점검으로 보완한다. 근거: Caddy가 운영과 같은 보안 헤더·CSP를 재현하고, Playwright 엔진은 NFR-01의 실제 브라우저를 대신하지 못한다. 로컬 같은 출처 구성 자체는 아키텍처 문서의 Q-252가 정한다 | TEST-06, 5.3절, NFR-01, Q-252 |
 | Q-251 | PR 병합 기준은? (v0.2, A-119 확정) | 생성 코드를 뺀 변경 400줄 이하 권장, 승인 1명 이상, PR 필수 검사(5.3절) 통과 후 병합. GitHub 브랜치 보호 규칙으로 강제한다(Q-253). 근거: 작은 PR이 리뷰 점검 항목(TEST-08)을 지키기 쉽다. 팀 인원이 늘면 승인 수를 이 결정의 개정으로 올린다 | TEST-08 |
 | Q-252 | 로컬 개발에서 화면과 `/api`를 어떻게 같은 출처로 제공하는가? (v0.2, 미결 #2 해결. **정의 위치는 [아키텍처](5-architecture.md) v0.4 10.3절**, 여기서는 구현 규칙 반영만) | 로컬에서도 Caddy를 Next.js 개발 서버와 Go 앞에 두어 `/`는 개발 서버, `/api`는 Go로 전달한다. Next.js `rewrites`는 쓰지 않는다 | OPS-02, TEST-06, 7.1절, 아키텍처 4.3절 |
-| Q-253 | 저장소 호스팅과 CI 서비스, CI 실행 구성은? (v0.2, 미결 #3 해결) | 저장소는 GitHub, CI는 GitHub Actions. 워크플로는 `.github/workflows/`의 `pr.yml`(PR마다 1~7단계)과 `main-nightly.yml`(`main` 병합 뒤·매일·수동, 8~9단계) 2개. 통합 시험은 PostgreSQL 18 서비스 컨테이너(다이제스트 고정), 캐시는 setup-go·setup-node 내장 캐시와 Playwright 브라우저·Buildx 캐시, 외부 액션은 커밋 SHA 고정, 기본 권한 `contents: read`. `main` 브랜치 보호 규칙의 필수 검사는 `pr.yml`의 작업 8개(행렬 포함). 배포 워크플로는 호스팅 사업자 결정 후 추가. 근거: 저장소와 CI를 한 곳에 두면 필수 검사·PR 템플릿·보호 규칙을 별도 연동 없이 쓰고, 서비스 컨테이너로 Q-247의 실제 DB 시험을 추가 도구 없이 할 수 있다(PR-04). 대안: GitLab CI(저장소 이전 필요), 별도 CI 서비스(연동·비밀 관리 추가) | TEST-08, TEST-09, 5.3절, 7.1절, DEP-12 |
+| Q-253 | 저장소 호스팅과 CI 서비스, CI 실행 구성은? (v0.2, 미결 #3 해결) | 저장소는 GitHub, CI는 GitHub Actions. 워크플로는 `.github/workflows/`의 `pr.yml`(PR마다 1~7단계)과 `main-nightly.yml`(`main` 병합 뒤·매일·수동, 8~9단계) 2개. 통합 시험은 러너에 설치한 PostgreSQL 18(v0.9 Q-309로 서비스 컨테이너를 대체), 캐시는 setup-go·setup-node 내장 캐시와 Playwright 브라우저 캐시, 외부 액션은 커밋 SHA 고정, 기본 권한 `contents: read`. `main` 브랜치 보호 규칙의 필수 검사는 `pr.yml`의 작업 8개(행렬 포함). 배포 워크플로는 호스팅 사업자 결정 후 추가. 근거: 저장소와 CI를 한 곳에 두면 필수 검사·PR 템플릿·보호 규칙을 별도 연동 없이 쓰고, 러너에 PostgreSQL을 설치해 Q-247의 실제 DB 시험을 추가 도구 없이 할 수 있다(PR-04). 대안: GitLab CI(저장소 이전 필요), 별도 CI 서비스(연동·비밀 관리 추가) | TEST-08, TEST-09, 5.3절, 7.1절, DEP-12 |
 | Q-254 | 여러 컨텍스트의 테이블을 함께 읽는 정합성 점검(데이터 모델 Q-191의 C2, C3)은 어디에 두는가? (v0.2, 미결 #4 해결) | 읽기 전용 점검 전용 패키지 `internal/consistency`(+ `db/queries/consistency.sql`, 자기 `sqlc/`)를 DEP-04의 문서화된 유일 예외로 둔다. SQL로 하는 점검 C1, C2, C3, C5를 모두 여기에 모아 하나의 River 주기 작업(매일 1회)으로 실행한다. 조건: `SELECT`만(쓰기·DDL·행 잠금 금지, `READ ONLY` 트랜잭션), 어떤 컨텍스트의 `domain`·`app`·`adapter`·`api`도 가져오지 않음, 다른 패키지는 이 패키지를 가져오지 않음(조립 루트만), 결과는 WARN 로그(레코드 ID만)·지표·경보만이고 자동 수정 없음. depguard에 이 패키지 전용 규칙을 둔다. 도메인 계산이 필요한 C4는 예외에 넣지 않고 `schedule/adapter/jobs`가 `localtime`으로 한다. 근거: 점검 SQL이 한곳에 모이고 업무 코드의 컨텍스트 경계는 그대로이며, 대안(컨텍스트별 점검 + `api` 파사드 대조)은 전체 스캔 결과를 프로세스 안에서 맞대야 해 비용이 크다. 감수하는 비용: 이 패키지는 여러 컨텍스트의 스키마를 알아 컬럼 변경 시 함께 고쳐야 한다(통합 시험이 잡는다). 아키텍처 원칙 P3의 예외이며 아키텍처 v0.4 5.3절에 같은 내용을 적었다 | DEP-04, DEP-06, 3.1절 허용표, 7.2절, 데이터 모델 Q-191·4.6절, 아키텍처 5.3절 |
 | Q-255 | 정합성 점검 C4(파생 값 표본 재계산)는 어디에 두는가? (v0.3, 사용자 확인) | 도메인 계산(`localtime`)이 필요하므로 읽기 전용 점검 패키지(Q-254)에 두지 않고 `schedule/adapter/jobs`의 주기 작업으로 둔다. C1·C2·C3·C5만 `internal/consistency`에 둔다. 표본 크기와 경보 지표 이름은 구현 단계(8.4절)에서 정한다 | Q-254, 데이터 모델 Q-191 |
 | Q-256 | Go 모듈 경로를 GitHub 경로로 바꾸는가? (v0.3, 사용자 확인) | 바꾸지 않는다. `tcalendar/backend`를 유지한다(Q-248). 외부에서 가져다 쓰는 라이브러리가 아닌 애플리케이션이라 원격 경로가 필요 없다 | Q-248, Q-253 |
@@ -513,6 +518,7 @@ frontend/
 | Q-302 | `X/app`이 같은 컨텍스트 `X/api`의 경계 타입을 가져올 수 있는가? (v0.6, BE-25 구현 중 DEP-03과 3.1절 표가 충돌해 사용자 결정, 2026-12-07) | 가져올 수 있다. 3.1절 `X/app` 행에 `X/api`의 경계 타입을 추가한다. 같은 컨텍스트 안 `X/app`↔`X/api` 순환은 금지하므로, `X/app`이 가져오는 `X/api`(예: `schedule/api`)는 `X/app`을 가져오지 않고, `X/api`가 `X/app`을 가져오는 컨텍스트(예: `member/api`의 `active.go`·조회 파사드)에서는 `X/app`이 `X/api`를 가져오지 않는다. `backend/.golangci.yml`의 schedule-app depguard 허용 목록에는 `schedule/api`가 이미 추가되어 있다 | DEP-03, 3.1, BE-25 |
 | Q-303 | SCR-09·SCR-10 오버레이의 검색 파라미터 이름과 형식은? (v0.7, 8.4절 항목을 FE-14 구현 중 확정, 2026-12-07) | 일정 ID는 `schedule` 하나로 둔다. 등록은 `?schedule=new`(선택으로 `startDate=YYYY-MM-DD`, `startTime=HH:mm`를 붙여 값을 채움, 이름은 API 필드와 같음), 상세(SCR-09)는 `?schedule=<일정 UUID>`, 편집(SCR-10)은 `?schedule=<일정 UUID>&edit=1`이다. 모르는 값, UUID가 아닌 ID, 잘못된 일자·시각은 열지 않거나 채우지 않는다. 열 때는 기록을 쌓고(뒤로 가기로 닫힘), 닫을 때는 현재 기록을 바꾼다(뒤로 가기가 폼을 다시 열지 않음). 필터 파라미터(API 설계 2.6절)와 겹치지 않고 열고 닫을 때 보존한다. 근거: 정적 내보내기라 동적 경로를 쓸 수 없고(DEP-10, Q-166), 상세와 편집이 같은 ID를 공유해 오가기 쉽다. 상수는 `shared/ui`의 `nav.ts`에 두어 `[+ 일정]`(AppShell)과 `features/schedule`이 함께 쓴다 | Q-166, DEP-10, 8.4 |
 | Q-305 | 반복 일정의 특정 회차 상세(SCR-09)는 어떤 검색 파라미터로 여는가? (v0.8, Q-303 보완, FE-16 구현 중 확정, 2026-12-07) | `?schedule=<일정 UUID>&occurrence=YYYY-MM-DD`(회차 시작 일자, EP-43의 회차 지정과 같은 값)이다. 값이 없거나 형식이 틀리면 서버의 기본 회차(Q-217)를 연다. 처음 열 때는 기록을 쌓고, 상세 안에서 이전·다음 회차로 옮길 때는 현재 기록을 바꾸며, 닫거나 편집(`edit=1`)을 열 때는 `occurrence`를 지운다. 상수는 Q-303의 다른 오버레이 파라미터와 같은 곳(`features/schedule`의 `overlayParams.ts`)에 둔다 | 회차 이동마다 기록이 쌓이면 뒤로 가기가 회차를 하나씩 되돌려 닫기 어렵다. 편집은 일정 전체 단위라 회차가 필요 없다 | Q-303, Q-217, EP-43, FE-16 |
+| Q-309 | CI에서 컨테이너 없이 DB·E2E 시험을 어떻게 돌리는가? (v0.9, 사용자 결정 "CI도 컨테이너 제거", 2026-12-08) | GitHub Actions 서비스 컨테이너와 이미지 빌드를 쓰지 않는다. 통합 시험 작업은 러너(`ubuntu-24.04`)에 PostgreSQL 공식 APT 저장소의 `postgresql-18`을 설치해 쓰고, `build` 작업은 릴리스 묶음을 만들며, E2E 작업은 그 묶음의 Go 바이너리·정적 자산과 러너에 설치한 Caddy·Mailpit·PostgreSQL 18로 같은 출처 스택을 띄운다. 근거: 운영(Q-307)과 로컬(Q-308)이 컨테이너를 쓰지 않으므로 CI도 같은 묶음·같은 Caddy 설정으로 시험해야 배포물과 시험 대상이 같다. 감수하는 비용: 작업마다 패키지 설치 시간이 들고 버전 고정을 설치 명령에서 직접 관리한다 | 5.2, 5.3절, Q-247, Q-250, Q-253, 아키텍처 Q-307·Q-308 |
 
 ### 8.2 [가정] 목록 (A-xx)
 
@@ -535,7 +541,7 @@ frontend/
 | # | 사항 | 선택지와 권장 | 영향 | 상태 |
 |---|---|---|---|---|
 | 1 | RevokeReason 값이 문서마다 다르다: 데이터 모델 2.1절·CHECK는 `SHARER_CANCELED`, `REQUESTER_RELEASED`, API 설계 2.4절은 `CANCELED_BY_SHARER`, `RELEASED_BY_REQUESTER`(`SCOPE_EMPTIED`, `MEMBER_WITHDRAWN`은 같음). 도메인 정의서 6.2절은 영문 값을 정하지 않았다 | (a) 한 벌로 맞춘다(권장, CODE-04). 어느 값을 쓸지는 도메인 정의서 6.2절에 영문 값을 정하고 데이터 모델·API 설계를 맞춘다 (b) 어댑터에서 변환(CODE-04 예외, 비권장) | 데이터 모델 CHECK, API enum, 프론트 타입 | 해결됨(v0.2): (a). 도메인 정의서 v0.11에서 영문 값을 정하고 데이터 모델·API 설계를 맞춤(다른 문서에서 처리). 이 문서는 CODE-04대로 그 값을 따른다 |
-| 2 | 로컬 개발의 같은 출처 구성(아키텍처 4.3절 "Next.js 개발 서버 프록시 설정") | (a) Caddy를 로컬에도 두어 Next.js 개발 서버와 Go를 묶는다(권장) (b) Next.js rewrites(`output: 'export'`에서 지원되지 않아 `next dev`에서 오류) | `deploy/compose.yaml`, `deploy/caddy/`, 아키텍처 4.3절 문구 | 해결됨(v0.2): (a). 아키텍처 v0.4 Q-252로 4.3절 수정, OPS-02·7.1절 반영 |
+| 2 | 로컬 개발의 같은 출처 구성(아키텍처 4.3절 "Next.js 개발 서버 프록시 설정") | (a) Caddy를 로컬에도 두어 Next.js 개발 서버와 Go를 묶는다(권장) (b) Next.js rewrites(`output: 'export'`에서 지원되지 않아 `next dev`에서 오류) | `deploy/compose.yaml`, `deploy/caddy/`, 아키텍처 4.3절 문구 | 해결됨(v0.2): (a). 아키텍처 v0.4 Q-252로 4.3절 수정, OPS-02·7.1절 반영. v0.9부터 Compose 대신 `deploy/local/dev.ps1`(아키텍처 Q-308) |
 | 3 | CI 서비스와 저장소 호스팅 | 저장소 호스팅에 맞는 CI 서비스를 고른다. 5.2절 단계는 서비스와 무관하다 | CI 정의 파일 위치, Go 모듈 경로(Q-248), 보호 규칙 | 해결됨(v0.2): GitHub + GitHub Actions(Q-253, 5.3절, `.github/`) |
 | 4 | 데이터 모델 Q-191의 매일 정합성 점검 중 여러 컨텍스트의 테이블을 함께 읽는 것(C2 기본 카테고리 없는 활성 회원: `members` + `categories`, C3 계산 시간대 불일치: `schedules` + `members`)의 코드 위치가 DEP-04(다른 컨텍스트 테이블 SQL 금지)와 걸린다 | (a) 읽기 전용 점검 전용 패키지를 두고 DEP-04의 문서화된 예외로 depguard에서 허용, 쓰기 금지(권장: 점검 SQL이 한곳에 모이고 업무 코드 경계는 그대로) (b) 컨텍스트별 점검으로 나누고 `api` 파사드로 대조(경계는 지키나 전체 스캔 비용이 큼) | DEP-04, 7.2절 트리, 데이터 모델 4.6절 | 해결됨(v0.2): (a). `internal/consistency`에 C1, C2, C3, C5(Q-254). C4는 `schedule/adapter/jobs` |
 
@@ -553,4 +559,4 @@ frontend/
 | 직전 OpenAPI 대비 깨는 변경 자동 감지 도구 | Q-201, OPS-09 |
 | CSP 정책 본문(해시 기반 또는 `script-src 'self'`) | 아키텍처 6.1절, 10.6절 |
 | C4 표본 재계산 작업(`schedule/adapter/jobs`, 매일 1회, Q-255로 위치 확정)의 표본 크기와, 정합성 점검 결과 경보의 지표 이름 | 데이터 모델 Q-191, 4.6절, Q-254 |
-| 배포 워크플로(이미지 레지스트리 등록, 마이그레이션 → Go 순차 교체 → 프록시 순서, 8~9단계 성공 확인) | OPS-09, Q-253, 아키텍처 10.5절 #1 |
+| 배포 워크플로(릴리스 묶음을 서버로 옮겨 `deploy/linux/deploy.sh` 실행, 8~9단계 성공 확인) | OPS-09, Q-253, Q-309, 아키텍처 10.5절 #1 |
