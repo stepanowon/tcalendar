@@ -133,6 +133,20 @@ export function parseClicked(dateStr: string): { date: string; time?: string } {
   return time ? { date, time } : { date };
 }
 
+/** 시간 칸 높이(px): 15분 칸 12px = 1시간 48px(Q-288) */
+export const SLOT_HEIGHT = 12;
+/** 시각 글자·구분선 간격 */
+export const SLOT_HEADER_INTERVAL = '01:00:00';
+
+/** 정시가 아닌 15분 칸은 위 선을 감춰 1시간 행처럼 보이게 한다 */
+export const minorSlotClass = (info: { isMinor: boolean }): string =>
+  info.isMinor ? 'border-t-transparent' : '';
+
+/** 빈 시간 선택은 그 칸의 정시로 등록한다(15분 칸 어디를 눌러도 1시간 행의 시각) */
+export function hourOf(target: { date: string; time?: string }): { date: string; time?: string } {
+  return target.time ? { ...target, time: `${target.time.slice(0, 2)}:00` } : target;
+}
+
 /** 놓을 곳 검사와 이동 라벨: 종일 ↔ 시각 전환은 드래그로 하지 않는다(Q-87) */
 function dragOptions(drag: DragContext): CalendarOptions {
   return {
@@ -186,9 +200,20 @@ export function buildGridOptions(ctx: GridContext): CalendarOptions {
     moreLinkText: (n: number) => calendarLabels.moreEvents(n),
     nowIndicator: !month,
     eventInteractive: true,
-    slotDuration: '01:00:00',
-    slotMinHeight: 48, // 시간 행 48px(15분 12px): 1시간 블록에 배지·제목이 보인다(스타일 가이드 7.1절, Q-288)
+    // 시간 행 48px(15분 12px): 1시간 블록에 배지·제목이 보인다(스타일 가이드 7.1절, Q-288).
+    // 칸(slot)은 끌기 단위와 같은 15분 12px로 두고, 시각 글자와 선은 1시간마다만 보인다.
+    // 칸을 1시간으로 두면 FullCalendar 7.1.5가 끌기 시작 칸은 누른 점에서, 이동 칸은 일정 가운데에서
+    // 계산해 제자리에 놓아도 잡은 위치에 따라 시각이 바뀐다(위쪽 +15분, 아래쪽 −30분. E2E SC-33 4b).
+    // 칸이 끌기 단위와 같으면 두 계산이 같은 칸을 가리켜 이동량이 0이 된다.
+    slotDuration: DRAG_SNAP,
+    slotHeaderInterval: SLOT_HEADER_INTERVAL,
+    slotMinHeight: SLOT_HEIGHT,
     snapDuration: DRAG_SNAP,
+    slotLaneClass: minorSlotClass,
+    slotHeaderClass: minorSlotClass,
+    // 시각 글자 높이가 칸(12px)보다 크면 라이브러리가 모든 칸을 글자 높이로 늘린다. 글자 상자 높이를
+    // 칸 안으로 줄이고 글자는 아래 칸으로 넘쳐 보이게 한다
+    slotHeaderInnerClass: 'my-0 h-2 pt-0.5 overflow-visible',
     scrollTime: '07:00:00',
     height: month ? 'auto' : '36rem',
     expandRows: false,
@@ -201,7 +226,7 @@ export function buildGridOptions(ctx: GridContext): CalendarOptions {
       handlers.onMore(utcDateString(info.date));
     },
     dateClick: (info) => {
-      const target = parseClicked(info.dateStr);
+      const target = hourOf(parseClicked(info.dateStr));
       handlers.onDateClick(target);
     },
     eventClick: (info) => handlers.onEventClick(occurrenceOf(info)),

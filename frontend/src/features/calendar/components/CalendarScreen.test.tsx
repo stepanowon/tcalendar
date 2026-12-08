@@ -158,7 +158,8 @@ describe('이동과 뷰 전환(AC-46)', () => {
     // 새 기간마다 새로 조회한다
     await waitFor(() => expect(occurrenceCalls(calls).length).toBeGreaterThanOrEqual(5));
     expect(occurrenceCalls(calls).every((c) => c.search.includes('status=OVERDUE'))).toBe(true);
-  });
+    // 월·주·일뷰를 차례로 그린다(주·일뷰는 15분 칸 96행). 전체 시험을 병렬로 돌릴 때 기본 5초를 넘을 수 있다
+  }, 15_000);
 
   it('Q91_월뷰·주뷰는 일요일부터 시작한다', async () => {
     await renderScreen('view=week&date=2027-01-13');

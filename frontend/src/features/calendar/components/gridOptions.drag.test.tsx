@@ -8,6 +8,8 @@ import {
   DRAG_LONG_PRESS_MS,
   DRAG_SNAP,
   eventClass,
+  minorSlotClass,
+  SLOT_HEIGHT,
   type DragContext,
 } from './gridOptions';
 
@@ -41,11 +43,25 @@ const eventInfo = (item: OccurrenceItem, start: Date | null, allDay = false) => 
 };
 
 describe('끌기 설정(Q-87)', () => {
-  it('Q288_시간 행은 1시간 칸에 최소 48px이라 15분이 12px이다', () => {
+  it('Q288_시간 행은 15분 칸 12px 넷이 모인 48px이고 시각 글자와 선은 1시간마다다', () => {
     for (const v of ['week', 'day'] as const) {
       const o = setup(v).opts;
-      expect(o.slotDuration).toBe('01:00:00');
-      expect(o.slotMinHeight).toBe(48);
+      expect(o.slotDuration).toBe('00:15:00');
+      expect(o.slotMinHeight).toBe(SLOT_HEIGHT);
+      expect(SLOT_HEIGHT * 4).toBe(48);
+      expect(o.slotHeaderInterval).toBe('01:00:00');
+      expect(o.slotLaneClass).toBe(minorSlotClass);
+      expect(o.slotHeaderClass).toBe(minorSlotClass);
+    }
+    expect(minorSlotClass({ isMinor: true })).toContain('border-t-transparent');
+    expect(minorSlotClass({ isMinor: false })).toBe('');
+  });
+  it('E2E SC-33 4b_칸 길이가 끌기 단위와 같다(제자리에 놓으면 이동량 0)', () => {
+    // FullCalendar 7.1.5는 끌기 시작 칸을 누른 점에서, 이동 칸을 일정 가운데(일정 ∩ 칸)에서 계산한다.
+    // 칸이 끌기 단위보다 길면 두 점이 다른 단위를 가리켜 잡은 위치만큼 시각이 바뀐다
+    for (const v of ['week', 'day'] as const) {
+      const o = setup(v).opts;
+      expect(o.slotDuration).toBe(o.snapDuration);
     }
   });
   it('Q87_주·일뷰 끌기 단위는 15분이고 월뷰는 칸 단위(스냅은 시간 칸에만 쓰인다)', () => {

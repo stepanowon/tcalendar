@@ -122,6 +122,12 @@ describe('핸들러', () => {
     expect(h.onDateClick).toHaveBeenNthCalledWith(2, { date: '2027-01-13', time: '09:00' });
   });
 
+  it('빈 시간은 15분 칸 어디를 눌러도 그 1시간 행의 정시로 알린다', () => {
+    const { opts, h } = options();
+    call(opts.dateClick, { dateStr: '2027-01-13T09:45:00Z' });
+    expect(h.onDateClick).toHaveBeenCalledWith({ date: '2027-01-13', time: '09:00' });
+  });
+
   it('칩 누름은 회차를 알린다', () => {
     const { opts, h } = options();
     const item = occurrence({ recurring: true, occurrenceStartDate: '2027-01-20' });
